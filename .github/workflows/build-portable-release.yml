@@ -16,7 +16,6 @@ jobs:
     env:
       PORTABLE_VERSION: '0.1.1.261224'
       RELEASE_TAG: 'v0.1.1.261224'
-      LITE_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.1.261224-Portable-Lite-win-x64.zip'
       FULL_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.1.261224-Portable-Full-win-x64.zip'
     steps:
       - name: Checkout release branch
@@ -197,20 +196,6 @@ jobs:
           Write-Host "Bundled $bundled metadata locales ($([math]::Round($totalBytes/1MB,2)) MB): $($summary -join ', ')"
           "META_COUNT=$bundled" | Out-File -LiteralPath $env:GITHUB_ENV -Append -Encoding utf8
           "META_MB=$([math]::Round($totalBytes/1MB,2))" | Out-File -LiteralPath $env:GITHUB_ENV -Append -Encoding utf8
-
-      - name: Package Lite Portable ZIP (App + Launcher + FpsUnlocker + 15 Metadata Bundles)
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $stageRoot = Join-Path $env:RUNNER_TEMP 'portable-stage'
-          $outDir = Join-Path $env:RUNNER_TEMP 'release-out'
-          $litePath = Join-Path $outDir $env:LITE_ZIP_NAME
-          if (Test-Path $litePath) { Remove-Item -Force $litePath }
-          & 7z a -tzip -mx=5 $litePath "$stageRoot\*" | Out-Host
-          if ($LASTEXITCODE -ne 0) { throw "7z failed for Lite ZIP ($LASTEXITCODE)" }
-          $len = (Get-Item $litePath).Length
-          Write-Host "Lite ZIP size: $([math]::Round($len/1MB,2)) MB ($len bytes)"
-          "LITE_MB=$([math]::Round($len/1MB,2))" | Out-File -LiteralPath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Download and prepare all 24 Static Image Resource packs
         shell: pwsh
@@ -429,12 +414,11 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $outDir = Join-Path $env:RUNNER_TEMP 'release-out'
-          $litePath = Join-Path $outDir $env:LITE_ZIP_NAME
           $fullPath = Join-Path $outDir $env:FULL_ZIP_NAME
           $sumsPath = Join-Path $outDir 'SHA256SUMS.txt'
           $notesPath = Join-Path $outDir 'release-notes.md'
 
-          @($fullPath, $litePath) | ForEach-Object {
+          @($fullPath) | ForEach-Object {
             $hash = (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant()
             $name = Split-Path -Leaf $_
             "$hash  $name"
@@ -449,8 +433,7 @@ jobs:
           | 文件 | 大小 | 说明 |
           | :--- | :--- | :--- |
           | **`__FULL_ZIP_NAME__`** | **__FULL_MB__ MB** | **完整便携版**（推荐）：含主程序 + 便携启动器 + **`genshin-fps-unlock` v3.6.1 独立帧率解锁器** + **__META_COUNT__ 种语言 Proto 元数据包**（__META_MB__ MB）+ **__IMG_CAT_COUNT__ 类静态图标资源包**（共 **__IMG_FILE_COUNT__** 个文件，__IMG_MB__ MB） |
-          | **`__LITE_ZIP_NAME__`** | **__LITE_MB__ MB** | **轻量便携版**：含主程序 + 便携启动器 + **`genshin-fps-unlock` v3.6.1 独立帧率解锁器** + **__META_COUNT__ 种语言 Proto 元数据包**（图片资源按需联网加载） |
-          | **`SHA256SUMS.txt`** | - | 两个压缩包的 SHA-256 校验值 |
+          | **`SHA256SUMS.txt`** | - | 完整便携版压缩包的 SHA-256 校验值 |
 
           > 跳过的静态资源分类：__SKIPPED_NOTE__
 
@@ -481,9 +464,7 @@ jobs:
           - 已在 GitHub Actions `windows-latest` Runner 上通过 Native AOT 结构校验、Release 单元测试、`UnlockerStub.dll` x64 PE 校验以及便携启动器端到端启动响应检查（确认 `MainWindow` 与 `WebView2` 正常启动，并已清理测试生成的 `Snap.Hutao.Data`）。
           '@
           $notes = $notes.Replace('__FULL_ZIP_NAME__', $env:FULL_ZIP_NAME).
-            Replace('__LITE_ZIP_NAME__', $env:LITE_ZIP_NAME).
             Replace('__FULL_MB__', $env:FULL_MB).
-            Replace('__LITE_MB__', $env:LITE_MB).
             Replace('__META_COUNT__', $env:META_COUNT).
             Replace('__META_MB__', $env:META_MB).
             Replace('__IMG_CAT_COUNT__', $env:IMG_CAT_COUNT).
@@ -500,12 +481,12 @@ jobs:
 
           if ($exists) {
             Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes..."
-            gh release upload $env:RELEASE_TAG $fullPath $litePath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
+            gh release upload $env:RELEASE_TAG $fullPath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             gh release edit $env:RELEASE_TAG -R $env:GITHUB_REPOSITORY --title "Snap Hutao Remastered 0.1.1.261224 · Windows x64 便携版（独立 FPS 解锁）" --notes-file $notesPath
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } else {
-            gh release create $env:RELEASE_TAG $fullPath $litePath $sumsPath `
+            gh release create $env:RELEASE_TAG $fullPath $sumsPath `
               -R $env:GITHUB_REPOSITORY `
               --target 'release/0.1.1.261224' `
               --title "Snap Hutao Remastered 0.1.1.261224 · Windows x64 便携版（独立 FPS 解锁）" `

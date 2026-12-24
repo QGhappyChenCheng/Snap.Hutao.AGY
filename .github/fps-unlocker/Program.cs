@@ -362,7 +362,7 @@ internal static class Program
     {
         nint found = 0;
         StringBuilder className = new(256);
-        _ = EnumWindows((hWnd, _) =>
+        _ = EnumWindows((hWnd, lParam) =>
         {
             _ = GetWindowThreadProcessId(hWnd, out uint pid);
             if (pid != (uint)processId)
