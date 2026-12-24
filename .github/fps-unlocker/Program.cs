@@ -25,7 +25,7 @@ internal static class Program
     private static readonly TimeSpan AttachTimeout = TimeSpan.FromSeconds(90);
     private static readonly TimeSpan StubTimeout = TimeSpan.FromSeconds(20);
 
-    private delegate int EnumWindowsProc(nint hWnd, nint lParam);
+    private delegate bool EnumWindowsProc(nint hWnd, nint lParam);
 
     [DllImport("user32.dll")]
     private static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, nint lParam);

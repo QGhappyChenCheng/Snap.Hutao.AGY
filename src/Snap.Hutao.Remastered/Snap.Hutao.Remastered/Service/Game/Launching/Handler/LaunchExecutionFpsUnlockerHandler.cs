@@ -113,7 +113,7 @@ public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionH
             using PeriodicTimer timer = new(TimeSpan.FromMilliseconds(250));
             while (await timer.WaitForNextTickAsync(CancellationToken.None).ConfigureAwait(false))
             {
-                if (!context.Process.IsRunning)
+                if (context.Process.HasExited)
                 {
                     break;
                 }
