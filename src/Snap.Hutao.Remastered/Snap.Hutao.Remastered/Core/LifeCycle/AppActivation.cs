@@ -3,6 +3,7 @@
 
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppNotifications;
+using Snap.Hutao.Remastered.Core.Caching;
 using Snap.Hutao.Remastered.Core.ExceptionService;
 using Snap.Hutao.Remastered.Core.LifeCycle.InterProcess;
 using Snap.Hutao.Remastered.Core.Logging;
@@ -267,11 +268,9 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
             await scope.ServiceProvider.GetRequiredService<SentryIpAddressEnricher>().ConfigureAsync().ConfigureAwait(false);
         }
 
-        // In guide
-        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) < GuideState.Completed)
-        {
-            return;
-        }
+        // Skip the first-run guide wizard and mark bundled static images as fulfilled.
+        // Resource status and on-demand downloads are managed directly in Settings.
+        EnsureGuideCompleted();
 
         // Notify icon
         App app = serviceProvider.GetRequiredService<App>();
@@ -429,20 +428,9 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
         // Increase launch times
         LocalSetting.Update(SettingKeys.LaunchTimes, 0, static x => unchecked(x + 1));
 
-        // If the guide is completed, we check if there's any unfulfilled resource category present.
-        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) >= GuideState.StaticResourceBegin)
-        {
-            if (serviceProvider.GetRequiredService<StaticResourceOptions>().PreloadResources && StaticResource.IsAnyUnfulfilledCategoryPresent())
-            {
-                UnsafeLocalSetting.Set(SettingKeys.GuideState, GuideState.StaticResourceBegin);
-            }
-        }
-
-        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) < GuideState.Completed)
-        {
-            await WaitWindowAsync<GuideWindow>().ConfigureAwait(false);
-            return;
-        }
+        // Skip the first-run guide wizard and pre-launch static resource download gate.
+        // Bundled resource status and optional downloads live directly in Settings.
+        EnsureGuideCompleted();
 
         if (Version.Parse(LocalSetting.Update(SettingKeys.LastVersion, "0.0.0.0", $"{HutaoRuntime.Version}")) < HutaoRuntime.Version)
         {
@@ -451,6 +439,20 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
         }
 
         await WaitWindowAsync<MainWindow>().ConfigureAwait(false);
+    }
+
+    private void EnsureGuideCompleted()
+    {
+        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) < GuideState.Completed)
+        {
+            UnsafeLocalSetting.Set(SettingKeys.GuideState, GuideState.Completed);
+        }
+
+        BundledImageResources bundledImages = serviceProvider.GetRequiredService<BundledImageResources>();
+        if (bundledImages.IsAvailable)
+        {
+            StaticResource.FulfillBundled(bundledImages.Bundle.ResourcePaths);
+        }
     }
 
     private async ValueTask HandleAppNotificationActivationAsync(IReadOnlyDictionary<string, string> arguments, bool isRedirectTo)

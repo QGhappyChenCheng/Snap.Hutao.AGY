@@ -292,6 +292,19 @@ jobs:
             throw 'Application did not stay responsive after initial startup.'
           }
 
+          $settingsFile = Get-ChildItem -LiteralPath $dataDir -Recurse -Filter 'LocalSettings.json' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($settingsFile) {
+            $settingsContent = Get-Content -LiteralPath $settingsFile.FullName -Raw
+            Write-Host "LocalSettings file: $($settingsFile.FullName)"
+            if ($settingsContent -match '"GuideState"\s*:\s*([^,\}\r\n]+)') {
+              Write-Host "GuideState in LocalSettings: $($Matches[1].Trim())"
+            } else {
+              Write-Host 'GuideState entry not explicitly present in LocalSettings yet.'
+            }
+          } else {
+            Write-Host 'No LocalSettings.json found yet under Snap.Hutao.Data.'
+          }
+
           $null = $appProc.CloseMainWindow()
           if (-not $appProc.WaitForExit(15000)) {
             $appProc.Kill()
@@ -368,8 +381,10 @@ jobs:
           2. 双击运行 **`Snap.Hutao.Portable.exe`**。
           3. 个人配置与数据会保存在同目录 **`Snap.Hutao.Data`** 文件夹中；备份或迁移时先退出程序，再整体复制文件夹即可。
 
-          ### 主要调整（去云控与离线兼容）
+          ### 主要调整（跳过启动向导、去云控与离线兼容）
 
+          - **跳过首次启动向导**：启动时自动完成向导状态并跳过 `GuideWindow` 全部流程及启动前资源下载拦截，首次运行直接进入主界面，并自动将随包内置的静态图片分类标记为已就绪。
+          - **设置页集中管理资源下载状态**：在 **设置 → 存储空间 → 静态与离线资源** 中可直接查看随包图片、离线元数据、各分类就绪/待下载状态、质量/包体选项，并支持直接下载缺失资源、取消下载与实时进度展示；“重置图片资源”不再跳转回启动向导。
           - **版本号**：应用运行时版本设为 `0.1.0.261224`；受 Windows PE / MSIX 清单修订号 `uint16` 上限限制，底层清单与启动器文件版本保持兼容值，插件宿主版本检查保持 `2.1.0`。
           - **移除静默统计上报**：已移除 `AppActivation.cs` 中的 `MirrorChyan` 启动统计请求。
           - **移除远程封禁强杀开关**：已移除 `GameIslandInterop.cs` 中注入期间每 500ms 触发的 `AmIBannedAsync` 校验及 `Process.Kill()` 强杀逻辑。
