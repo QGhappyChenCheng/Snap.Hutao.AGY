@@ -1175,11 +1175,11 @@
                                 </wl:LiquidGlassToggleSwitch>
                                 <TeachingTip
                                     x:Name="TargetFpsTeachingTip"
-                                    Title="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFpsTeachingTipTitle}"
+                                    Title="帧率限制解除（genshin-fps-unlock v3.6.1）"
                                     Grid.Row="1"
                                     Grid.Column="0"
                                     IsLightDismissEnabled="True"
-                                    Subtitle="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFpsTeachingTipSubtitle}"
+                                    Subtitle="帧率解锁已独立替换为开源项目 34736384/genshin-fps-unlock（MIT）。仅开启帧率限制解除且关闭其他注入项时，不会加载 FullTrust 或 UnlockerIsland，以降低风险。支持 10–1000 FPS 及后台帧率热切换。"
                                     Target="{x:Bind TargetFpsToggleSwitch}"/>
 
                                 <NumberBox

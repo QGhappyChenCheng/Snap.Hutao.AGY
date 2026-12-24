@@ -1,8 +1,8 @@
-name: Build Portable Release 0.1.0.261224
+name: Build Portable Release 0.1.1.261224
 
 on:
   push:
-    branches: [release/0.1.0.261224]
+    branches: [release/0.1.1.261224]
   workflow_dispatch:
 
 permissions:
@@ -14,10 +14,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 120
     env:
-      PORTABLE_VERSION: '0.1.0.261224'
-      RELEASE_TAG: 'v0.1.0.261224'
-      LITE_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.0.261224-Portable-Lite-win-x64.zip'
-      FULL_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.0.261224-Portable-Full-win-x64.zip'
+      PORTABLE_VERSION: '0.1.1.261224'
+      RELEASE_TAG: 'v0.1.1.261224'
+      LITE_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.1.261224-Portable-Lite-win-x64.zip'
+      FULL_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.1.261224-Portable-Full-win-x64.zip'
     steps:
       - name: Checkout release branch
         uses: actions/checkout@v7
@@ -59,11 +59,86 @@ jobs:
           ./scripts/Test-NativePublish.ps1 -PublishDirectory $appDir
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-          # Remove any stray debug symbols from payload
           Get-ChildItem -LiteralPath $appDir -Recurse -Filter '*.pdb' -File | Remove-Item -Force
-
-          # Clean build outputs to save runner disk space for static image packs
           Remove-Item -Recurse -Force 'src/output' -ErrorAction SilentlyContinue
+
+      - name: Build genshin-fps-unlock v3.6.1 UnlockerStub.dll and FpsUnlocker helper
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stageRoot = Join-Path $env:RUNNER_TEMP 'portable-stage'
+          $fpsDir = Join-Path $stageRoot 'App\FpsUnlocker'
+          $srcDir = Join-Path $env:RUNNER_TEMP 'genshin-fps-unlock'
+          if (Test-Path $srcDir) { Remove-Item -Recurse -Force $srcDir }
+          if (Test-Path $fpsDir) { Remove-Item -Recurse -Force $fpsDir }
+          New-Item -ItemType Directory -Force -Path $fpsDir | Out-Null
+
+          Write-Host 'Cloning 34736384/genshin-fps-unlock v3.6.1 ...'
+          git clone --branch v3.6.1 --depth 1 https://github.com/34736384/genshin-fps-unlock.git $srcDir
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to clone genshin-fps-unlock v3.6.1' }
+
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -property installationPath
+          if (-not $vsPath) { throw 'Visual Studio with MSBuild not found on runner.' }
+          $msbuild = Join-Path $vsPath 'MSBuild\Current\Bin\amd64\MSBuild.exe'
+          if (-not (Test-Path $msbuild)) {
+            $msbuild = Join-Path $vsPath 'MSBuild\Current\Bin\MSBuild.exe'
+          }
+          Write-Host "Using MSBuild: $msbuild (VS: $vsPath)"
+
+          # Detect available VC PlatformToolset (prefer v145, fallback v143, v142)
+          $toolset = $null
+          $toolsetDirs = @(Get-ChildItem -Path (Join-Path $vsPath 'MSBuild\Microsoft\VC') -Recurse -Directory -Filter 'PlatformToolsets' -ErrorAction SilentlyContinue)
+          $available = @()
+          foreach ($td in $toolsetDirs) {
+            if ($td.FullName -match 'x64\\PlatformToolsets') {
+              $available += @(Get-ChildItem -LiteralPath $td.FullName -Directory | Select-Object -ExpandProperty Name)
+            }
+          }
+          Write-Host "Available x64 PlatformToolsets: $(($available | Sort-Object -Unique) -join ', ')"
+          foreach ($candidate in @('v145', 'v143', 'v142')) {
+            if ($available -contains $candidate) {
+              $toolset = $candidate
+              break
+            }
+          }
+          if (-not $toolset) { throw 'No compatible MSVC x64 PlatformToolset found (expected v145/v143/v142).' }
+          Write-Host "Selected PlatformToolset: $toolset"
+
+          $vcxproj = Join-Path $srcDir 'UnlockerStub\UnlockerStub.vcxproj'
+          & $msbuild $vcxproj /p:Configuration=Release /p:Platform=x64 "/p:PlatformToolset=$toolset" /m
+          if ($LASTEXITCODE -ne 0) { throw "MSBuild failed for UnlockerStub.vcxproj ($LASTEXITCODE)" }
+
+          $builtDll = Get-ChildItem -LiteralPath $srcDir -Recurse -Filter 'UnlockerStub.dll' -File | Select-Object -First 1
+          if (-not $builtDll) { throw 'UnlockerStub.dll not found after MSBuild.' }
+          Write-Host "Built UnlockerStub.dll: $($builtDll.FullName) ($($builtDll.Length) bytes)"
+
+          # Validate x64 PE DLL
+          $bytes = [IO.File]::ReadAllBytes($builtDll.FullName)
+          if ($bytes.Length -lt 512 -or $bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) { throw 'UnlockerStub.dll is not a valid PE file.' }
+          $peOffset = [BitConverter]::ToInt32($bytes, 0x3C)
+          $sig = [BitConverter]::ToUInt32($bytes, $peOffset)
+          $machine = [BitConverter]::ToUInt16($bytes, $peOffset + 4)
+          $flags = [BitConverter]::ToUInt16($bytes, $peOffset + 22)
+          if ($sig -ne 0x4550 -or $machine -ne 0x8664 -or (($flags -band 0x2000) -eq 0)) {
+            throw "UnlockerStub.dll is not a valid x64 DLL (sig=$sig, machine=$machine, flags=$flags)"
+          }
+          Write-Host 'PASS: UnlockerStub.dll verified as valid x64 PE DLL.'
+
+          Copy-Item -LiteralPath $builtDll.FullName -Destination (Join-Path $fpsDir 'UnlockerStub.dll') -Force
+          Copy-Item -LiteralPath (Join-Path $srcDir 'LICENSE') -Destination (Join-Path $fpsDir 'LICENSE-genshin-fps-unlock.txt') -Force
+          Remove-Item -Recurse -Force $srcDir
+
+          Write-Host 'Publishing Snap.Hutao.FpsUnlocker.exe ...'
+          dotnet publish .github/fps-unlocker/FpsUnlocker.csproj -c Release -r win-x64 -o $fpsDir
+          if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed for FpsUnlocker.csproj ($LASTEXITCODE)" }
+          Get-ChildItem -LiteralPath $fpsDir -Filter '*.pdb' -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+
+          foreach ($req in @('Snap.Hutao.FpsUnlocker.exe', 'UnlockerStub.dll', 'LICENSE-genshin-fps-unlock.txt')) {
+            $item = Get-Item -LiteralPath (Join-Path $fpsDir $req)
+            if ($item.Length -eq 0) { throw "Empty file in FpsUnlocker folder: $req" }
+            Write-Host "Staged FpsUnlocker file: $req ($($item.Length) bytes)"
+          }
 
       - name: Build portable launcher and copy docs
         shell: pwsh
@@ -74,7 +149,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem -LiteralPath $stageRoot -Depth 0 -Filter '*.pdb' -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
           Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $stageRoot 'LICENSE.txt') -Force
-          Copy-Item -LiteralPath 'docs/portable-0.1.0.261224.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
+          Copy-Item -LiteralPath 'docs/portable-0.1.1.261224.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
           Copy-Item -LiteralPath 'scripts/Prepare-OfflineContentDelivery.py' -Destination (Join-Path $stageRoot 'Prepare-OfflineContentDelivery.py') -Force
           if (-not (Test-Path (Join-Path $stageRoot 'Snap.Hutao.Portable.exe'))) { throw 'Portable launcher EXE missing' }
 
@@ -123,7 +198,7 @@ jobs:
           "META_COUNT=$bundled" | Out-File -LiteralPath $env:GITHUB_ENV -Append -Encoding utf8
           "META_MB=$([math]::Round($totalBytes/1MB,2))" | Out-File -LiteralPath $env:GITHUB_ENV -Append -Encoding utf8
 
-      - name: Package Lite Portable ZIP (App + Launcher + 15 Metadata Bundles)
+      - name: Package Lite Portable ZIP (App + Launcher + FpsUnlocker + 15 Metadata Bundles)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -295,31 +370,16 @@ jobs:
           Write-Host "WebView2 initialized (confirms MainWindow bypassed GuideWindow): $(Test-Path (Join-Path $dataDir 'WebView2'))"
           Write-Host "Userdata.db exists: $(Test-Path (Join-Path $dataDir 'Userdata.db'))"
 
-          $settingsFile = Get-ChildItem -LiteralPath $dataDir -Recurse -Filter 'LocalSettings.json' -File -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($settingsFile) {
-            $settingsContent = Get-Content -LiteralPath $settingsFile.FullName -Raw
-            Write-Host "LocalSettings file: $($settingsFile.FullName)"
-            if ($settingsContent -match '"GuideState"\s*:\s*([^,\}\r\n]+)') {
-              Write-Host "GuideState in LocalSettings: $($Matches[1].Trim())"
-            } else {
-              Write-Host 'GuideState entry not explicitly present in LocalSettings yet.'
-            }
-          } else {
-            Write-Host 'No LocalSettings.json found yet under Snap.Hutao.Data.'
-          }
-
           $null = $appProc.CloseMainWindow()
           if (-not $appProc.WaitForExit(15000)) {
             $appProc.Kill($true)
             $null = $appProc.WaitForExit(5000)
           }
 
-          # Terminate any WebView2 child processes still holding files under Snap.Hutao.Data
           Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" -ErrorAction SilentlyContinue |
             Where-Object { $_.CommandLine -and $_.CommandLine.Contains($dataDir) } |
             ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
-          # Remove runner-created profile with brief retries so the release ZIP is completely clean
           for ($attempt = 1; $attempt -le 10; $attempt++) {
             if (-not (Test-Path $dataDir)) { break }
             try {
@@ -334,7 +394,7 @@ jobs:
           if (Test-Path $dataDir) { throw 'Failed to remove runner Snap.Hutao.Data directory.' }
           Write-Host 'PASS: Portable startup smoke test succeeded (MainWindow + WebView2 verified) and runner data directory removed.'
 
-      - name: Package Full Portable ZIP (App + Launcher + 15 Metadata + BundledImages)
+      - name: Package Full Portable ZIP (App + Launcher + FpsUnlocker + 15 Metadata + BundledImages)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -382,40 +442,43 @@ jobs:
 
           $skippedNote = if ($env:IMG_SKIPPED) { $env:IMG_SKIPPED } else { '无' }
           $notes = @'
-          基于归档仓库 **`dev` 分支（`610bd9fa31`）** 构建，显示版本号 **`0.1.0.261224`**（Windows x64 Native AOT 免安装便携版）。
+          基于归档仓库 **`release/0.1.1.261224` 分支** 构建（源自归档 `dev` 分支 `610bd9fa31`），显示版本号 **`0.1.1.261224`**（Windows x64 Native AOT 免安装便携版）。
 
           ### 下载选择
 
           | 文件 | 大小 | 说明 |
           | :--- | :--- | :--- |
-          | **`__FULL_ZIP_NAME__`** | **__FULL_MB__ MB** | **完整便携版**（推荐）：含主程序 + 便携启动器 + **__META_COUNT__ 种语言 Proto 元数据包**（__META_MB__ MB）+ **__IMG_CAT_COUNT__ 类静态图标资源包**（共 **__IMG_FILE_COUNT__** 个文件，__IMG_MB__ MB） |
-          | **`__LITE_ZIP_NAME__`** | **__LITE_MB__ MB** | **轻量便携版**：含主程序 + 便携启动器 + **__META_COUNT__ 种语言 Proto 元数据包**（图片资源按需联网加载） |
+          | **`__FULL_ZIP_NAME__`** | **__FULL_MB__ MB** | **完整便携版**（推荐）：含主程序 + 便携启动器 + **`genshin-fps-unlock` v3.6.1 独立帧率解锁器** + **__META_COUNT__ 种语言 Proto 元数据包**（__META_MB__ MB）+ **__IMG_CAT_COUNT__ 类静态图标资源包**（共 **__IMG_FILE_COUNT__** 个文件，__IMG_MB__ MB） |
+          | **`__LITE_ZIP_NAME__`** | **__LITE_MB__ MB** | **轻量便携版**：含主程序 + 便携启动器 + **`genshin-fps-unlock` v3.6.1 独立帧率解锁器** + **__META_COUNT__ 种语言 Proto 元数据包**（图片资源按需联网加载） |
           | **`SHA256SUMS.txt`** | - | 两个压缩包的 SHA-256 校验值 |
 
           > 跳过的静态资源分类：__SKIPPED_NOTE__
+
+          ### 本版核心更新：独立替换“帧率限制解除”
+
+          - **整体替换为开源项目 [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock)（v3.6.1，MIT 许可证）**，在云端直接由源码编译 `App\FpsUnlocker\UnlockerStub.dll` 并内置轻量助手 `Snap.Hutao.FpsUnlocker.exe`（支持 **10–1000 FPS** 及后台帧率热切换）。
+          - **风险隔离**：
+            - 将“自定义视野（FOV）”与“禁用角色虚化”默认值设为 **关闭**。
+            - **仅开启“帧率限制解除”时**：直接正常启动游戏，**完全不加载 `FullTrust.exe`、`Snap.ContentDelivery` 或 `UnlockerIsland_*.dll`**。
+            - **同时开启其他注入功能时**：其他功能仍走原 Island 机制，但 `GameIslandInterop` 会强制禁用 Island 内置帧率修改，避免与 `genshin-fps-unlock` 冲突。
+
+          ### 延续 0.1.0.261224 的改进
+
+          - **跳过首次启动向导**：直接进入主界面，自动标记随包图片资源为已就绪。
+          - **设置页集中管理资源下载状态**：**设置 → 存储空间 → 静态与离线资源** 可查看内置资源、下载缺失分类、取消下载；“重置图片资源”不再跳回启动向导。
+          - **去云控与离线兼容**：已移除 `MirrorChyan` 启动统计上报、移除 `AmIBannedAsync` 远程封禁强杀逻辑、关闭便携版升级弹窗、内置 15 种语言 Proto 元数据包离线回退、保留 `OfflineContentDelivery` 离线快照模式。
 
           ### 使用方法
 
           1. 将压缩包**完整解压**到一个你有写入权限的独立文件夹。
           2. 双击运行 **`Snap.Hutao.Portable.exe`**。
-          3. 个人配置与数据会保存在同目录 **`Snap.Hutao.Data`** 文件夹中；备份或迁移时先退出程序，再整体复制文件夹即可。
-
-          ### 主要调整（跳过启动向导、去云控与离线兼容）
-
-          - **跳过首次启动向导**：启动时自动完成向导状态并跳过 `GuideWindow` 全部流程及启动前资源下载拦截，首次运行直接进入主界面，并自动将随包内置的静态图片分类标记为已就绪。
-          - **设置页集中管理资源下载状态**：在 **设置 → 存储空间 → 静态与离线资源** 中可直接查看随包图片、离线元数据、各分类就绪/待下载状态、质量/包体选项，并支持直接下载缺失资源、取消下载与实时进度展示；“重置图片资源”不再跳转回启动向导。
-          - **版本号**：应用运行时版本设为 `0.1.0.261224`；受 Windows PE / MSIX 清单修订号 `uint16` 上限限制，底层清单与启动器文件版本保持兼容值，插件宿主版本检查保持 `2.1.0`。
-          - **移除静默统计上报**：已移除 `AppActivation.cs` 中的 `MirrorChyan` 启动统计请求。
-          - **移除远程封禁强杀开关**：已移除 `GameIslandInterop.cs` 中注入期间每 500ms 触发的 `AmIBannedAsync` 校验及 `Process.Kill()` 强杀逻辑。
-          - **关闭解包版升级弹窗**：`UpdateService.CheckUpdateAsync` 对便携版直接返回 `AlreadyUpdated`，不会误报需要覆盖升级到旧版。
-          - **预置元数据离线回退**：`HttpMetadataBundleSource.cs` 支持自动回退读取 `App\BundledMetadata\<locale>\GenshinMetadata.hutaobin`。
-          - **集成 `OfflineContentDelivery` 离线快照模式**：存在 `App\OfflineContentDelivery` 目录或设置 `SNAP_HUTAO_OFFLINE_CONTENT_DELIVERY=1` 时，启动注入不再联网同步仓库，仅校验并使用本地快照。
+          3. 个人配置与数据会保存在同目录 **`Snap.Hutao.Data`** 文件夹中。
 
           ### 已知说明
 
-          - 原上游 `Snap.ContentDelivery` 仓库目前已转私有/不可公开访问（GitHub 404，Gitcode/CTCC 401），本构建**不包含** `Snap.Hutao.Remastered.FullTrust.exe` 或 `Snap.Hutao.Remastered.UnlockerIsland_*.dll`。如你有可信匹配版本组件，可使用包内 `Prepare-OfflineContentDelivery.py` 导入至 `App\OfflineContentDelivery`。
+          - `genshin-fps-unlock` 遵循 MIT 许可证，版权归 `34736384` 所有，原文随包附带于 `App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt`。
           - 本构建未进行代码签名，Windows SmartScreen 可能提示未知发布者，请通过 `SHA256SUMS.txt` 核对文件哈希。
-          - 已在 GitHub Actions `windows-latest` Runner 上通过 Native AOT 结构校验、Release 单元测试以及便携启动器端到端启动响应检查（并已清理测试生成的 `Snap.Hutao.Data`）。
+          - 已在 GitHub Actions `windows-latest` Runner 上通过 Native AOT 结构校验、Release 单元测试、`UnlockerStub.dll` x64 PE 校验以及便携启动器端到端启动响应检查（确认 `MainWindow` 与 `WebView2` 正常启动，并已清理测试生成的 `Snap.Hutao.Data`）。
           '@
           $notes = $notes.Replace('__FULL_ZIP_NAME__', $env:FULL_ZIP_NAME).
             Replace('__LITE_ZIP_NAME__', $env:LITE_ZIP_NAME).
@@ -439,13 +502,13 @@ jobs:
             Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes..."
             gh release upload $env:RELEASE_TAG $fullPath $litePath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            gh release edit $env:RELEASE_TAG -R $env:GITHUB_REPOSITORY --title "Snap Hutao Remastered 0.1.0.261224 · Windows x64 便携版（含离线资源）" --notes-file $notesPath
+            gh release edit $env:RELEASE_TAG -R $env:GITHUB_REPOSITORY --title "Snap Hutao Remastered 0.1.1.261224 · Windows x64 便携版（独立 FPS 解锁）" --notes-file $notesPath
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } else {
             gh release create $env:RELEASE_TAG $fullPath $litePath $sumsPath `
               -R $env:GITHUB_REPOSITORY `
-              --target 'release/0.1.0.261224' `
-              --title "Snap Hutao Remastered 0.1.0.261224 · Windows x64 便携版（含离线资源）" `
+              --target 'release/0.1.1.261224' `
+              --title "Snap Hutao Remastered 0.1.1.261224 · Windows x64 便携版（独立 FPS 解锁）" `
               --notes-file $notesPath
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }

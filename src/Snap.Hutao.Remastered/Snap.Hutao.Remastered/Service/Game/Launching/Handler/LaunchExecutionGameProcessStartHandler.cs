@@ -16,14 +16,14 @@ public sealed class LaunchExecutionGameProcessStartHandler : AbstractLaunchExecu
     {
         if (OfflineContentDelivery.IsEnabled)
         {
-            // Normal game launch uses the existing ShellExecute path and needs no delivery helper.
-            if (context.LaunchOptions.IsIslandEnabled.Value)
+            // Normal game launch and FPS-unlock-only launch need no delivery helper.
+            if (context.LaunchOptions.RequiresLegacyIslandInjection)
                 _ = OfflineContentDelivery.RequireFile(OfflineContentDelivery.FullTrustFileName);
             return;
         }
 
-        // Only injection starts the game through a file from this repository.
-        if (context.LaunchOptions.IsIslandEnabled.Value)
+        // Only legacy Island injection starts the game through a file from this repository.
+        if (context.LaunchOptions.RequiresLegacyIslandInjection)
         {
             (bool result, _) = await context.ServiceProvider
                 .GetRequiredService<IGitRepositoryService>()
