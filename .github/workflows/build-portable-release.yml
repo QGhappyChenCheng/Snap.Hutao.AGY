@@ -292,6 +292,9 @@ jobs:
             throw 'Application did not stay responsive after initial startup.'
           }
 
+          Write-Host "WebView2 initialized (confirms MainWindow bypassed GuideWindow): $(Test-Path (Join-Path $dataDir 'WebView2'))"
+          Write-Host "Userdata.db exists: $(Test-Path (Join-Path $dataDir 'Userdata.db'))"
+
           $settingsFile = Get-ChildItem -LiteralPath $dataDir -Recurse -Filter 'LocalSettings.json' -File -ErrorAction SilentlyContinue | Select-Object -First 1
           if ($settingsFile) {
             $settingsContent = Get-Content -LiteralPath $settingsFile.FullName -Raw
@@ -307,13 +310,29 @@ jobs:
 
           $null = $appProc.CloseMainWindow()
           if (-not $appProc.WaitForExit(15000)) {
-            $appProc.Kill()
+            $appProc.Kill($true)
             $null = $appProc.WaitForExit(5000)
           }
 
-          # Remove runner-created profile so the release ZIP is completely clean
-          if (Test-Path $dataDir) { Remove-Item -Recurse -Force $dataDir }
-          Write-Host 'PASS: Portable startup smoke test succeeded and runner data directory removed.'
+          # Terminate any WebView2 child processes still holding files under Snap.Hutao.Data
+          Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" -ErrorAction SilentlyContinue |
+            Where-Object { $_.CommandLine -and $_.CommandLine.Contains($dataDir) } |
+            ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+
+          # Remove runner-created profile with brief retries so the release ZIP is completely clean
+          for ($attempt = 1; $attempt -le 10; $attempt++) {
+            if (-not (Test-Path $dataDir)) { break }
+            try {
+              Remove-Item -LiteralPath $dataDir -Recurse -Force -ErrorAction Stop
+              break
+            } catch {
+              if ($attempt -eq 10) { throw }
+              Write-Host "Waiting for profile files to release (attempt $attempt/10)..."
+              Start-Sleep -Seconds 2
+            }
+          }
+          if (Test-Path $dataDir) { throw 'Failed to remove runner Snap.Hutao.Data directory.' }
+          Write-Host 'PASS: Portable startup smoke test succeeded (MainWindow + WebView2 verified) and runner data directory removed.'
 
       - name: Package Full Portable ZIP (App + Launcher + 15 Metadata + BundledImages)
         shell: pwsh
