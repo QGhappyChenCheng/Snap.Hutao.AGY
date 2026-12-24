@@ -9,13 +9,9 @@ using Snap.Hutao.Remastered.Core.Setting;
 using Snap.Hutao.Remastered.Factory.Process;
 using Snap.Hutao.Remastered.Service.Game.FileSystem;
 using Snap.Hutao.Remastered.Service.Game.Configuration;
+using Snap.Hutao.Remastered.Service.Game.ContentDelivery;
 using Snap.Hutao.Remastered.Service.Game.Launching.Context;
-using Snap.Hutao.Remastered.Service.Notification;
 using Snap.Hutao.Remastered.Service.Plugin;
-using System.Net.Http;
-using Snap.Hutao.Remastered.Web.Hutao;
-using Snap.Hutao.Remastered.Web.Hutao.Response;
-using Snap.Hutao.Remastered.Web.Response;
 using System.IO;
 using System.IO.MemoryMappedFiles;
 using Windows.Devices.Input;
@@ -32,7 +28,6 @@ public sealed class GameIslandInterop : IGameIslandInterop
     private string? islandPath;
     private PluginGameLibrary[] gameLibraries = [];
     private int accumulatedBadStateCount;
-    private uint previousUid;
 
     public GameIslandInterop(bool resume)
     {
@@ -56,7 +51,10 @@ public sealed class GameIslandInterop : IGameIslandInterop
             throw HutaoException.NotSupported(SH.ServiceGameIslandFileSystemGetGameVersionFailed);
         }
         string repoPath = Path.Combine(HutaoRuntime.GetDataRepositoryDirectory(), "Snap.ContentDelivery");
-        islandPath = Path.Combine(repoPath, $"Snap.Hutao.Remastered.UnlockerIsland_{gameVersion}.dll");
+        string islandName = OfflineContentDelivery.IslandFileName(gameVersion);
+        islandPath = OfflineContentDelivery.IsEnabled
+            ? OfflineContentDelivery.RequireFile(islandName)
+            : Path.Combine(repoPath, islandName);
         // All BeforeAsync handlers run before CreateProcess. Leave the later check
         // as well, in case the module is removed after this preflight.
         if (!File.Exists(islandPath))
@@ -113,6 +111,11 @@ public sealed class GameIslandInterop : IGameIslandInterop
                         throw HutaoException.InvalidOperation(SH.ServiceGameIslandTargetVersionFileNotExists);
                     }
 
+                    if (OfflineContentDelivery.IsEnabled)
+                    {
+                        // Recheck the package after preflight, before using its existing module.
+                        islandPath = OfflineContentDelivery.RequireFile(Path.GetFileName(islandPath));
+                    }
                     fullTrustProcess.LoadLibrary(FullTrustLoadLibraryRequest.Create("Island", islandPath));
                     // Preserve the existing v1 game-library extension point. The approved
                     // package determines the payload; no arbitrary PID/path ABI is exposed.
@@ -222,41 +225,6 @@ public sealed class GameIslandInterop : IGameIslandInterop
         return false;
     }
 
-    private static async ValueTask HandleUidChangedAsync(LaunchExecutionContext context, uint uid, CancellationToken token)
-    {
-        using (IServiceScope scope = context.ServiceProvider.CreateScope())
-        {
-            HutaoResponse response;
-            try
-            {
-                response = await scope.ServiceProvider
-                    .GetRequiredService<HutaoInfrastructureClient>()
-                    .AmIBannedAsync($"{uid}", token)
-                    .ConfigureAwait(false);
-            }
-            catch (Exception ex) when (ex is HttpRequestException or IOException || ex is OperationCanceledException && !token.IsCancellationRequested)
-            {
-                // A reset or timeout says nothing about the account's eligibility.
-                SentrySdk.CaptureException(ex);
-                context.Messenger.Send(InfoBarMessage.Warning(SH.ServiceGameIslandVerificationUnavailable));
-                return;
-            }
-
-            if (response.ReturnCode == Response.publicFailure)
-            {
-                // DefaultIfNull creates this sentinel when no usable response was received.
-                SentrySdk.CaptureMessage($"Island verification unavailable: {response.Message}", SentryLevel.Warning);
-                context.Messenger.Send(InfoBarMessage.Warning(SH.ServiceGameIslandVerificationUnavailable));
-                return;
-            }
-
-            if (!ResponseValidator.TryValidate(response, context.ServiceProvider))
-            {
-                context.Process.Kill();
-            }
-        }
-    }
-
     private async ValueTask PeriodicUpdateIslandEnvironmentAsync(LaunchExecutionContext context, nint handle, CancellationToken token)
     {
         int gameProcessId = context.Process.Id;
@@ -270,10 +238,6 @@ public sealed class GameIslandInterop : IGameIslandInterop
                 }
 
                 IslandEnvironmentView view = UpdateIslandEnvironment(handle, context.LaunchOptions, gameProcessId);
-                if (Interlocked.Exchange(ref previousUid, view.Uid) != view.Uid)
-                {
-                    await HandleUidChangedAsync(context, view.Uid, token).ConfigureAwait(false);
-                }
 
                 if (view.State is IslandState.None or IslandState.Stopped)
                 {

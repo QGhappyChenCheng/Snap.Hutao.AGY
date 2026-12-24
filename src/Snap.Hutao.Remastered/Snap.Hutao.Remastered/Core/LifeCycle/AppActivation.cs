@@ -23,10 +23,6 @@ using Snap.Hutao.Remastered.ViewModel.Achievement;
 using Snap.Hutao.Remastered.ViewModel.Game;
 using Snap.Hutao.Remastered.ViewModel.Guide;
 using Snap.Hutao.Remastered.Win32;
-#if RELEASE && !IS_ALPHA_BUILD && !IS_CANARY_BUILD
-using Snap.Hutao.Remastered.Web.MirrorChyan;
-using System.Net.Http;
-#endif
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
@@ -259,9 +255,6 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
     private async ValueTask UnsynchronizedHandleInitializationAsync()
     {
         XamlApplicationLifetime.ShutdownToken.ThrowIfCancellationRequested();
-#if RELEASE && !IS_ALPHA_BUILD && !IS_CANARY_BUILD
-        ReportMirrorChyanLaunchAsync().SafeForget();
-#endif
 
         // Start the private pipe before the guide check: it is the cross-integrity activation
         // channel used by Bootstrap, and it must exist as soon as the instance does.
@@ -385,14 +378,6 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
                 }
         }
     }
-
-#if RELEASE && !IS_ALPHA_BUILD && !IS_CANARY_BUILD
-    private async ValueTask ReportMirrorChyanLaunchAsync()
-    {
-        using HttpClient client = serviceProvider.GetRequiredService<IHttpClientFactory>().CreateClient(MirrorChyanClient.ApiClientName);
-        await MirrorChyanClient.ReportLaunchAsync(client, XamlApplicationLifetime.ShutdownToken).ConfigureAwait(false);
-    }
-#endif
 
     private static Dictionary<string, string?> ParseQueryString(string query)
     {

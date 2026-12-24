@@ -1,0 +1,417 @@
+name: Build Portable Release 0.1.0.261224
+
+on:
+  push:
+    branches: [release/0.1.0.261224]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    if: github.repository == 'QGhappyChenCheng/Snap.Hutao.Remastered-Archive'
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      PORTABLE_VERSION: '0.1.0.261224'
+      RELEASE_TAG: 'v0.1.0.261224'
+      LITE_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.0.261224-Portable-Lite-win-x64.zip'
+      FULL_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.0.261224-Portable-Full-win-x64.zip'
+    steps:
+      - name: Checkout release branch
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET 11 SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11'
+
+      - name: Run Release unit tests
+        shell: pwsh
+        run: |
+          dotnet test src/Snap.Hutao.Remastered/Snap.Hutao.Remastered.Test -c Release -- RunConfiguration.TreatNoTestsAsError=true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build Native AOT x64 application
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet tool restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet cake publish_signpath.cake --publishAot=true --target=BuildAndZip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $stageRoot = Join-Path $env:RUNNER_TEMP 'portable-stage'
+          $appDir = Join-Path $stageRoot 'App'
+          $outDir = Join-Path $env:RUNNER_TEMP 'release-out'
+          if (Test-Path $stageRoot) { Remove-Item -Recurse -Force $stageRoot }
+          if (Test-Path $outDir) { Remove-Item -Recurse -Force $outDir }
+          New-Item -ItemType Directory -Force -Path $appDir, $outDir | Out-Null
+
+          $zips = @(Get-ChildItem src/output -File -Filter '*-unsigned.zip')
+          if ($zips.Count -ne 1) { throw "Expected exactly one *-unsigned.zip, found $($zips.Count)" }
+          Write-Host "Extracting $($zips[0].Name) into $appDir"
+          Expand-Archive -LiteralPath $zips[0].FullName -DestinationPath $appDir -Force
+
+          ./scripts/Test-NativePublish.ps1 -PublishDirectory $appDir
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # Remove any stray debug symbols from payload
+          Get-ChildItem -LiteralPath $appDir -Recurse -Filter '*.pdb' -File | Remove-Item -Force
+
+          # Clean build outputs to save runner disk space for static image packs
+          Remove-Item -Recurse -Force 'src/output' -ErrorAction SilentlyContinue
+
+      - name: Build portable launcher and copy docs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stageRoot = Join-Path $env:RUNNER_TEMP 'portable-stage'
+          dotnet publish .github/portable/Portable.csproj -c Release -r win-x64 -o $stageRoot
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem -LiteralPath $stageRoot -Depth 0 -Filter '*.pdb' -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+          Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $stageRoot 'LICENSE.txt') -Force
+          Copy-Item -LiteralPath 'docs/portable-0.1.0.261224.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
+          Copy-Item -LiteralPath 'scripts/Prepare-OfflineContentDelivery.py' -Destination (Join-Path $stageRoot 'Prepare-OfflineContentDelivery.py') -Force
+          if (-not (Test-Path (Join-Path $stageRoot 'Snap.Hutao.Portable.exe'))) { throw 'Portable launcher EXE missing' }
+
+      - name: Bundle all 15 Proto metadata locales
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stageRoot = Join-Path $env:RUNNER_TEMP 'portable-stage'
+          $metaRoot = Join-Path $stageRoot 'App\BundledMetadata'
+          $locales = @('CHS', 'CHT', 'EN', 'JP', 'KR', 'DE', 'ES', 'FR', 'ID', 'IT', 'PT', 'RU', 'TH', 'TR', 'VI')
+          $requiredLocales = @('CHS', 'CHT', 'EN', 'JP', 'KR')
+          $hosts = @('https://api.snaphutaorp.org', 'https://api.hutaorp.org')
+
+          $bundled = 0
+          $totalBytes = [long]0
+          $summary = [Collections.Generic.List[string]]::new()
+          foreach ($loc in $locales) {
+            $dir = Join-Path $metaRoot $loc
+            New-Item -ItemType Directory -Force -Path $dir | Out-Null
+            $dest = Join-Path $dir 'GenshinMetadata.hutaobin'
+            $ok = $false
+            foreach ($h in $hosts) {
+              $url = "$h/static/metadata/GenshinMetadata.$loc.hutaobin"
+              Write-Host "Downloading metadata $loc from $url ..."
+              & curl.exe -fsSL --retry 3 --retry-delay 5 --max-time 180 -o $dest $url
+              if ($LASTEXITCODE -eq 0 -and (Test-Path $dest) -and ((Get-Item $dest).Length -gt 1048576)) {
+                $ok = $true
+                break
+              }
+              Remove-Item -LiteralPath $dest -Force -ErrorAction SilentlyContinue
+            }
+            if (-not $ok) {
+              Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+              if ($requiredLocales -contains $loc) {
+                throw "Failed to download required metadata bundle for locale: $loc"
+              }
+              Write-Warning "Skipping optional metadata locale $loc (download failed)"
+              continue
+            }
+            $len = (Get-Item $dest).Length
+            $bundled++
+            $totalBytes += $len
+            $summary.Add("$loc ($([math]::Round($len/1MB,2)) MB)")
+          }
+          Write-Host "Bundled $bundled metadata locales ($([math]::Round($totalBytes/1MB,2)) MB): $($summary -join ', ')"
+          "META_COUNT=$bundled" | Out-File -LiteralPath $env:GITHUB_ENV -Append -Encoding utf8
+          "META_MB=$([math]::Round($totalBytes/1MB,2))" | Out-File -LiteralPath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Package Lite Portable ZIP (App + Launcher + 15 Metadata Bundles)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stageRoot = Join-Path $env:RUNNER_TEMP 'portable-stage'
+          $outDir = Join-Path $env:RUNNER_TEMP 'release-out'
+          $litePath = Join-Path $outDir $env:LITE_ZIP_NAME
+          if (Test-Path $litePath) { Remove-Item -Force $litePath }
+          & 7z a -tzip -mx=5 $litePath "$stageRoot\*" | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw "7z failed for Lite ZIP ($LASTEXITCODE)" }
+          $len = (Get-Item $litePath).Length
+          Write-Host "Lite ZIP size: $([math]::Round($len/1MB,2)) MB ($len bytes)"
+          "LITE_MB=$([math]::Round($len/1MB,2))" | Out-File -LiteralPath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Download and prepare all 24 Static Image Resource packs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stageRoot = Join-Path $env:RUNNER_TEMP 'portable-stage'
+          $tmpDl = Join-Path $env:RUNNER_TEMP 'static-dl'
+          $tmpExtract = Join-Path $env:RUNNER_TEMP 'static-extract'
+          $rawImages = Join-Path $env:RUNNER_TEMP 'raw-images'
+          $bundledImages = Join-Path $stageRoot 'App\BundledImages'
+
+          foreach ($d in @($tmpDl, $tmpExtract, $rawImages, $bundledImages)) {
+            if (Test-Path $d) { Remove-Item -Recurse -Force $d }
+          }
+          New-Item -ItemType Directory -Force -Path $tmpDl, $tmpExtract, $rawImages | Out-Null
+
+          $categories = @(
+            'AchievementIcon', 'AvatarCard', 'AvatarIcon', 'AvatarIconCircle',
+            'Bg', 'ChapterIcon', 'Costume', 'EmotionIcon',
+            'EquipIcon', 'GachaAvatarIcon', 'GachaAvatarImg', 'GachaEquipIcon',
+            'IconElement', 'ItemIcon', 'Mark', 'MonsterIcon',
+            'MonsterSmallIcon', 'NameCardIcon', 'NameCardPic', 'NameCardPicAlpha',
+            'Property', 'RelicIcon', 'Skill', 'Talent'
+          )
+          $hosts = @('https://api.snaphutaorp.org', 'https://api.hutaorp.org')
+          $allowedExts = @('.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp')
+
+          $catDone = 0
+          $catSkipped = [Collections.Generic.List[string]]::new()
+          $imgCount = 0
+
+          foreach ($cat in $categories) {
+            $zipFile = Join-Path $tmpDl "$cat.zip"
+            $ok = $false
+            foreach ($h in $hosts) {
+              $url = "$h/static/zip/$cat.zip"
+              Write-Host "Downloading $cat.zip from $url ..."
+              & curl.exe -fsSL --retry 3 --retry-delay 5 --max-time 600 -o $zipFile $url
+              if ($LASTEXITCODE -eq 0 -and (Test-Path $zipFile)) {
+                $ok = $true
+                break
+              }
+              Remove-Item -LiteralPath $zipFile -Force -ErrorAction SilentlyContinue
+            }
+            if (-not $ok) {
+              Write-Warning "Failed to download $cat.zip from all mirrors; skipping."
+              $catSkipped.Add("$cat (download failed)")
+              continue
+            }
+
+            $zipLen = (Get-Item $zipFile).Length
+            if ($zipLen -eq 0) {
+              Write-Host "Skipping empty archive: $cat.zip (0 bytes)"
+              $catSkipped.Add("$cat (empty)")
+              Remove-Item -LiteralPath $zipFile -Force
+              continue
+            }
+
+            $catExtract = Join-Path $tmpExtract $cat
+            New-Item -ItemType Directory -Force -Path $catExtract | Out-Null
+            & 7z x $zipFile "-o$catExtract" -y | Out-Host
+            $extractCode = $LASTEXITCODE
+            Remove-Item -LiteralPath $zipFile -Force
+            if ($extractCode -ne 0) {
+              Write-Warning "7z failed extracting $cat.zip (code $extractCode); skipping."
+              $catSkipped.Add("$cat (extract error)")
+              Remove-Item -LiteralPath $catExtract -Recurse -Force -ErrorAction SilentlyContinue
+              continue
+            }
+
+            $destCat = Join-Path $rawImages $cat
+            New-Item -ItemType Directory -Force -Path $destCat | Out-Null
+            $catFiles = 0
+            foreach ($f in (Get-ChildItem -LiteralPath $catExtract -File -Recurse)) {
+              $ext = $f.Extension.ToLowerInvariant()
+              if ($ext -notin $allowedExts) { continue }
+              if ($f.Length -le 0) { continue }
+              if ($f.Name -notmatch '^[A-Za-z0-9_.-]+$') { continue }
+              Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $destCat $f.Name) -Force
+              $catFiles++
+            }
+            Remove-Item -LiteralPath $catExtract -Recurse -Force
+            if ($catFiles -eq 0) {
+              Remove-Item -LiteralPath $destCat -Recurse -Force
+              $catSkipped.Add("$cat (no valid images)")
+            } else {
+              $catDone++
+              $imgCount += $catFiles
+              Write-Host "Staged $catFiles images for $cat ($([math]::Round($zipLen/1MB,2)) MB archive)"
+            }
+          }
+
+          Remove-Item -LiteralPath $tmpDl, $tmpExtract -Recurse -Force -ErrorAction SilentlyContinue
+
+          if ($imgCount -eq 0) {
+            throw 'No static images were downloaded; aborting Full package build.'
+          }
+
+          Write-Host "Running Prepare-BundledImages.ps1 on $imgCount images across $catDone categories..."
+          & ./scripts/Prepare-BundledImages.ps1 -SourceDirectory $rawImages -ResourceVersion '7.3' -OutputDirectory $bundledImages
+          if ($LASTEXITCODE -ne 0) { throw 'Prepare-BundledImages.ps1 failed' }
+
+          Remove-Item -LiteralPath $rawImages -Recurse -Force
+          $manifestPath = Join-Path $bundledImages 'manifest.json'
+          if (-not (Test-Path $manifestPath)) { throw 'BundledImages/manifest.json missing!' }
+          $bundleBytes = (Get-ChildItem -LiteralPath $bundledImages -File -Recurse | Measure-Object Length -Sum).Sum
+          Write-Host "Prepared BundledImages: $imgCount files in $catDone categories, $([math]::Round($bundleBytes/1MB,2)) MB"
+          if ($catSkipped.Count -gt 0) {
+            Write-Host "Skipped categories: $($catSkipped -join ', ')"
+          }
+
+          "IMG_CAT_COUNT=$catDone" | Out-File -LiteralPath $env:GITHUB_ENV -Append -Encoding utf8
+          "IMG_FILE_COUNT=$imgCount" | Out-File -LiteralPath $env:GITHUB_ENV -Append -Encoding utf8
+          "IMG_MB=$([math]::Round($bundleBytes/1MB,2))" | Out-File -LiteralPath $env:GITHUB_ENV -Append -Encoding utf8
+          "IMG_SKIPPED=$($catSkipped -join ', ')" | Out-File -LiteralPath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: End-to-end Windows startup smoke test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stageRoot = Join-Path $env:RUNNER_TEMP 'portable-stage'
+          $launcher = Join-Path $stageRoot 'Snap.Hutao.Portable.exe'
+          $dataDir = Join-Path $stageRoot 'Snap.Hutao.Data'
+          if (Test-Path $dataDir) { Remove-Item -Recurse -Force $dataDir }
+
+          Write-Host "Launching $launcher ..."
+          $null = Start-Process -FilePath $launcher -WorkingDirectory $stageRoot -PassThru
+
+          $deadline = (Get-Date).AddSeconds(60)
+          $appProc = $null
+          while ((Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 2
+            $candidate = Get-Process -Name 'Snap.Hutao.Remastered' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($candidate -and $candidate.MainWindowHandle -ne 0 -and $candidate.Responding) {
+              $appProc = $candidate
+              break
+            }
+          }
+
+          if (-not $appProc) {
+            Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -like '*Hutao*' } | Format-Table Name, Id, Responding, MainWindowTitle
+            throw 'Snap.Hutao.Remastered did not open a responsive main window within 60s.'
+          }
+
+          Write-Host "Window title: $($appProc.MainWindowTitle)"
+          Write-Host "Data directory created: $(Test-Path $dataDir)"
+          if (-not (Test-Path $dataDir)) {
+            throw 'Portable data directory Snap.Hutao.Data was not created!'
+          }
+
+          Start-Sleep -Seconds 5
+          $appProc.Refresh()
+          if ($appProc.HasExited -or -not $appProc.Responding) {
+            throw 'Application did not stay responsive after initial startup.'
+          }
+
+          $null = $appProc.CloseMainWindow()
+          if (-not $appProc.WaitForExit(15000)) {
+            $appProc.Kill()
+            $null = $appProc.WaitForExit(5000)
+          }
+
+          # Remove runner-created profile so the release ZIP is completely clean
+          if (Test-Path $dataDir) { Remove-Item -Recurse -Force $dataDir }
+          Write-Host 'PASS: Portable startup smoke test succeeded and runner data directory removed.'
+
+      - name: Package Full Portable ZIP (App + Launcher + 15 Metadata + BundledImages)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stageRoot = Join-Path $env:RUNNER_TEMP 'portable-stage'
+          $outDir = Join-Path $env:RUNNER_TEMP 'release-out'
+          $fullPath = Join-Path $outDir $env:FULL_ZIP_NAME
+          if (Test-Path $fullPath) { Remove-Item -Force $fullPath }
+
+          & 7z a -tzip -mx=1 $fullPath "$stageRoot\*" | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw "7z failed for Full ZIP ($LASTEXITCODE)" }
+
+          $limit = [long]2147483648
+          $len = (Get-Item $fullPath).Length
+          Write-Host "Full ZIP (-mx=1) size: $([math]::Round($len/1MB,2)) MB ($len bytes)"
+          if ($len -ge $limit) {
+            Write-Warning 'Full ZIP exceeds 2 GiB GitHub Release limit; repacking with -mx=5 ...'
+            Remove-Item -Force $fullPath
+            & 7z a -tzip -mx=5 $fullPath "$stageRoot\*" | Out-Host
+            if ($LASTEXITCODE -ne 0) { throw "7z failed on -mx=5 repack ($LASTEXITCODE)" }
+            $len = (Get-Item $fullPath).Length
+            Write-Host "Full ZIP (-mx=5) size: $([math]::Round($len/1MB,2)) MB ($len bytes)"
+            if ($len -ge $limit) {
+              throw "Full ZIP still exceeds 2 GiB limit ($len bytes)."
+            }
+          }
+          "FULL_MB=$([math]::Round($len/1MB,2))" | Out-File -LiteralPath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Generate SHA256SUMS and publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $outDir = Join-Path $env:RUNNER_TEMP 'release-out'
+          $litePath = Join-Path $outDir $env:LITE_ZIP_NAME
+          $fullPath = Join-Path $outDir $env:FULL_ZIP_NAME
+          $sumsPath = Join-Path $outDir 'SHA256SUMS.txt'
+          $notesPath = Join-Path $outDir 'release-notes.md'
+
+          @($fullPath, $litePath) | ForEach-Object {
+            $hash = (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant()
+            $name = Split-Path -Leaf $_
+            "$hash  $name"
+          } | Set-Content -LiteralPath $sumsPath -Encoding ascii
+
+          $skippedNote = if ($env:IMG_SKIPPED) { $env:IMG_SKIPPED } else { '无' }
+          $notes = @'
+          基于归档仓库 **`dev` 分支（`610bd9fa31`）** 构建，显示版本号 **`0.1.0.261224`**（Windows x64 Native AOT 免安装便携版）。
+
+          ### 下载选择
+
+          | 文件 | 大小 | 说明 |
+          | :--- | :--- | :--- |
+          | **`__FULL_ZIP_NAME__`** | **__FULL_MB__ MB** | **完整便携版**（推荐）：含主程序 + 便携启动器 + **__META_COUNT__ 种语言 Proto 元数据包**（__META_MB__ MB）+ **__IMG_CAT_COUNT__ 类静态图标资源包**（共 **__IMG_FILE_COUNT__** 个文件，__IMG_MB__ MB） |
+          | **`__LITE_ZIP_NAME__`** | **__LITE_MB__ MB** | **轻量便携版**：含主程序 + 便携启动器 + **__META_COUNT__ 种语言 Proto 元数据包**（图片资源按需联网加载） |
+          | **`SHA256SUMS.txt`** | - | 两个压缩包的 SHA-256 校验值 |
+
+          > 跳过的静态资源分类：__SKIPPED_NOTE__
+
+          ### 使用方法
+
+          1. 将压缩包**完整解压**到一个你有写入权限的独立文件夹。
+          2. 双击运行 **`Snap.Hutao.Portable.exe`**。
+          3. 个人配置与数据会保存在同目录 **`Snap.Hutao.Data`** 文件夹中；备份或迁移时先退出程序，再整体复制文件夹即可。
+
+          ### 主要调整（去云控与离线兼容）
+
+          - **版本号**：应用运行时版本设为 `0.1.0.261224`；受 Windows PE / MSIX 清单修订号 `uint16` 上限限制，底层清单与启动器文件版本保持兼容值，插件宿主版本检查保持 `2.1.0`。
+          - **移除静默统计上报**：已移除 `AppActivation.cs` 中的 `MirrorChyan` 启动统计请求。
+          - **移除远程封禁强杀开关**：已移除 `GameIslandInterop.cs` 中注入期间每 500ms 触发的 `AmIBannedAsync` 校验及 `Process.Kill()` 强杀逻辑。
+          - **关闭解包版升级弹窗**：`UpdateService.CheckUpdateAsync` 对便携版直接返回 `AlreadyUpdated`，不会误报需要覆盖升级到旧版。
+          - **预置元数据离线回退**：`HttpMetadataBundleSource.cs` 支持自动回退读取 `App\BundledMetadata\<locale>\GenshinMetadata.hutaobin`。
+          - **集成 `OfflineContentDelivery` 离线快照模式**：存在 `App\OfflineContentDelivery` 目录或设置 `SNAP_HUTAO_OFFLINE_CONTENT_DELIVERY=1` 时，启动注入不再联网同步仓库，仅校验并使用本地快照。
+
+          ### 已知说明
+
+          - 原上游 `Snap.ContentDelivery` 仓库目前已转私有/不可公开访问（GitHub 404，Gitcode/CTCC 401），本构建**不包含** `Snap.Hutao.Remastered.FullTrust.exe` 或 `Snap.Hutao.Remastered.UnlockerIsland_*.dll`。如你有可信匹配版本组件，可使用包内 `Prepare-OfflineContentDelivery.py` 导入至 `App\OfflineContentDelivery`。
+          - 本构建未进行代码签名，Windows SmartScreen 可能提示未知发布者，请通过 `SHA256SUMS.txt` 核对文件哈希。
+          - 已在 GitHub Actions `windows-latest` Runner 上通过 Native AOT 结构校验、Release 单元测试以及便携启动器端到端启动响应检查（并已清理测试生成的 `Snap.Hutao.Data`）。
+          '@
+          $notes = $notes.Replace('__FULL_ZIP_NAME__', $env:FULL_ZIP_NAME).
+            Replace('__LITE_ZIP_NAME__', $env:LITE_ZIP_NAME).
+            Replace('__FULL_MB__', $env:FULL_MB).
+            Replace('__LITE_MB__', $env:LITE_MB).
+            Replace('__META_COUNT__', $env:META_COUNT).
+            Replace('__META_MB__', $env:META_MB).
+            Replace('__IMG_CAT_COUNT__', $env:IMG_CAT_COUNT).
+            Replace('__IMG_FILE_COUNT__', $env:IMG_FILE_COUNT).
+            Replace('__IMG_MB__', $env:IMG_MB).
+            Replace('__SKIPPED_NOTE__', $skippedNote)
+          Set-Content -LiteralPath $notesPath -Value $notes -Encoding utf8NoBOM
+
+          $exists = $false
+          try {
+            $null = gh release view $env:RELEASE_TAG -R $env:GITHUB_REPOSITORY 2>$null
+            if ($LASTEXITCODE -eq 0) { $exists = $true }
+          } catch {}
+
+          if ($exists) {
+            Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes..."
+            gh release upload $env:RELEASE_TAG $fullPath $litePath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            gh release edit $env:RELEASE_TAG -R $env:GITHUB_REPOSITORY --title "Snap Hutao Remastered 0.1.0.261224 · Windows x64 便携版（含离线资源）" --notes-file $notesPath
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+            gh release create $env:RELEASE_TAG $fullPath $litePath $sumsPath `
+              -R $env:GITHUB_REPOSITORY `
+              --target 'release/0.1.0.261224' `
+              --title "Snap Hutao Remastered 0.1.0.261224 · Windows x64 便携版（含离线资源）" `
+              --notes-file $notesPath
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
