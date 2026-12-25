@@ -111,4 +111,86 @@ public sealed class FpsUnlockerRoutingTest
 
         Assert.IsFalse(islandDisabled);
     }
+
+    [TestMethod]
+    public void GetEnabledLegacyIslandFeaturesReportsExactChineseNames()
+    {
+        System.Collections.Immutable.ImmutableArray<string> none = FpsUnlockerStateFormatter.GetEnabledLegacyIslandFeatures(
+            isIslandEnabled: true,
+            isSetFieldOfViewEnabled: false,
+            disablePlayerPerspective: false,
+            disablePlayerDiveMosaic: false,
+            disableFog: false,
+            removeOpenTeamProgress: false,
+            hideQuestBanner: false,
+            disableEventCameraMove: false,
+            disableShowDamageText: false,
+            redirectCombineEntry: false,
+            displayPaimon: false,
+            hideGrass: false,
+            debugMode: false,
+            hidePlayerInfo: false,
+            usingTouchScreen: false,
+            forceUsingTouchScreen: false,
+            gamepadHotSwitchEnabled: false,
+            enableInLevelClockPageSpeedUp: false,
+            weakMapCheck: false,
+            fastSkipTalk: false,
+            redirectCatherine: false,
+            legacyPaimonMenu: false);
+        Assert.AreEqual(0, none.Length);
+
+        System.Collections.Immutable.ImmutableArray<string> disabledMaster = FpsUnlockerStateFormatter.GetEnabledLegacyIslandFeatures(
+            isIslandEnabled: false,
+            isSetFieldOfViewEnabled: true,
+            disablePlayerPerspective: true,
+            disablePlayerDiveMosaic: false,
+            disableFog: false,
+            removeOpenTeamProgress: false,
+            hideQuestBanner: false,
+            disableEventCameraMove: false,
+            disableShowDamageText: false,
+            redirectCombineEntry: false,
+            displayPaimon: false,
+            hideGrass: false,
+            debugMode: false,
+            hidePlayerInfo: false,
+            usingTouchScreen: false,
+            forceUsingTouchScreen: false,
+            gamepadHotSwitchEnabled: false,
+            enableInLevelClockPageSpeedUp: false,
+            weakMapCheck: false,
+            fastSkipTalk: true,
+            redirectCatherine: false,
+            legacyPaimonMenu: false);
+        Assert.AreEqual(0, disabledMaster.Length);
+
+        System.Collections.Immutable.ImmutableArray<string> enabled = FpsUnlockerStateFormatter.GetEnabledLegacyIslandFeatures(
+            isIslandEnabled: true,
+            isSetFieldOfViewEnabled: true,
+            disablePlayerPerspective: true,
+            disablePlayerDiveMosaic: false,
+            disableFog: false,
+            removeOpenTeamProgress: false,
+            hideQuestBanner: false,
+            disableEventCameraMove: false,
+            disableShowDamageText: false,
+            redirectCombineEntry: false,
+            displayPaimon: false,
+            hideGrass: false,
+            debugMode: false,
+            hidePlayerInfo: false,
+            usingTouchScreen: false,
+            forceUsingTouchScreen: false,
+            gamepadHotSwitchEnabled: false,
+            enableInLevelClockPageSpeedUp: false,
+            weakMapCheck: false,
+            fastSkipTalk: true,
+            redirectCatherine: false,
+            legacyPaimonMenu: false);
+        Assert.AreEqual(3, enabled.Length);
+        Assert.AreEqual("自定义视野 (FOV)", enabled[0]);
+        Assert.AreEqual("禁用角色虚化", enabled[1]);
+        Assert.AreEqual("快速跳过对话", enabled[2]);
+    }
 }

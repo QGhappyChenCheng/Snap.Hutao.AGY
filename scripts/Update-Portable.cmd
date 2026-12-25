@@ -413,6 +413,197 @@ function Expand-ArchiveFast {
     Expand-Archive -LiteralPath $ZipPath -DestinationPath $DestinationDir -Force
 }
 
+function Test-X64PeFile {
+    param(
+        [string]$FilePath,
+        [bool]$ExpectDll
+    )
+    try {
+        if (-not (Test-Path -LiteralPath $FilePath -PathType Leaf)) {
+            return $false
+        }
+        $item = Get-Item -LiteralPath $FilePath -ErrorAction Stop
+        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+            return $false
+        }
+        if ($item.Length -lt 64) {
+            return $false
+        }
+        $fs = [IO.File]::Open($FilePath, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+        try {
+            $dos = New-Object byte[] 64
+            if ($fs.Read($dos, 0, 64) -ne 64) { return $false }
+            if ($dos[0] -ne 0x4D -or $dos[1] -ne 0x5A) { return $false }
+            $peOffset = [BitConverter]::ToInt32($dos, 60)
+            if ($peOffset -lt 64 -or $peOffset -gt ($item.Length - 24)) { return $false }
+            $null = $fs.Seek($peOffset, [IO.SeekOrigin]::Begin)
+            $pe = New-Object byte[] 24
+            if ($fs.Read($pe, 0, 24) -ne 24) { return $false }
+            if ($pe[0] -ne 0x50 -or $pe[1] -ne 0x45 -or $pe[2] -ne 0 -or $pe[3] -ne 0) { return $false }
+            $machine = [BitConverter]::ToUInt16($pe, 4)
+            $chars = [BitConverter]::ToUInt16($pe, 22)
+            $isDll = (($chars -band 0x2000) -ne 0)
+            return ($machine -eq 0x8664) -and ($isDll -eq $ExpectDll)
+        } finally {
+            $fs.Close()
+        }
+    } catch {
+        return $false
+    }
+}
+
+function Test-AllowedContentDeliveryFileName {
+    param([string]$FileName)
+    if ($FileName -ieq 'Snap.Hutao.Remastered.FullTrust.exe') {
+        return $true
+    }
+    if ($FileName -match '^Snap\.Hutao\.Remastered\.UnlockerIsland_(\d+\.\d+(?:\.\d+){0,2})\.dll$') {
+        return $true
+    }
+    return $false
+}
+
+function Merge-LocalContentDelivery {
+    param([string]$RootDir)
+
+    $destDir = Join-Path (Join-Path $RootDir 'App') 'OfflineContentDelivery'
+    $destFull = [IO.Path]::GetFullPath($destDir).TrimEnd('\', '/')
+    $destExists = Test-Path -LiteralPath $destFull -PathType Container
+
+    $candidates = New-Object System.Collections.Generic.List[string]
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+
+    function Add-CandidateDir {
+        param([string]$PathToAdd)
+        if ([string]::IsNullOrWhiteSpace($PathToAdd)) { return }
+        try {
+            $full = [IO.Path]::GetFullPath($PathToAdd).TrimEnd('\', '/')
+            if ($full -ieq $destFull) { return }
+            if ($seen.Add($full) -and (Test-Path -LiteralPath $full -PathType Container)) {
+                $candidates.Add($full)
+            }
+        } catch {
+        }
+    }
+
+    Add-CandidateDir (Join-Path (Join-Path (Join-Path $RootDir 'Snap.Hutao.Data') 'Repository') 'Snap.ContentDelivery')
+
+    $userProfile = [Environment]::GetFolderPath([Environment+SpecialFolder]::UserProfile)
+    if (-not [string]::IsNullOrWhiteSpace($userProfile)) {
+        $docs = Join-Path $userProfile 'Documents'
+        foreach ($folder in @('Hutao', 'HutaoAlpha', 'HutaoCanary')) {
+            Add-CandidateDir (Join-Path (Join-Path (Join-Path $docs $folder) 'Repository') 'Snap.ContentDelivery')
+        }
+    }
+
+    $localAppData = [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)
+    if (-not [string]::IsNullOrWhiteSpace($localAppData)) {
+        Add-CandidateDir (Join-Path (Join-Path (Join-Path $localAppData 'SnapHutaoRemastered') 'Repository') 'Snap.ContentDelivery')
+        Add-CandidateDir (Join-Path (Join-Path (Join-Path $localAppData 'Hutao') 'Repository') 'Snap.ContentDelivery')
+
+        $packagesDir = Join-Path $localAppData 'Packages'
+        if (Test-Path -LiteralPath $packagesDir -PathType Container) {
+            try {
+                $pkgs = @(Get-ChildItem -LiteralPath $packagesDir -Directory -Filter '*Hutao*' -ErrorAction SilentlyContinue)
+                foreach ($pkg in $pkgs) {
+                    $ls = Join-Path $pkg.FullName 'LocalState'
+                    foreach ($folder in @('Hutao', 'HutaoAlpha', 'HutaoCanary')) {
+                        Add-CandidateDir (Join-Path (Join-Path (Join-Path $ls $folder) 'Repository') 'Snap.ContentDelivery')
+                    }
+                    Add-CandidateDir (Join-Path (Join-Path $ls 'Repository') 'Snap.ContentDelivery')
+                    $lc = Join-Path (Join-Path $pkg.FullName 'LocalCache') 'Local'
+                    Add-CandidateDir (Join-Path (Join-Path (Join-Path $lc 'Hutao') 'Repository') 'Snap.ContentDelivery')
+                }
+            } catch {
+            }
+        }
+    }
+
+    try {
+        $parent = Split-Path -Parent $RootDir
+        if (-not [string]::IsNullOrWhiteSpace($parent) -and (Test-Path -LiteralPath $parent -PathType Container)) {
+            $siblings = @(Get-ChildItem -LiteralPath $parent -Directory -Filter '*Hutao*' -ErrorAction SilentlyContinue)
+            foreach ($sib in $siblings) {
+                Add-CandidateDir (Join-Path (Join-Path $sib.FullName 'App') 'OfflineContentDelivery')
+                Add-CandidateDir (Join-Path (Join-Path (Join-Path $sib.FullName 'Snap.Hutao.Data') 'Repository') 'Snap.ContentDelivery')
+                Add-CandidateDir (Join-Path (Join-Path $sib.FullName 'Repository') 'Snap.ContentDelivery')
+            }
+        }
+    } catch {
+    }
+
+    $existingValid = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    if ($destExists) {
+        try {
+            $curFiles = @(Get-ChildItem -LiteralPath $destFull -File -ErrorAction SilentlyContinue)
+            foreach ($cf in $curFiles) {
+                if (-not (Test-AllowedContentDeliveryFileName $cf.Name)) { continue }
+                $isDll = $cf.Name.EndsWith('.dll', [StringComparison]::OrdinalIgnoreCase)
+                if (Test-X64PeFile -FilePath $cf.FullName -ExpectDll $isDll) {
+                    $null = $existingValid.Add($cf.Name)
+                }
+            }
+        } catch {
+        }
+    }
+
+    $imported = New-Object System.Collections.Generic.List[string]
+    $firstSource = $null
+
+    foreach ($cand in $candidates) {
+        try {
+            $files = @(Get-ChildItem -LiteralPath $cand -File -ErrorAction SilentlyContinue)
+            foreach ($f in $files) {
+                if (-not (Test-AllowedContentDeliveryFileName $f.Name)) { continue }
+                if ($existingValid.Contains($f.Name)) { continue }
+                $isDll = $f.Name.EndsWith('.dll', [StringComparison]::OrdinalIgnoreCase)
+                if (-not (Test-X64PeFile -FilePath $f.FullName -ExpectDll $isDll)) { continue }
+
+                if (-not $destExists) {
+                    New-Item -ItemType Directory -Force -Path $destFull | Out-Null
+                    $destExists = $true
+                }
+
+                $dstFile = Join-Path $destFull $f.Name
+                $tmpFile = $dstFile + '.tmp'
+                $srcHash = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+                Copy-Item -LiteralPath $f.FullName -Destination $tmpFile -Force
+                $tmpHash = (Get-FileHash -LiteralPath $tmpFile -Algorithm SHA256).Hash.ToLowerInvariant()
+                if ($srcHash -ne $tmpHash) {
+                    Remove-Item -LiteralPath $tmpFile -Force -ErrorAction SilentlyContinue
+                    continue
+                }
+                Move-Item -LiteralPath $tmpFile -Destination $dstFile -Force
+                $null = $existingValid.Add($f.Name)
+                $imported.Add($f.Name)
+                if (-not $firstSource) { $firstSource = $cand }
+            }
+        } catch {
+        }
+    }
+
+    if ($destExists -and $existingValid.Count -gt 0) {
+        $manifestPath = Join-Path $destFull 'SHA256SUMS.txt'
+        if (($imported.Count -gt 0) -or (-not (Test-Path -LiteralPath $manifestPath))) {
+            $allValid = @(Get-ChildItem -LiteralPath $destFull -File -ErrorAction SilentlyContinue |
+                Where-Object { (Test-AllowedContentDeliveryFileName $_.Name) -and (Test-X64PeFile -FilePath $_.FullName -ExpectDll ($_.Name.EndsWith('.dll', [StringComparison]::OrdinalIgnoreCase))) } |
+                Sort-Object Name)
+            $sb = New-Object System.Text.StringBuilder
+            foreach ($vf in $allValid) {
+                $h = (Get-FileHash -LiteralPath $vf.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+                $null = $sb.Append($h).Append('  ').Append($vf.Name).Append("`n")
+            }
+            $tmpManifest = $manifestPath + '.tmp'
+            [IO.File]::WriteAllText($tmpManifest, $sb.ToString(), $utf8NoBom)
+            Move-Item -LiteralPath $tmpManifest -Destination $manifestPath -Force
+        }
+    }
+
+    if ($imported.Count -gt 0) {
+        Write-Host "已自动检测到并合入本机旧版注入组件（来源: $firstSource）: $($imported -join '、')" -ForegroundColor Green
+    }
+}
+
 try {
     $rawDir = $env:HUTAO_UPDATER_DIR
     if ([string]::IsNullOrWhiteSpace($rawDir)) {
@@ -656,6 +847,12 @@ try {
         Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
     } catch {
         Write-Host "[提示] 部分临时文件未能立即清理，可稍后手动删除 _update_tmp。" -ForegroundColor Yellow
+    }
+
+    try {
+        Merge-LocalContentDelivery -RootDir $baseDir
+    } catch {
+        Write-Host "[提示] 扫描本机旧版注入组件时跳过异常: $($_.Exception.Message)" -ForegroundColor Yellow
     }
 
     Write-Host ''

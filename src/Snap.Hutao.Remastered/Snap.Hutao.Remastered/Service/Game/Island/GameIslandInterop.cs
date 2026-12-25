@@ -10,8 +10,10 @@ using Snap.Hutao.Remastered.Factory.Process;
 using Snap.Hutao.Remastered.Service.Game.FileSystem;
 using Snap.Hutao.Remastered.Service.Game.Configuration;
 using Snap.Hutao.Remastered.Service.Game.ContentDelivery;
+using Snap.Hutao.Remastered.Service.Game.Launching;
 using Snap.Hutao.Remastered.Service.Game.Launching.Context;
 using Snap.Hutao.Remastered.Service.Plugin;
+using System.Collections.Immutable;
 using System.IO;
 using System.IO.MemoryMappedFiles;
 using Windows.Devices.Input;
@@ -40,25 +42,61 @@ public sealed class GameIslandInterop : IGameIslandInterop
             return;
         }
 
+        string enabledFeatures = string.Join("、", context.LaunchOptions.EnabledLegacyIslandFeatures);
         GameInstallationInfo installation = GameInstallationReader.Read(context.FileSystem.GameFilePath, context.FileSystem.GameConfigurationFilePath, context.FileSystem.ScriptVersionFilePath, context.FileSystem.IsExecutableOversea);
         if (installation.HasVersionConflict)
         {
-            throw HutaoException.NotSupported(SH.ServiceGameIslandVersionConflict);
+            throw new LaunchGuidanceException(
+                "旧版注入无法识别游戏版本",
+                "检测到游戏目录中 config.ini 与 ScriptVersion 记录的版本号不一致，无法匹配对应的旧版注入 DLL。\n\n"
+                + "解决方式：\n"
+                + "1. 请确认游戏已完整更新，或先通过官方启动器修复游戏文件。\n"
+                + $"2. 若仅需启动游戏或解锁帧率，请关闭除「帧率限制解除」外的旧版注入开关（{enabledFeatures}）。");
         }
         if (installation.InstalledVersion is not { } gameVersion)
         {
-            throw HutaoException.NotSupported(SH.ServiceGameIslandFileSystemGetGameVersionFailed);
+            throw new LaunchGuidanceException(
+                "旧版注入无法读取游戏版本",
+                "未能从游戏目录读取到当前游戏版本号，无法匹配对应的旧版注入 DLL。\n\n"
+                + "解决方式：\n"
+                + "1. 请检查「启动游戏」中的游戏路径是否指向正确的游戏主程序目录。\n"
+                + $"2. 若仅需启动游戏或解锁帧率，请关闭除「帧率限制解除」外的旧版注入开关（{enabledFeatures}）。");
         }
         string repoPath = Path.Combine(HutaoRuntime.GetDataRepositoryDirectory(), "Snap.ContentDelivery");
         string islandName = OfflineContentDelivery.IslandFileName(gameVersion);
-        islandPath = OfflineContentDelivery.IsEnabled
-            ? OfflineContentDelivery.RequireFile(islandName)
-            : Path.Combine(repoPath, islandName);
+        if (OfflineContentDelivery.IsEnabled)
+        {
+            try
+            {
+                islandPath = OfflineContentDelivery.RequireFile(islandName);
+            }
+            catch (FileNotFoundException ex)
+            {
+                throw CreateMissingIslandGuidance(gameVersion, islandName, enabledFeatures, OfflineContentDelivery.DirectoryPath, ex);
+            }
+            catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException)
+            {
+                throw new LaunchGuidanceException(
+                    "离线注入快照校验失败",
+                    $"检测到已启用旧版注入功能：{enabledFeatures}\n\n"
+                    + $"但 App\\OfflineContentDelivery 校验未通过：{ex.Message}\n\n"
+                    + "解决方式：\n"
+                    + "1. 若仅需启动游戏或解锁帧率，请关闭以上旧版注入开关（仅保留总开关与「帧率限制解除」即可使用内置 genshin-fps-unlock）。\n"
+                    + "2. 如需继续使用旧版注入，请删除损坏的 App\\OfflineContentDelivery 目录后重试自动检测，或使用根目录 Prepare-OfflineContentDelivery.py 重新生成快照。",
+                    ex);
+            }
+        }
+        else
+        {
+            islandPath = Path.Combine(repoPath, islandName);
+        }
+
         // All BeforeAsync handlers run before CreateProcess. Leave the later check
         // as well, in case the module is removed after this preflight.
         if (!File.Exists(islandPath))
         {
-            throw HutaoException.InvalidOperation(SH.ServiceGameIslandTargetVersionFileNotExists);
+            string scanDir = OfflineContentDelivery.IsEnabled ? OfflineContentDelivery.DirectoryPath : repoPath;
+            throw CreateMissingIslandGuidance(gameVersion, islandName, enabledFeatures, scanDir, innerException: null);
         }
         // Snapshot only approved active packages, before creating the game process.
         await context.TaskContext.SwitchToMainThreadAsync();
@@ -243,5 +281,26 @@ public sealed class GameIslandInterop : IGameIslandInterop
                 }
             }
         }
+    }
+
+    private static LaunchGuidanceException CreateMissingIslandGuidance(
+        Version gameVersion,
+        string islandName,
+        string enabledFeatures,
+        string scanDirectory,
+        Exception? innerException)
+    {
+        ImmutableArray<string> availableVersions = OfflineContentDelivery.ListAvailableIslandVersions(scanDirectory);
+        string availableText = availableVersions.Length > 0 ? string.Join("、", availableVersions) : "无";
+
+        return new LaunchGuidanceException(
+            $"旧版注入不支持当前游戏版本（v{gameVersion}）",
+            $"检测到已启用旧版注入功能：{enabledFeatures}\n\n"
+            + $"当前游戏版本需要组件 {islandName}，但本地未找到匹配版本（当前目录已检测到版本：{availableText}）。\n"
+            + "注意：原上游已停止公开更新，7.4 及以上版本已无对应旧版 Island DLL；仅「帧率限制解除」会随 genshin-fps-unlock 接力更新。\n\n"
+            + "解决方式：\n"
+            + "1. 【推荐】请在「启动游戏」注入面板中关闭以上旧版注入开关（仅保留总开关与「帧率限制解除」），即可立即使用内置 genshin-fps-unlock 启动。\n"
+            + $"2. 若确需在旧版本使用上述功能，请将与游戏版本匹配的 {islandName} 放入 Snap.Hutao.Data\\Repository\\Snap.ContentDelivery 后重试。",
+            innerException);
     }
 }

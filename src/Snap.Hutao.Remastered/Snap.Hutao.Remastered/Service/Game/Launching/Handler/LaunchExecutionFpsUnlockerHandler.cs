@@ -2,6 +2,7 @@
 
 using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.ExceptionService;
+using Snap.Hutao.Remastered.Service.Game.Launching;
 using Snap.Hutao.Remastered.Service.Game.Launching.Context;
 using Snap.Hutao.Remastered.Service.Notification;
 using System.Diagnostics;
@@ -38,12 +39,24 @@ public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionH
 
         if (!File.Exists(helperPath))
         {
-            throw HutaoException.InvalidOperation($"未找到独立帧率解锁器：{helperPath}。请确认便携包完整解压。");
+            throw new LaunchGuidanceException(
+                "独立帧率解锁器组件缺失",
+                $"未找到独立帧率解锁器程序：{helperPath}\n\n"
+                + "常见原因与解决方式：\n"
+                + "1. 请检查压缩包是否完整解压，或是否被杀毒软件 / Windows 安全中心拦截隔离。\n"
+                + "2. 可运行根目录 Update-Portable.cmd -Force 重新修复补全组件。\n"
+                + "3. 若暂不需要解锁帧率，请在「启动游戏」注入面板关闭「帧率限制解除」。");
         }
 
         if (!File.Exists(stubPath))
         {
-            throw HutaoException.InvalidOperation($"未找到 genshin-fps-unlock 组件：{stubPath}。请确认便携包完整解压。");
+            throw new LaunchGuidanceException(
+                "独立帧率解锁器组件缺失",
+                $"未找到 genshin-fps-unlock 核心组件：{stubPath}\n\n"
+                + "常见原因与解决方式：\n"
+                + "1. 请检查压缩包是否完整解压，或是否被杀毒软件 / Windows 安全中心误报隔离（若已隔离可恢复并添加信任）。\n"
+                + "2. 可运行根目录 Update-Portable.cmd -Force 重新修复补全组件。\n"
+                + "3. 若暂不需要解锁帧率，请在「启动游戏」注入面板关闭「帧率限制解除」。");
         }
 
         return ValueTask.CompletedTask;
@@ -144,7 +157,7 @@ public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionH
                     else if (currentStatus.StartsWith("error:", StringComparison.OrdinalIgnoreCase))
                     {
                         string detail = currentStatus["error:".Length..].Trim();
-                        context.Messenger.Send(InfoBarMessage.Warning($"帧率解锁器异常（genshin-fps-unlock）：{detail}"));
+                        context.Messenger.Send(InfoBarMessage.Warning($"帧率解锁器异常（genshin-fps-unlock）：{detail}（若提示缺少文件或拒绝加载，请检查杀毒软件 / Windows 安全中心是否误报隔离）"));
                         break;
                     }
                 }

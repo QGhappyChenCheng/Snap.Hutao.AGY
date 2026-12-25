@@ -1,8 +1,8 @@
-name: Build Portable Release 0.1.2.261225
+name: Build Portable Release 0.1.3.261225
 
 on:
   push:
-    branches: [release/0.1.2.261225]
+    branches: [release/0.1.3.261225]
   workflow_dispatch:
 
 permissions:
@@ -14,10 +14,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 120
     env:
-      PORTABLE_VERSION: '0.1.2.261225'
-      RELEASE_TAG: 'v0.1.2.261225'
-      FULL_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.2.261225-Portable-Full-win-x64.zip'
-      UPDATE_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.2.261225-Portable-Update-win-x64.zip'
+      PORTABLE_VERSION: '0.1.3.261225'
+      RELEASE_TAG: 'v0.1.3.261225'
+      FULL_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.3.261225-Portable-Full-win-x64.zip'
+      UPDATE_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.3.261225-Portable-Update-win-x64.zip'
     steps:
       - name: Checkout release branch
         uses: actions/checkout@v7
@@ -154,7 +154,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem -LiteralPath $stageRoot -Depth 0 -Filter '*.pdb' -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
           Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $stageRoot 'LICENSE.txt') -Force
-          Copy-Item -LiteralPath 'docs/portable-0.1.2.261225.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
+          Copy-Item -LiteralPath 'docs/portable-0.1.3.261225.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
           Copy-Item -LiteralPath 'scripts/Prepare-OfflineContentDelivery.py' -Destination (Join-Path $stageRoot 'Prepare-OfflineContentDelivery.py') -Force
           Copy-Item -LiteralPath 'scripts/Update-Portable.cmd' -Destination (Join-Path $stageRoot 'Update-Portable.cmd') -Force
           [IO.File]::WriteAllText((Join-Path $stageRoot 'portable-version.txt'), $env:PORTABLE_VERSION, (New-Object System.Text.UTF8Encoding($false)))
@@ -412,7 +412,7 @@ jobs:
 
           $skippedNote = if ($env:IMG_SKIPPED) { $env:IMG_SKIPPED } else { '无' }
           $notes = @'
-          基于归档仓库 **`release/0.1.2.261225` 分支** 构建（源自归档 `dev` 分支 `610bd9fa31`），显示版本号 **`0.1.2.261225`**（Windows x64 Native AOT 免安装便携版）。
+          基于归档仓库 **`release/0.1.3.261225` 分支** 构建（源自归档 `dev` 分支 `610bd9fa31`），显示版本号 **`0.1.3.261225`**（Windows x64 Native AOT 免安装便携版）。
 
           ### 下载选择
 
@@ -427,31 +427,34 @@ jobs:
           >
           > 离线资源说明：原上游在线资源服务已下线（HTTP 404），本版完整包随附的 __META_COUNT__ 种语言元数据与 __IMG_CAT_COUNT__ 类静态图标资源直接复用自本仓库 `v0.1.0.261224` 归档快照，解压即可离线使用。
 
-          ### 本版核心更新（0.1.2.261225）
+          ### 本版核心更新（0.1.3.261225）
 
-          - **修复打开“设置”页面直接崩溃（`0x80070057`）**：`SettingPage.xaml` 中“静态与离线资源”下的图片质量、包体选项两个下拉框原直接绑定 `ImmutableArray`，在 Native AOT 下触发 `ArgumentException: 参数错误。(0x80070057)`。现已改为 `ItemsSourceHelper.Create(...)` 托管转换，并统一使用 `LiquidGlassComboBox` + `SizeRestrictedContentControl`。
-          - **CI 新增 AOT 绑定防回归检查**：工作流集成 `Test-ViewModelBindingDeclarations.ps1` 与 `Test-XamlCollectionBoundaries.ps1`。
-          - **新增直连仓库 Releases 的一键更新机制**：
-            - 包内自带 **`Update-Portable.cmd`**，自动校验 `SHA256SUMS.txt`、安全关闭当前目录进程、原子替换 `App`（失败自动回滚）、完整保留 `Snap.Hutao.Data` 与 `App\OfflineContentDelivery`；已有离线资源时自动选用轻量增量更新包。
-            - **`Snap.Hutao.Portable.exe`** 启动时以 2.5 秒超时快速检测最新 Release tag（零阻塞、离线自动忽略），发现新版本时弹窗询问是否立即启动 `Update-Portable.cmd`（可通过 `--skip-update-check` 或 `SNAP_HUTAO_SKIP_UPDATE_CHECK=1` 跳过）。
+          - **本机旧版注入组件自动检测与合入（`Snap.ContentDelivery`）**：
+            - 当开启除“帧率限制解除”外的旧版 Island 注入功能时，启动游戏前会**自动扫描本机常见胡桃目录**（当前与历史 `DataDirectory\Repository\Snap.ContentDelivery`、`Documents\Hutao*`、`%LOCALAPPDATA%\SnapHutaoRemastered`、`%LOCALAPPDATA%\Packages\*Hutao*` 及便携版同级兄弟目录），对发现的 `Snap.Hutao.Remastered.FullTrust.exe` 与 `Snap.Hutao.Remastered.UnlockerIsland_<ver>.dll` 执行 **x64 PE 架构校验 + SHA-256 校验**，原子合入 `App\OfflineContentDelivery` 并生成 `SHA256SUMS.txt`。
+            - **`OfflineContentDelivery.IsEnabled` 改为动态判定**：运行中合入后立即生效，无需重启；若未找到有效组件，绝不创建空目录。
+            - **`Update-Portable.cmd` 同步集成自动检测合入**：升级替换 `App` 后自动扫描并合入本机旧版组件（异常跳过，不阻断更新）。
+          - **全面替换为中文功能引导报错**：
+            - 启动游戏遇到旧版注入组件缺失、快照校验失败、游戏版本冲突/不支持（含 7.4 及以上提示）或独立帧率解锁器缺失时，不再弹出英文 `GitRepositoryException` / `LibGit2SharpException` 堆栈，而是**精确列出已开启的旧版注入开关中文名称**、本地已检测到的版本与清晰解决步骤。
+            - 便携版默认不再联网拉取已转私有/下线的 `Snap.ContentDelivery` 仓库（如需显式尝试远端同步，可设置环境变量 `SNAP_HUTAO_ALLOW_REMOTE_CONTENT_DELIVERY=1`）。
 
-          ### 延续 0.1.1.261224 / 0.1.0.261224 的改进
+          ### 延续 0.1.2 / 0.1.1 / 0.1.0 的改进
 
+          - **修复打开“设置”页崩溃（`0x80070057`）**：`SettingPage.xaml` 下拉框统一使用 `ItemsSourceHelper.Create(...)` 与 `LiquidGlassComboBox`，CI 集成 `Test-ViewModelBindingDeclarations.ps1` 与 `Test-XamlCollectionBoundaries.ps1`。
+          - **内置一键更新机制**：`Update-Portable.cmd` + 启动器 2.5 秒超时快速更新提醒，保留 `Snap.Hutao.Data` 与 `App\OfflineContentDelivery`，已有离线资源时自动选用轻量增量更新包。
           - **独立帧率限制解除**：替换为开源 [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock)（v3.6.1，MIT 许可证），仅开启帧率解锁时完全不加载 `FullTrust.exe`、`Snap.ContentDelivery` 或 `UnlockerIsland_*.dll`；FOV 与禁用角色虚化默认关闭。
-          - **跳过首次启动向导 & 设置页资源管理**：直接进入主界面，在 **设置 → 存储空间 → 静态与离线资源** 中管理内置资源与下载。
-          - **去云控与离线兼容**：已移除 `MirrorChyan` 启动统计上报与 `AmIBannedAsync` 远程封禁强杀逻辑，关闭旧版更新弹窗，支持 `BundledMetadata` 与 `OfflineContentDelivery` 离线回退。
+          - **跳过首次启动向导 & 去云控与离线兼容**：直接进入主界面，在 **设置 → 存储空间 → 静态与离线资源** 管理随包资源；移除 `MirrorChyan` 启动统计上报与 `AmIBannedAsync` 远程封禁强杀逻辑。
 
           ### 使用方法
 
           1. **首次使用**：将完整包**完整解压**到有写入权限的独立文件夹，双击 **`Snap.Hutao.Portable.exe`**。
-          2. **从 `v0.1.0` / `v0.1.1` 升级**：双击旧版目录内的 **`Update-Portable.cmd`**（或单独下载本 Release 的 `Update-Portable.cmd` 放入旧版目录运行），会自动识别旧版本并下载轻量增量包完成无缝升级。
-          3. 个人配置与数据保存在同目录 **`Snap.Hutao.Data`** 文件夹中，更新时不会修改或删除。
+          2. **从 `v0.1.0` / `v0.1.1` / `v0.1.2` 升级**：双击旧版目录内的 **`Update-Portable.cmd`**（或接受启动时的更新弹窗提示），会自动下载轻量增量更新包并保留 `Snap.Hutao.Data`。
+          3. **7.3 使用旧版注入功能**：若自动扫描未找到，可将旧版 `Snap.Hutao.Remastered.FullTrust.exe` 与对应版本 `UnlockerIsland_*.dll` 放入 `Snap.Hutao.Data\Repository\Snap.ContentDelivery` 后重试启动，程序会自动检测并合入。
 
           ### 已知说明
 
           - `genshin-fps-unlock` 遵循 MIT 许可证，版权归 `34736384` 所有，原文随包附带于 `App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt`。
           - 本构建未进行代码签名，Windows SmartScreen 可能提示未知发布者，请通过 `SHA256SUMS.txt` 核对文件哈希。
-          - 已在 GitHub Actions `windows-latest` Runner 上通过 Native AOT 结构校验、Release 单元测试、`Test-ViewModelBindingDeclarations`、`Test-XamlCollectionBoundaries`、`UnlockerStub.dll` x64 PE 校验、`Update-Portable.cmd`（PowerShell 5.1）冒烟测试以及便携启动器端到端启动响应检查。
+          - 已在 GitHub Actions `windows-latest` Runner 上通过 Native AOT 结构校验、Release 单元测试（含 PE 校验 / 自动合入 / 中文功能名测试）、`Test-ViewModelBindingDeclarations`、`Test-XamlCollectionBoundaries`、`UnlockerStub.dll` x64 PE 校验、`Update-Portable.cmd`（PowerShell 5.1）冒烟测试以及便携启动器端到端启动响应检查。
           '@
           $notes = $notes.Replace('__FULL_ZIP_NAME__', $env:FULL_ZIP_NAME).
             Replace('__UPDATE_ZIP_NAME__', $env:UPDATE_ZIP_NAME).
@@ -471,7 +474,7 @@ jobs:
             if ($LASTEXITCODE -eq 0) { $exists = $true }
           } catch {}
 
-          $releaseTitle = "Snap Hutao Remastered 0.1.2.261225 · Windows x64 便携版（修复设置页崩溃 + 内置一键更新）"
+          $releaseTitle = "Snap Hutao Remastered 0.1.3.261225 · Windows x64 便携版（本地注入组件自动检测合入 + 中文引导）"
           if ($exists) {
             Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes..."
             gh release upload $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
@@ -481,7 +484,7 @@ jobs:
           } else {
             gh release create $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath `
               -R $env:GITHUB_REPOSITORY `
-              --target 'release/0.1.2.261225' `
+              --target 'release/0.1.3.261225' `
               --title $releaseTitle `
               --notes-file $notesPath
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

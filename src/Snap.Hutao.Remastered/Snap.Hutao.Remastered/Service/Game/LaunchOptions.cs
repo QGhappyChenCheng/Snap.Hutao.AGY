@@ -221,9 +221,9 @@ public sealed partial class LaunchOptions : DbStoreOptions, IRestrictedGamePathA
         get => IsIslandEnabled.Value && IsSetTargetFrameRateEnabled.Value;
     }
 
-    public bool RequiresLegacyIslandInjection
+    public ImmutableArray<string> EnabledLegacyIslandFeatures
     {
-        get => FpsUnlockerStateFormatter.RequiresLegacyIslandInjection(
+        get => FpsUnlockerStateFormatter.GetEnabledLegacyIslandFeatures(
             isIslandEnabled: IsIslandEnabled.Value,
             isSetFieldOfViewEnabled: IsSetFieldOfViewEnabled.Value,
             disablePlayerPerspective: DisablePlayerPerspective.Value,
@@ -246,6 +246,11 @@ public sealed partial class LaunchOptions : DbStoreOptions, IRestrictedGamePathA
             fastSkipTalk: FastSkipTalk.Value,
             redirectCatherine: RedirectCatherine.Value,
             legacyPaimonMenu: LegacyPaimonMenu.Value);
+    }
+
+    public bool RequiresLegacyIslandInjection
+    {
+        get => EnabledLegacyIslandFeatures.Length > 0;
     }
 
     private static int InitializeTargetFpsWithScreenFps()
