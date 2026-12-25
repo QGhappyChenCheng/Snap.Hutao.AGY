@@ -29,6 +29,29 @@
 2. **从旧版升级**：直接运行根目录 **`Update-Portable.cmd`**（或接受启动时的更新弹窗提示），会自动下载轻量增量更新包并保留 `Snap.Hutao.Data`。
 3. 如需在 7.3 版本继续使用除帧率解除外的旧版注入功能，可将旧版 `Snap.Hutao.Remastered.FullTrust.exe` 与对应版本 `UnlockerIsland_*.dll` 放入 `Snap.Hutao.Data\Repository\Snap.ContentDelivery`（或使用根目录 `Prepare-OfflineContentDelivery.py` 导入），启动游戏时会自动检测校验并合入。
 
+## 更新后仍可能遇到“启动游戏报错”的原因与自助修复
+
+> **重要说明**：即使更新到 `0.1.3.261225`，**仍有可能遇到旧版注入相关的启动报错**。原因在于原上游 `Snap.ContentDelivery` 仓库已转私有/下线，本便携版不包含也不会联网下载旧版 `FullTrust.exe` / `UnlockerIsland_*.dll`；自动检测合入只能抓取本机常见目录中**已经存在**的合法旧版组件。若本机从未安装过旧版胡桃、文件放在非默认自定义路径、文件损坏或游戏版本不匹配（如升级至 7.4+），或者沿用了旧版 `Userdata.db` / 启动预设里已开启的旧版注入开关，仍会触发对应的中文引导报错。
+
+请按报错提示对照以下场景自助修复：
+
+1. **场景 1（推荐，7.3 与 7.4+ 通用）：仅需正常启动游戏 + 解锁帧率**
+   - 对照报错弹窗列出的开关名，进入 **启动游戏 → 注入功能**（如果使用了**启动预设**，请一并编辑预设），关闭除 **「帧率限制解除」** 外的全部旧版注入开关（重点检查：**自定义视野 (FOV)**、**禁用角色虚化** 及下方列表开关）。
+   - 仅保留 **注入总开关 + 帧率限制解除**（或直接关闭注入总开关），即可使用内置 `genshin-fps-unlock v3.6.1` 正常启动，完全不需要 `Snap.ContentDelivery`。
+2. **场景 2（7.3 版本继续使用旧版注入功能，但自动扫描未找到文件）**
+   - 将你本机留存的 `Snap.Hutao.Remastered.FullTrust.exe` 与对应游戏版本的 `Snap.Hutao.Remastered.UnlockerIsland_<版本号>.dll` 复制到 `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` 后重新点击启动（程序会自动校验并合入）。
+   - 或在根目录手动执行导入脚本：
+     ```powershell
+     python Prepare-OfflineContentDelivery.py --source "<旧组件目录>" --app-dir ".\App" --game-version "7.3.0" --confirm-authorized-source
+     ```
+3. **场景 3（提示“离线注入快照校验失败”）**
+   - 删除损坏的 `App\OfflineContentDelivery` 目录后重新点击启动，让程序重新执行本机自动检测合入；或使用上方 `Prepare-OfflineContentDelivery.py` 重新生成校验清单。
+4. **场景 4（提示“旧版注入不支持当前游戏版本”，如 7.4+）**
+   - 原上游已停止公开更新，7.4 及以上版本已无对应旧版 Island DLL，仅「帧率限制解除」会随 `genshin-fps-unlock` 接力更新；按**场景 1**关闭其余旧版注入开关即可。
+5. **场景 5（提示“独立帧率解锁器组件缺失”或加载异常）**
+   - 检查 Windows 安全中心 / 杀毒软件是否误报隔离了 `App\FpsUnlocker\UnlockerStub.dll` 或 `Snap.Hutao.FpsUnlocker.exe`（若已隔离请恢复并添加信任）。
+   - 或在根目录运行 **`Update-Portable.cmd -Force`** 重新校验补全组件。
+
 ## 已知说明
 
 - 本构建未进行代码签名，Windows SmartScreen 可能提示“未知发布者”，请结合 `SHA256SUMS.txt` 校验文件完整性。
