@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-and-release:
-    if: github.repository == 'QGhappyChenCheng/Snap.Hutao.Remastered-Archive'
+    if: github.repository == 'QGhappycc/Snap.Hutao.AGY'
     runs-on: windows-latest
     timeout-minutes: 120
     env:
@@ -197,16 +197,16 @@ jobs:
           Write-Host "Update ZIP (-mx=5) size: $([math]::Round($updateLen/1MB,2)) MB ($updateLen bytes)"
           "UPDATE_MB=$([math]::Round($updateLen/1MB,2))" | Out-File -LiteralPath $env:GITHUB_ENV -Append -Encoding utf8
 
-      - name: Reuse archived metadata and static image bundles from Release v0.1.0.261224
+      - name: Reuse archived metadata and static image bundles from Release v0.1.5.261226
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           $stageRoot = Join-Path $env:RUNNER_TEMP 'portable-stage'
-          $seedDir = Join-Path $env:RUNNER_TEMP 'seed-010'
-          $seedExtract = Join-Path $env:RUNNER_TEMP 'seed-010-extract'
-          $seedZipName = 'Snap.Hutao.Remastered-0.1.0.261224-Portable-Full-win-x64.zip'
+          $seedDir = Join-Path $env:RUNNER_TEMP 'seed-015'
+          $seedExtract = Join-Path $env:RUNNER_TEMP 'seed-015-extract'
+          $seedZipName = 'Snap.Hutao.Remastered-0.1.5.261226-Portable-Full-win-x64.zip'
           $seedZip = Join-Path $seedDir $seedZipName
 
           foreach ($d in @($seedDir, $seedExtract)) {
@@ -214,10 +214,10 @@ jobs:
           }
           New-Item -ItemType Directory -Force -Path $seedDir, $seedExtract | Out-Null
 
-          Write-Host "Downloading archived resource snapshot $seedZipName from Release v0.1.0.261224 ..."
-          gh release download v0.1.0.261224 -R $env:GITHUB_REPOSITORY --pattern $seedZipName --dir $seedDir --clobber
+          Write-Host "Downloading archived resource snapshot $seedZipName from Release v0.1.5.261226 ..."
+          gh release download v0.1.5.261226 -R $env:GITHUB_REPOSITORY --pattern $seedZipName --dir $seedDir --clobber
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $seedZip)) {
-            throw "Failed to download $seedZipName from Release v0.1.0.261224"
+            throw "Failed to download $seedZipName from Release v0.1.5.261226"
           }
           $seedLen = (Get-Item -LiteralPath $seedZip).Length
           Write-Host "Downloaded $seedZipName ($([math]::Round($seedLen/1MB,2)) MB)"
@@ -231,7 +231,7 @@ jobs:
           if (-not (Test-Path -LiteralPath (Join-Path $seedExtract 'App\BundledMetadata')) -or -not (Test-Path -LiteralPath (Join-Path $seedExtract 'App\BundledImages'))) {
             Write-Host 'Archive top-level listing:'
             & 7z l $seedZip | Select-Object -First 40 | Out-Host
-            throw 'Failed to extract App\BundledMetadata and App\BundledImages from v0.1.0.261224 archive.'
+            throw 'Failed to extract App\BundledMetadata and App\BundledImages from v0.1.5.261226 archive.'
           }
 
           Remove-Item -LiteralPath $seedDir -Recurse -Force
@@ -252,7 +252,7 @@ jobs:
           $metaBytes = ($metaFiles | Measure-Object Length -Sum).Sum
           $metaCount = $metaFiles.Count
           $metaMb = [math]::Round($metaBytes / 1MB, 2)
-          Write-Host "Bundled $metaCount metadata locales ($metaMb MB) reused from v0.1.0.261224"
+          Write-Host "Bundled $metaCount metadata locales ($metaMb MB) reused from v0.1.5.261226"
 
           $manifestPath = Join-Path $targetImages 'manifest.json'
           if (-not (Test-Path -LiteralPath $manifestPath)) {
@@ -277,7 +277,7 @@ jobs:
           }
           $skippedCats = @($allCategories | Where-Object { $presentCats -notcontains $_ } | ForEach-Object { "$_ (empty)" })
           $skippedStr = $skippedCats -join ', '
-          Write-Host "Prepared BundledImages: $imgCount files in $catCount categories, $imgMb MB (reused from v0.1.0.261224)"
+          Write-Host "Prepared BundledImages: $imgCount files in $catCount categories, $imgMb MB (reused from v0.1.5.261226)"
           if ($skippedCats.Count -gt 0) {
             Write-Host "Skipped categories: $skippedStr"
           }
@@ -500,8 +500,7 @@ jobs:
             Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes..."
             gh release upload $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            gh release edit $env:RELEASE_TAG -R $env:GITHUB_REPOSITORY --title $releaseTitle --notes-file $notesPath
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Write-Host "Preserving existing bilingual release title and notes."
           } else {
             gh release create $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath `
               -R $env:GITHUB_REPOSITORY `
