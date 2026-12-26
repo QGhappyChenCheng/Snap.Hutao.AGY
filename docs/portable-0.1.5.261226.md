@@ -1,6 +1,6 @@
 # Snap Hutao Remastered 0.1.5.261226 · Windows x64 Portable Handbook
 
-Built from branch **`release/0.1.5.261226`** of **`QGhappyChenCheng/Snap.Hutao.AGY`** (derived from archived `dev` commit `610bd9fa31`). Unpackaged Windows x64 Native AOT edition—extract and run without installation.
+Built from branch **`release/0.1.5.261226`** of **`QGhappycc/Snap.Hutao.AGY`** (derived from archived `dev` commit `610bd9fa31`). Unpackaged Windows x64 Native AOT edition—extract and run without installation.
 
 ## Highlights in `0.1.5.261226`
 
@@ -10,7 +10,7 @@ Built from branch **`release/0.1.5.261226`** of **`QGhappyChenCheng/Snap.Hutao.A
   - Background frame rate limiting remains **off** by default and uses **10 FPS** when enabled without a saved value.
   - Updated `ViewPageLaunchGameUnlockFpsDescription` tooltips across all **15 shipped languages** (removing stale `-1` unlimited guidance) and refreshed `TargetFpsTeachingTip` text.
 - **Repository & Updater Alignment**:
-  - `Snap.Hutao.Portable.exe`, `Update-Portable.cmd`, and CI release packaging now target `QGhappyChenCheng/Snap.Hutao.AGY` directly while keeping `0.1.3` local legacy component auto-merge intact.
+  - `Snap.Hutao.Portable.exe`, `Update-Portable.cmd`, and CI release packaging now target `QGhappycc/Snap.Hutao.AGY` directly while keeping `0.1.3` local legacy component auto-merge intact.
 - **Inherited Capabilities (`0.1.3` / `0.1.2` / `0.1.1` / `0.1.0`)**:
   - Automatic scanning, x64 PE + SHA-256 verification, and atomic merging of existing local `Snap.ContentDelivery` files (`FullTrust.exe` / `UnlockerIsland_*.dll`) into `App\OfflineContentDelivery` with dynamic runtime activation.
   - Guided Chinese launch error prompts instead of raw English `GitRepositoryException` / `LibGit2SharpException` stack traces; default offline policy (opt back in via `SNAP_HUTAO_ALLOW_REMOTE_CONTENT_DELIVERY=1`).
@@ -20,7 +20,7 @@ Built from branch **`release/0.1.5.261226`** of **`QGhappyChenCheng/Snap.Hutao.A
 
 1. **Fresh install**: Fully extract the Full archive to a writable standalone directory and double-click **`Snap.Hutao.Portable.exe`**.
 2. **Upgrade from `v0.1.0`–`v0.1.3`**: Replace or run **`Update-Portable.cmd`** in your portable root (or accept the launch update prompt) to download the incremental update package while preserving `Snap.Hutao.Data` and `App\OfflineContentDelivery`.
-   - Note: If your existing `Update-Portable.cmd` still points to `Snap.Hutao.Remastered-Archive`, replace it with the `Update-Portable.cmd` from `QGhappyChenCheng/Snap.Hutao.AGY` Releases first.
+   - Note: If your existing `Update-Portable.cmd` still points to `Snap.Hutao.Remastered-Archive` or the former `QGhappyChenCheng` owner, replace it with the `Update-Portable.cmd` from `QGhappycc/Snap.Hutao.AGY` Releases first.
 3. **Legacy 7.3 injection components**: If auto-scan does not find your files, copy `Snap.Hutao.Remastered.FullTrust.exe` and matching `UnlockerIsland_*.dll` into `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` and launch again, or run `Prepare-OfflineContentDelivery.py`.
 
 ## Launch Error Troubleshooting
@@ -46,7 +46,7 @@ Built from branch **`release/0.1.5.261226`** of **`QGhappyChenCheng/Snap.Hutao.A
 
 # Snap Hutao Remastered 0.1.5.261226 · Windows x64 免安装便携版说明
 
-本便携版基于 **`QGhappyChenCheng/Snap.Hutao.AGY`** 的 **`release/0.1.5.261226` 分支**构建（源自归档 `dev` 分支提交 `610bd9fa31`），采用 Windows x64 Native AOT 解包模式，解压即可使用。
+本便携版基于 **`QGhappycc/Snap.Hutao.AGY`** 的 **`release/0.1.5.261226` 分支**构建（源自归档 `dev` 分支提交 `610bd9fa31`），采用 Windows x64 Native AOT 解包模式，解压即可使用。
 
 ## `0.1.5.261226` 核心更新
 
@@ -56,7 +56,7 @@ Built from branch **`release/0.1.5.261226`** of **`QGhappyChenCheng/Snap.Hutao.A
   - **后台限帧**默认保持关闭，启用且未设值时默认使用 **10 FPS**。
   - 同步更新全部 **15 种随包语言**的 `ViewPageLaunchGameUnlockFpsDescription` 提示（移除过时的 `-1` 无限制说明），并更新启动页 `TargetFpsTeachingTip` 文案。
 - **仓库与更新源对齐**：
-  - `Snap.Hutao.Portable.exe`、`Update-Portable.cmd` 及 CI 发布工作流统一切换至 `QGhappyChenCheng/Snap.Hutao.AGY`，同时完整保留 `0.1.3` 本机旧版注入组件自动检测与合入能力。
+  - `Snap.Hutao.Portable.exe`、`Update-Portable.cmd` 及 CI 发布工作流统一切换至 `QGhappycc/Snap.Hutao.AGY`，同时完整保留 `0.1.3` 本机旧版注入组件自动检测与合入能力。
 - **延续 `0.1.3` / `0.1.2` / `0.1.1` / `0.1.0` 的改进**：
   - 启动前自动扫描本机常见目录中的旧版 `Snap.ContentDelivery` 组件（`FullTrust.exe` / `UnlockerIsland_*.dll`），经 x64 PE 与 SHA-256 校验后原子合入 `App\OfflineContentDelivery` 并动态生效。
   - 启动报错改为精确列出已开启旧版注入开关的中文引导弹窗，默认停止联网拉取已下线的 `Snap.ContentDelivery`（可设 `SNAP_HUTAO_ALLOW_REMOTE_CONTENT_DELIVERY=1` 显式开启）。
@@ -66,7 +66,7 @@ Built from branch **`release/0.1.5.261226`** of **`QGhappyChenCheng/Snap.Hutao.A
 
 1. **首次使用**：将完整包**完整解压**到有写入权限的独立目录，双击 **`Snap.Hutao.Portable.exe`**。
 2. **从 `v0.1.0`–`v0.1.3` 升级**：运行根目录 **`Update-Portable.cmd`**（或接受启动时的更新提示），自动下载增量包并保留 `Snap.Hutao.Data` 与 `App\OfflineContentDelivery`。
-   - 提示：如果旧版目录中的 `Update-Portable.cmd` 仍指向 `Snap.Hutao.Remastered-Archive`，请先用本仓库 Release 提供的 `Update-Portable.cmd` 替换后再运行。
+   - 提示：如果旧版目录中的 `Update-Portable.cmd` 仍指向 `Snap.Hutao.Remastered-Archive` 或旧用户名 `QGhappyChenCheng`，请先用本仓库 Release 提供的 `Update-Portable.cmd` 替换后再运行。
 3. **7.3 使用旧版注入组件**：若自动扫描未命中，可将 `Snap.Hutao.Remastered.FullTrust.exe` 与对应版本的 `UnlockerIsland_*.dll` 放入 `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` 后重试启动，或执行根目录 `Prepare-OfflineContentDelivery.py`。
 
 ## 启动报错自助排查
