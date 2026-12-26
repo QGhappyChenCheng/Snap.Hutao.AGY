@@ -16,7 +16,7 @@
   - Updated `ViewPageLaunchGameUnlockFpsDescription` tooltips across all **15 shipped languages** to remove stale `-1` unlimited guidance and document the 120 FPS default / 10–240 FPS range.
   - Updated in-app `TargetFpsTeachingTip` copy and added `ValidationMode="InvalidInputOverwritten"` to both FPS `NumberBox` controls.
 - **Repository & Updater Alignment**:
-  - Updated portable launcher, `Update-Portable.cmd`, and release CI workflow to target `QGhappyChenCheng/Snap.Hutao.AGY` directly (retaining `0.1.3` local `Snap.ContentDelivery` auto-detect/merge behavior).
+  - Updated portable launcher, `Update-Portable.cmd`, and release CI workflow to target `QGhappycc/Snap.Hutao.AGY` directly (retaining `0.1.3` local `Snap.ContentDelivery` auto-detect/merge behavior).
   - Switched offline metadata/image seeding in CI to reuse `v0.1.3.261225` from this repository.
 - **Tests & Documentation**:
   - Added `FrameRateSettingsTest` covering preset defaults, explicit opt-in preservation, boundary clamping, invalid-input fallbacks, and state formatting; updated `FpsUnlockerRoutingTest` upper bound to `240`.
@@ -31,7 +31,7 @@
   - 同步更新全部 **15 种随包语言**的 `ViewPageLaunchGameUnlockFpsDescription` 提示文本，移除过时的 `-1` 无限制说明并注明 120 FPS 默认值与 10–240 FPS 范围。
   - 更新启动页 `TargetFpsTeachingTip` 说明，并为前后台帧率 `NumberBox` 补充 `ValidationMode="InvalidInputOverwritten"`。
 - **仓库与更新源对齐**：
-  - 将便携启动器、`Update-Portable.cmd` 与 CI 发布工作流的仓库地址统一切换为 `QGhappyChenCheng/Snap.Hutao.AGY`（完整保留 `0.1.3` 本机 `Snap.ContentDelivery` 自动检测与合入机制）。
+  - 将便携启动器、`Update-Portable.cmd` 与 CI 发布工作流的仓库地址统一切换为 `QGhappycc/Snap.Hutao.AGY`（完整保留 `0.1.3` 本机 `Snap.ContentDelivery` 自动检测与合入机制）。
   - CI 离线资源复用源改为本仓库 `v0.1.3.261225`。
 - **测试与文档**：
   - 新增 `FrameRateSettingsTest`（覆盖预设默认值、显式选项保留、上下界截断、异常输入回退及状态格式化），并将 `FpsUnlockerRoutingTest` 上限预期调整为 `240`。
