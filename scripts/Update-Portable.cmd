@@ -14,7 +14,7 @@ try {
 }
 
 $RepoOwner = 'QGhappyChenCheng'
-$RepoName = 'Snap.Hutao.Remastered-Archive'
+$RepoName = 'Snap.Hutao.AGY'
 $RepoFull = "$RepoOwner/$RepoName"
 $ApiLatestUrl = "https://api.github.com/repos/$RepoFull/releases/latest"
 $WebLatestUrl = "https://github.com/$RepoFull/releases/latest"
