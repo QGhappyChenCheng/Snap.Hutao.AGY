@@ -4,7 +4,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.Web.WebView2.Core;
 using Snap.Hutao.Remastered.Service;
-using Snap.Hutao.Remastered.Web;
 using Windows.Graphics;
 using Windows.System;
 
@@ -12,6 +11,8 @@ namespace Snap.Hutao.Remastered.UI.Xaml.View.Window.WebView2;
 
 public sealed class UpdateLogContentProvider : IWebView2ContentProvider
 {
+    public const string UpdateLogUrl = "https://github.com/QGhappycc/Snap.Hutao.AGY/releases";
+
     private string? languageCode;
 
     public ElementTheme ActualTheme { get; set; }
@@ -23,14 +24,12 @@ public sealed class UpdateLogContentProvider : IWebView2ContentProvider
     public ValueTask InitializeAsync(IServiceProvider serviceProvider, CancellationToken token)
     {
         languageCode = serviceProvider.GetRequiredService<CultureOptions>().LanguageCode;
-        string rootDomain = serviceProvider.GetRequiredService<IServerDomainService>().GetRootDomain();
 
         ArgumentNullException.ThrowIfNull(CoreWebView2);
-        string updateLogUrl = $"{rootDomain}/statements/latest.html";
-        CoreWebView2.AddWebResourceRequestedFilter(updateLogUrl, CoreWebView2WebResourceContext.Document);
+        CoreWebView2.AddWebResourceRequestedFilter($"{UpdateLogUrl}*", CoreWebView2WebResourceContext.Document);
         CoreWebView2.NewWindowRequested += OnNewWindowRequested;
         CoreWebView2.WebResourceRequested += OnWebResourceRequested;
-        CoreWebView2.Navigate(updateLogUrl);
+        CoreWebView2.Navigate(UpdateLogUrl);
         return ValueTask.CompletedTask;
     }
 
