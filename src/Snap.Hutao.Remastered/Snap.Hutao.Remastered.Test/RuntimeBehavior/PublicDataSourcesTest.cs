@@ -282,4 +282,64 @@ public sealed class PublicDataSourcesTest
         Assert.AreEqual("https://github.com/QGhappycc/Snap.Hutao.AGY/releases/tag/v0.1.6.261229", url);
         Assert.AreEqual("UI_AvatarIcon_Sucrose", PublicDataParsers.ExtractAvatarIconKey("https://upload-bbs.mihoyo.com/game_record/genshin/character_icon/UI_AvatarIcon_Sucrose.png"));
     }
+
+    [TestMethod]
+    public void TryParseObcCalendarBirthdays_ExtractsChineseNamesAndDeduplicates()
+    {
+        const string obcJson = """
+        {
+          "retcode": 0,
+          "data": {
+            "list": [
+              { "kind": "4", "title": "今天是提纳里的生日哦～", "start_time": "1798473600", "img_url": "https://uploadstatic.mihoyo.com/tighnari.png" },
+              { "kind": "4", "title": "今天是提纳里的生日！", "start_time": "1766937600", "img_url": "" },
+              { "kind": "4", "title": "今天是钟离的生日哦～", "start_time": "1798646400", "img_url": "https://uploadstatic.mihoyo.com/zhongli.png" },
+              { "kind": "2", "title": "非生日条目", "start_time": "1798473600", "img_url": "" }
+            ]
+          }
+        }
+        """;
+
+        Assert.IsTrue(PublicDataParsers.TryParseObcCalendarBirthdays(obcJson, out IReadOnlyList<PublicDataParsers.ParsedObcBirthday> list));
+        Assert.AreEqual(2, list.Count);
+        PublicDataParsers.ParsedObcBirthday tighnari = list.Single(b => b.Name == "提纳里");
+        Assert.AreEqual(12, tighnari.BirthMonth);
+        Assert.AreEqual(29, tighnari.BirthDay);
+        Assert.AreEqual("https://uploadstatic.mihoyo.com/tighnari.png", tighnari.IconUrl);
+
+        PublicDataParsers.ParsedObcBirthday zhongli = list.Single(b => b.Name == "钟离");
+        Assert.AreEqual(12, zhongli.BirthMonth);
+        Assert.AreEqual(31, zhongli.BirthDay);
+    }
+
+    [TestMethod]
+    public void TryParseOfficialAnnCalendarItems_ClassifiesChineseWishesAndEvents()
+    {
+        const string annJson = """
+        {
+          "retcode": 0,
+          "data": {
+            "list": [
+              {
+                "type_id": 1,
+                "list": [
+                  { "ann_id": 22037, "subtitle": "「极夜初晓时」祈愿", "title": "「极夜初晓时」祈愿：「霜冕昭苏·安娜丝塔夏(冰)」概率UP！", "banner": "", "start_time": "2026-12-14 12:00:00", "end_time": "2027-01-05 17:59:00" },
+                  { "ann_id": 22043, "subtitle": "「神铸赋形」祈愿", "title": "「神铸赋形」祈愿：「弓·银昼」概率UP！", "banner": "", "start_time": "2026-12-14 12:00:00", "end_time": "2027-01-05 17:59:00" },
+                  { "ann_id": 22045, "subtitle": "「风之歌与花之名」", "title": "「风之歌与花之名」活动说明", "banner": "", "start_time": "2026-12-29 12:00:00", "end_time": "2027-01-18 03:59:59" },
+                  { "ann_id": 22041, "subtitle": "「冒险助力礼包」", "title": "「冒险助力礼包」限时上架", "banner": "", "start_time": "2026-12-14 12:00:00", "end_time": "2026-12-30 23:59:59" }
+                ]
+              }
+            ]
+          }
+        }
+        """;
+
+        Assert.IsTrue(PublicDataParsers.TryParseOfficialAnnCalendarItems(annJson, out IReadOnlyList<PublicDataParsers.ParsedAnnCalendarItem> items));
+        Assert.AreEqual(4, items.Count);
+        Assert.IsTrue(items[0].IsWishBanner && !items[0].IsWeaponWish);
+        Assert.IsTrue(items[1].IsWishBanner && items[1].IsWeaponWish);
+        Assert.IsTrue(!items[2].IsWishBanner && !items[2].IsShopOrMeta);
+        Assert.IsTrue(items[3].IsShopOrMeta);
+        Assert.IsTrue(items[2].EndUnix > items[2].StartUnix);
+    }
 }

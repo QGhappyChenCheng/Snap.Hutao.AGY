@@ -119,6 +119,26 @@ public static partial class PublicDataParsers
 
     public sealed record ParsedSignInHome(int Month, IReadOnlyList<ParsedSignInAward> Awards);
 
+    public sealed record ParsedObcBirthday(
+        string Name,
+        int BirthMonth,
+        int BirthDay,
+        string IconUrl,
+        long StartUnix);
+
+    public sealed record ParsedAnnCalendarItem(
+        int AnnId,
+        int TypeId,
+        string Subtitle,
+        string Title,
+        string BannerUrl,
+        long StartUnix,
+        long EndUnix,
+        bool IsWishBanner,
+        bool IsWeaponWish,
+        bool IsChronicledWish,
+        bool IsShopOrMeta);
+
     [GeneratedRegex(@"总样本\s*(\d+)\s*份")]
     private static partial Regex TotalSamplesRegex();
 
@@ -1118,6 +1138,186 @@ public static partial class PublicDataParsers
         {
             return false;
         }
+    }
+
+    public static bool TryParseObcCalendarBirthdays(string json, out IReadOnlyList<ParsedObcBirthday> birthdays)
+    {
+        birthdays = [];
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return false;
+        }
+
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(json);
+            if (!doc.RootElement.TryGetProperty("data", out JsonElement data)
+                || !data.TryGetProperty("list", out JsonElement list)
+                || list.ValueKind != JsonValueKind.Array)
+            {
+                return false;
+            }
+
+            Dictionary<string, ParsedObcBirthday> dedup = new(StringComparer.OrdinalIgnoreCase);
+            foreach (JsonElement item in list.EnumerateArray())
+            {
+                string kind = GetString(item, "kind");
+                if (!string.Equals(kind, "4", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                string title = GetString(item, "title");
+                string name = ExtractObcBirthdayName(title);
+                long startUnix = GetInt64(item, "start_time");
+                if (string.IsNullOrWhiteSpace(name) || startUnix <= 0)
+                {
+                    continue;
+                }
+
+                DateTimeOffset cst = DateTimeOffset.FromUnixTimeSeconds(startUnix).ToOffset(TimeSpan.FromHours(8));
+                string iconUrl = GetString(item, "img_url");
+                string key = $"{cst.Month:D2}-{cst.Day:D2}:{NormalizeName(name)}";
+
+                if (!dedup.TryGetValue(key, out ParsedObcBirthday? existing) || startUnix >= existing.StartUnix)
+                {
+                    string bestIcon = !string.IsNullOrWhiteSpace(iconUrl) ? iconUrl : (existing?.IconUrl ?? string.Empty);
+                    dedup[key] = new(name, cst.Month, cst.Day, bestIcon, startUnix);
+                }
+            }
+
+            birthdays = [.. dedup.Values];
+            return dedup.Count > 0;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    public static string ExtractObcBirthdayName(string? title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            return string.Empty;
+        }
+
+        string s = title.Trim();
+        foreach (string prefix in (string[])["今天是", "今日是"])
+        {
+            if (s.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                s = s[prefix.Length..];
+                break;
+            }
+        }
+
+        int bdIdx = s.IndexOf("的生日", StringComparison.Ordinal);
+        if (bdIdx > 0)
+        {
+            s = s[..bdIdx];
+        }
+        else
+        {
+            int shortIdx = s.IndexOf("生日", StringComparison.Ordinal);
+            if (shortIdx > 0)
+            {
+                s = s[..shortIdx];
+            }
+        }
+
+        return s.Trim(' ', '！', '!', '～', '~', '。', '，', ',', '「', '」', '【', '】', '《', '》');
+    }
+
+    public static bool TryParseOfficialAnnCalendarItems(string json, out IReadOnlyList<ParsedAnnCalendarItem> items)
+    {
+        items = [];
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return false;
+        }
+
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(json);
+            if (!doc.RootElement.TryGetProperty("data", out JsonElement data)
+                || !data.TryGetProperty("list", out JsonElement groups)
+                || groups.ValueKind != JsonValueKind.Array)
+            {
+                return false;
+            }
+
+            List<ParsedAnnCalendarItem> result = [];
+            foreach (JsonElement group in groups.EnumerateArray())
+            {
+                int typeId = GetInt32(group, "type_id");
+                if (!group.TryGetProperty("list", out JsonElement annList) || annList.ValueKind != JsonValueKind.Array)
+                {
+                    continue;
+                }
+
+                foreach (JsonElement ann in annList.EnumerateArray())
+                {
+                    int annId = GetInt32(ann, "ann_id");
+                    string subtitle = GetString(ann, "subtitle")
+                        .Replace("\r<br>", " ", StringComparison.Ordinal)
+                        .Replace("<br />", " ", StringComparison.Ordinal)
+                        .Replace("<br>", " ", StringComparison.Ordinal)
+                        .Trim();
+                    string title = GetString(ann, "title").Trim();
+                    string banner = GetString(ann, "banner").Trim();
+                    long startUnix = ParseCstDateTimeToUnix(GetString(ann, "start_time"));
+                    long endUnix = ParseCstDateTimeToUnix(GetString(ann, "end_time"));
+                    if (endUnix <= 0 || (string.IsNullOrWhiteSpace(subtitle) && string.IsNullOrWhiteSpace(title)))
+                    {
+                        continue;
+                    }
+
+                    string display = string.IsNullOrWhiteSpace(subtitle) ? title : subtitle;
+                    bool isStandardPromo = title.Contains("常驻祈愿", StringComparison.Ordinal) || title.Contains("新手自选", StringComparison.Ordinal);
+                    bool isWish = !isStandardPromo && (display.Contains("祈愿", StringComparison.Ordinal) || title.Contains("概率UP", StringComparison.Ordinal));
+                    bool isWeaponWish = isWish && (display.Contains("神铸赋形", StringComparison.Ordinal) || title.Contains("神铸赋形", StringComparison.Ordinal) || title.Contains("武器活动祈愿", StringComparison.Ordinal));
+                    bool isChronicled = isWish && (display.Contains("集录", StringComparison.Ordinal) || title.Contains("集录", StringComparison.Ordinal));
+                    bool isShopOrMeta = display.Contains("礼包", StringComparison.Ordinal)
+                        || display.Contains("纪行", StringComparison.Ordinal)
+                        || display.Contains("声明", StringComparison.Ordinal)
+                        || display.Contains("FAQ", StringComparison.OrdinalIgnoreCase)
+                        || display.Contains("防沉迷", StringComparison.Ordinal)
+                        || display.Contains("问卷", StringComparison.Ordinal)
+                        || display.Contains("调研", StringComparison.Ordinal)
+                        || display.Contains("更新说明", StringComparison.Ordinal)
+                        || display.Contains("更新内容汇总", StringComparison.Ordinal)
+                        || display.Contains("创作者激励", StringComparison.Ordinal)
+                        || display.Contains("社区", StringComparison.Ordinal)
+                        || display.Contains("每日签到", StringComparison.Ordinal)
+                        || display.Contains("纪念站", StringComparison.Ordinal);
+
+                    result.Add(new(annId, typeId, display, title, banner, startUnix, endUnix, isWish, isWeaponWish, isChronicled, isShopOrMeta));
+                }
+            }
+
+            items = result;
+            return result.Count > 0;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    private static long ParseCstDateTimeToUnix(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return 0;
+        }
+
+        if (DateTime.TryParseExact(raw.Trim(), ["yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm"], CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dt))
+        {
+            return new DateTimeOffset(dt, TimeSpan.FromHours(8)).ToUnixTimeSeconds();
+        }
+
+        return 0;
     }
 
     public static bool TryParseGitHubReleaseVersion(string json, out Version? version, out string? htmlUrl)
