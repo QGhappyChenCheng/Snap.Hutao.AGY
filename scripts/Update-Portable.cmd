@@ -267,20 +267,22 @@ function Get-LatestReleaseInfo {
     }
 
     $baseDl = "$canonicalRepoUrl/releases/download/$tag"
-    $candidates = @(
-        "Snap.Hutao.Remastered-$verStr-Portable-Update-win-x64.zip",
-        "Snap.Hutao.Remastered-$verStr-Portable-Full-win-x64.zip",
-        'SHA256SUMS.txt'
-    )
     $assetMap = @{}
-    foreach ($name in $candidates) {
-        $url = "$baseDl/$name"
-        $probe = Test-RemoteAssetUrl $url
-        if ($probe.Exists) {
-            $assetMap[$name] = [pscustomobject]@{
-                Name = $name
-                Url  = $url
-                Size = $probe.Size
+    foreach ($pair in @(
+        @("Snap.Hutao.AGY-$verStr-Portable-Update-win-x64.zip", "Snap.Hutao.Remastered-$verStr-Portable-Update-win-x64.zip"),
+        @("Snap.Hutao.AGY-$verStr-Portable-Full-win-x64.zip", "Snap.Hutao.Remastered-$verStr-Portable-Full-win-x64.zip"),
+        @('SHA256SUMS.txt')
+    )) {
+        foreach ($name in $pair) {
+            $url = "$baseDl/$name"
+            $probe = Test-RemoteAssetUrl $url
+            if ($probe.Exists) {
+                $assetMap[$name] = [pscustomobject]@{
+                    Name = $name
+                    Url  = $url
+                    Size = $probe.Size
+                }
+                break
             }
         }
     }
@@ -658,7 +660,7 @@ try {
     }
 
     Write-Host '============================================================' -ForegroundColor Cyan
-    Write-Host '  Snap Hutao Remastered 便携版在线更新器' -ForegroundColor Cyan
+    Write-Host '  Snap Hutao AGY 便携版在线更新器' -ForegroundColor Cyan
     Write-Host "  仓库: $RepoFull" -ForegroundColor Cyan
     Write-Host "  目录: $baseDir" -ForegroundColor Cyan
     Write-Host '============================================================' -ForegroundColor Cyan
@@ -732,7 +734,7 @@ try {
     $hasExistingInstall = (Test-Path -LiteralPath (Join-Path $baseDir 'Snap.Hutao.Portable.exe')) -or (Test-Path -LiteralPath (Join-Path $appDir 'Snap.Hutao.Remastered.exe'))
     if (-not $hasExistingInstall -and -not $nonInteractive) {
         Write-Host ''
-        Write-Host '提示: 当前目录似乎尚未安装 Snap Hutao Remastered 便携版。' -ForegroundColor Yellow
+        Write-Host '提示: 当前目录似乎尚未安装 Snap Hutao AGY 便携版。' -ForegroundColor Yellow
         $ans = Read-Host "是否在当前目录下载并解压 $($release.Tag)？[y/N]"
         if (-not $ans -or -not $ans.Trim().StartsWith('y', [StringComparison]::OrdinalIgnoreCase)) {
             Write-Host '已取消。'
@@ -905,7 +907,7 @@ try {
     if (-not $noLaunch) {
         $launcherExe = Join-Path $baseDir 'Snap.Hutao.Portable.exe'
         if (Test-Path -LiteralPath $launcherExe) {
-            Write-Host '正在启动 Snap Hutao Remastered ...'
+            Write-Host '正在启动 Snap Hutao AGY ...'
             Start-Process -FilePath $launcherExe -WorkingDirectory $baseDir -ArgumentList '--skip-update-check' | Out-Null
         }
     }
