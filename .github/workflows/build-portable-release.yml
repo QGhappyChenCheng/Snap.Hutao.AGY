@@ -16,8 +16,8 @@ jobs:
     env:
       PORTABLE_VERSION: '0.1.6.261229'
       RELEASE_TAG: 'v0.1.6.261229'
-      FULL_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.6.261229-Portable-Full-win-x64.zip'
-      UPDATE_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.6.261229-Portable-Update-win-x64.zip'
+      FULL_ZIP_NAME: 'Snap.Hutao.AGY-0.1.6.261229-Portable-Full-win-x64.zip'
+      UPDATE_ZIP_NAME: 'Snap.Hutao.AGY-0.1.6.261229-Portable-Update-win-x64.zip'
     steps:
       - name: Checkout release branch
         uses: actions/checkout@v7
@@ -206,7 +206,7 @@ jobs:
           $stageRoot = Join-Path $env:RUNNER_TEMP 'portable-stage'
           $seedDir = Join-Path $env:RUNNER_TEMP 'seed-015'
           $seedExtract = Join-Path $env:RUNNER_TEMP 'seed-015-extract'
-          $seedZipName = 'Snap.Hutao.Remastered-0.1.5.261226-Portable-Full-win-x64.zip'
+          $seedZipName = 'Snap.Hutao.AGY-0.1.5.261226-Portable-Full-win-x64.zip'
           $seedZip = Join-Path $seedDir $seedZipName
 
           foreach ($d in @($seedDir, $seedExtract)) {
@@ -511,7 +511,7 @@ jobs:
             if ($LASTEXITCODE -eq 0) { $exists = $true }
           } catch {}
 
-          $releaseTitle = "Snap Hutao Remastered 0.1.6.261229 · Windows x64 Portable (Public Stats, Home Feeds & Dead-Server Replacements) | Windows x64 便携版（公开高样本统计、首页时效公告与停服换源修复）"
+          $releaseTitle = "Snap Hutao AGY 0.1.6.261229 · Windows x64 Portable (Public Stats, Home Feeds & Dead-Server Replacements) | Windows x64 便携版（公开高样本统计、首页时效公告与停服换源修复）"
           if ($exists) {
             Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes..."
             gh release upload $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
