@@ -2,10 +2,8 @@
 // Licensed under the MIT license.
 
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.UI.Xaml.Controls;
 using Snap.Hutao.Remastered.Core.Setting;
-using Snap.Hutao.Remastered.Web.Hutao.HutaoAsAService;
-using Snap.Hutao.Remastered.Web.Response;
-using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using Windows.Storage;
@@ -17,6 +15,12 @@ namespace Snap.Hutao.Remastered.Service.Hutao;
 public sealed partial class HutaoAsAService : IHutaoAsAService
 {
     private const int AnnouncementDuration = 30;
+    private const long DownstreamNoticeId = 2026122901L;
+    private const long DownstreamNoticeUnixTime = 1798502400L; // 2026-12-29 08:00:00 UTC+8
+    private const string DownstreamNoticeTitle = "Snap.Hutao.AGY 下游分支说明";
+    private const string DownstreamNoticeContent = "本版本为下游分支版本，采用AGY Gemini维护更新，原神7.3版本期间还能常规使用，后续版本只有帧率解锁功能还能维持但是会想办法。";
+    private const string DownstreamNoticeLink = "https://github.com/QGhappycc/Snap.Hutao.AGY/releases";
+
     private readonly IServiceScopeFactory serviceScopeFactory;
 
     private ObservableCollection<HutaoAnnouncement>? announcements;
@@ -25,7 +29,7 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
     [GeneratedConstructor]
     public partial HutaoAsAService(IServiceProvider serviceProvider);
 
-    public async ValueTask<ObservableCollection<HutaoAnnouncement>?> GetHutaoAnnouncementCollectionAsync(CancellationToken token = default)
+    public ValueTask<ObservableCollection<HutaoAnnouncement>?> GetHutaoAnnouncementCollectionAsync(CancellationToken token = default)
     {
         if (announcements is null)
         {
@@ -33,29 +37,31 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
             dismissCommand = new RelayCommand<HutaoAnnouncement>(DismissAnnouncement);
 
             ApplicationDataCompositeValue excludedIds = LocalSetting.Get<ApplicationDataCompositeValue>(SettingKeys.ExcludedAnnouncementIds, []);
-            ImmutableArray<long> data = [.. excludedIds.Select(kvp => long.Parse(kvp.Key, CultureInfo.InvariantCulture))];
+            string noticeKey = DownstreamNoticeId.ToString(CultureInfo.InvariantCulture);
+            bool isDismissed = excludedIds.TryGetValue(noticeKey, out object? expireValue)
+                && expireValue is DateTimeOffset expireAt
+                && expireAt > DateTimeOffset.UtcNow;
 
-            ImmutableArray<HutaoAnnouncement> array;
-            using (IServiceScope scope = serviceScopeFactory.CreateScope())
+            ObservableCollection<HutaoAnnouncement> collection = [];
+            if (!isDismissed)
             {
-                HutaoAsAServiceClient hutaoAsAServiceClient = scope.ServiceProvider.GetRequiredService<HutaoAsAServiceClient>();
-                Response<ImmutableArray<HutaoAnnouncement>> response = await hutaoAsAServiceClient.GetAnnouncementListAsync(data, token).ConfigureAwait(false);
-
-                if (!ResponseValidator.TryValidate(response, scope.ServiceProvider, out array))
+                collection.Add(new HutaoAnnouncement
                 {
-                    return default;
-                }
+                    Id = DownstreamNoticeId,
+                    Locale = "zh-CN",
+                    LastUpdateTime = DownstreamNoticeUnixTime,
+                    Title = DownstreamNoticeTitle,
+                    Content = DownstreamNoticeContent,
+                    Severity = InfoBarSeverity.Informational,
+                    Link = DownstreamNoticeLink,
+                    DismissCommand = dismissCommand,
+                });
             }
 
-            foreach (HutaoAnnouncement item in array)
-            {
-                item.DismissCommand = dismissCommand;
-            }
-
-            announcements = array.ToObservableCollection();
+            announcements = collection;
         }
 
-        return announcements;
+        return ValueTask.FromResult<ObservableCollection<HutaoAnnouncement>?>(announcements);
     }
 
     private void DismissAnnouncement(HutaoAnnouncement? announcement)

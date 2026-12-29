@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 
 internal static class Program
 {
-    private static readonly Version CurrentVersion = new(0, 1, 5, 261226);
+    private static readonly Version CurrentVersion = new(0, 1, 6, 261229);
     private const string ReleaseLatestUrl = "https://github.com/QGhappycc/Snap.Hutao.AGY/releases/latest";
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
@@ -67,7 +67,7 @@ internal static class Program
         {
             if (OperatingSystem.IsWindows())
             {
-                MessageBoxW(0, ex.Message, "Snap Hutao Remastered Portable (0.1.5.261226)", 0x10);
+                MessageBoxW(0, ex.Message, "Snap Hutao Remastered Portable (0.1.6.261229)", 0x10);
             }
             else
             {
