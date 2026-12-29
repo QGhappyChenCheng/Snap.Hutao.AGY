@@ -14,6 +14,7 @@ using Snap.Hutao.Remastered.Service.Announcement;
 using Snap.Hutao.Remastered.Service.Hutao;
 using Snap.Hutao.Remastered.Service.Network;
 using Snap.Hutao.Remastered.Service.Metadata;
+using Snap.Hutao.Remastered.Service.Metadata.ContextAbstraction;
 using Snap.Hutao.Remastered.Service.Notification;
 using Snap.Hutao.Remastered.Service.User;
 using Snap.Hutao.Remastered.UI.Xaml.Control.Card;
@@ -119,7 +120,7 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
         }
         else
         {
-            LoadPublicActivityCalendarFallbackAsync(CancellationToken).SafeForget();
+            LoadPublicActivityCalendarFallbackAsync(CancellationToken).AsTask().SafeForget();
         }
     }
 
