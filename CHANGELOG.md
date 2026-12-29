@@ -5,6 +5,49 @@
 
 ---
 
+## v0.1.6.261229
+
+### English
+
+- **Home Page Time-Sensitive Feeds & Notice Replacement**:
+  - Replaced the dead upstream "Letter to Users" banner in `HutaoAsAService` with a dismissible downstream branch notice (no dead-server retry warnings).
+  - Preserved official MiHoYo / HoYoverse game announcements with automatic secondary static-host fallback (`hk4e-api-static.mihoyo.com` / `hk4e-api-os-static.hoyoverse.com`).
+  - Added public Activity Calendar & wish banner fallback (`api.ennead.cc/mihoyo/genshin/calendar`) when signed out, on Oversea accounts, or when the CN HoYoLAB endpoint fails.
+  - Added live character birthday greetings on the Home header and `gi.yatta.moe/api/v2/{chs|en}/avatar` birthday supplements on the Calendar card.
+  - Added public monthly check-in reward preview (`sg-hk4e-api.hoyolab.com/event/sol/home`) for signed-out sessions.
+- **High-Sample Public Data Sources (Zero HTTP 403)**:
+  - **Spiral Abyss Statistics (Floor 12)**: migrated to dual-mirror Teyvat Helper / Lelaer (`api.yshelper.com` ↔ `api.lelaer.com`; 91K+ current / 74K+ previous samples) covering Overview, Appearance, Usage, Holding + C0–C6, and Top 100 Up/Down teams. *(No open high-sample public API publishes Floors 9–11.)*
+  - **Wiki Character & Weapon Collocations**: powered by Lelaer's 5.51M+ build dataset (`getRoleAvg.php`) plus Top-100 team co-occurrence teammates; BWIKI preserved and MiHoYo OBC / Yatta guides restored.
+  - **Wish Statistics & Pity Pull Prediction**: powered by Lelaer `getGachaStats.php` (1.1M+ live 7.3 UP pulls) and Paimon.moe `api.paimon.moe/wish` (453M Standard / 13.5M+ Character / 784K+ Weapon clamped to 1–80 / 2.9M+ Chronicled), unlocked without dead Hutao Passport login.
+  - **Imaginarium Theater**: probes `htserver.wdg12.work` with a 5s timeout (no 403) and falls back cleanly to aggregating local saved records for the active UID.
+- **Dead-Server Replacement, Updater & Maintenance**:
+  - Switched static resources & APIs to `https://htserver.wdg12.work` (`wangdage12/Snap.Hutao`) with `https://static-hutao.dakang233.com` image fallback behind `App\BundledImages`; updated `Snap.Metadata` catalog to `wangdage12/Snap.Metadata`.
+  - Routed Enka directly to `enka.network`, wallpapers to official Bing / HoYoPlay APIs, Feedback docs to `wangdage12/Snap.Hutao.Docs`, startup changelog WebView2 to AGY Releases, and unpackaged Settings **Check Update** to GitHub Releases + `Update-Portable.cmd`.
+  - Added permanent GitHub Repo ID `1512121564` fallback to `Update-Portable.cmd` and synced it across all historical AGY branches and Releases.
+- **Tests & Documentation**:
+  - Added `PublicDataSourcesTest` covering all Native-AOT-safe `JsonDocument` parsers (including Weapon 80-pull clamping).
+
+### 中文
+
+- **首页时效性内容与公告条修复**：
+  - 移除上游已失效的“致用户的信”长条公告，替换为可关闭的下游分支说明（不再触发死链重试报错）。
+  - 保留米哈游 / HoYoverse 官方游戏公告，并新增官方备用静态域名自动回退（`hk4e-api-static.mihoyo.com` / `hk4e-api-os-static.hoyoverse.com`）。
+  - 活动日历与当期卡池在未登录、国际服或米游社接口异常时自动回退至公开源 `api.ennead.cc/mihoyo/genshin/calendar`。
+  - 实现首页欢迎语角色生日提醒，并在日历卡片合并 `gi.yatta.moe/api/v2/{chs|en}/avatar` 实时角色生日补充。
+  - 签到卡片在未登录时通过官方公开接口 `sg-hk4e-api.hoyolab.com/event/sol/home` 展示当月奖励预览。
+- **高样本公开数据源接入（零 HTTP 403）**：
+  - **深境螺旋统计（12 层）**：接入提瓦特小助手 / Lelaer 双镜像（`api.yshelper.com` ↔ `api.lelaer.com`；本期 9.1 万+ / 上期 7.4 万+ 样本），支持总览、出场率、使用率、持有率与 0–6 命及上下半前百配队。*（公网暂无免鉴权高样本 9–11 层分层接口。）*
+  - **角色与武器搭配**：接入 Lelaer 551 万+ 配装样本（`getRoleAvg.php`）与前百配队共现队友；保留 BWIKI，修复米游社观测枢与 Yatta 攻略链接。
+  - **祈愿统计与抽数预测**：合并 Lelaer `getGachaStats.php`（7.3 当期 110 万+ UP 抽数）与 Paimon.moe `api.paimon.moe/wish`（常驻 4.53 亿 / 角色 1350 万+ / 武器 78 万+ 严格 1–80 抽限幅 / 集录 290 万+），解除已失效的胡桃通行证登录限制。
+  - **幻想真境剧诗**：5 秒短超时探测 `htserver.wdg12.work`（无 403），无公网数据时优雅回退至当前 UID 本地记录汇总。
+- **停服接口换源、更新脚本与测试**：
+  - 静态资源与主域名切换至 `https://htserver.wdg12.work`（参照 `wangdage12/Snap.Hutao`）并增加 `https://static-hutao.dakang233.com` 备用图片源（优先本地 `BundledImages`）；`Snap.Metadata` 切换至 `wangdage12/Snap.Metadata`。
+  - Enka 直连 `enka.network`，壁纸直连官方 Bing / HoYoPlay 接口，反馈中心文档重写至 `wangdage12/Snap.Hutao.Docs`，启动更新日志 WebView2 指向本仓库 Releases，设置页便携版**检查更新**接入 GitHub Releases 与 `Update-Portable.cmd`。
+  - `Update-Portable.cmd` 新增永久 GitHub 仓库 ID `1512121564` 兜底，并已全量覆盖同步至所有历史 AGY 分支与 Release。
+  - 新增 `PublicDataSourcesTest` 单元测试覆盖全部 Native AOT 安全 `JsonDocument` 解析器（含武器池 80 抽限幅校验）。
+
+---
+
 ## v0.1.5.261226
 
 ### English
