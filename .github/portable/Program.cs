@@ -67,7 +67,7 @@ internal static class Program
         {
             if (OperatingSystem.IsWindows())
             {
-                MessageBoxW(0, ex.Message, "Snap Hutao Remastered Portable (0.1.6.261229)", 0x10);
+                MessageBoxW(0, ex.Message, "Snap Hutao Remastered Portable (0.1.7.261230)", 0x10);
             }
             else
             {

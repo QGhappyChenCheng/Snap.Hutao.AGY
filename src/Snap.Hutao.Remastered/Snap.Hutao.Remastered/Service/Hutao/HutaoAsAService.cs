@@ -15,10 +15,10 @@ namespace Snap.Hutao.Remastered.Service.Hutao;
 public sealed partial class HutaoAsAService : IHutaoAsAService
 {
     private const int AnnouncementDuration = 30;
-    private const long DownstreamNoticeId = 2026122901L;
-    private const long DownstreamNoticeUnixTime = 1798502400L; // 2026-12-29 08:00:00 UTC+8
+    private const long DownstreamNoticeId = 2026123001L;
+    private const long DownstreamNoticeUnixTime = 1798610400L; // 2026-12-30 14:00:00 UTC+8
     private const string DownstreamNoticeTitle = "Snap.Hutao.AGY 下游分支说明";
-    private const string DownstreamNoticeContent = "本版本为下游分支版本，采用AGY Gemini维护更新，原神7.3版本期间还能常规使用，后续版本只有帧率解锁功能还能维持但是会想办法。";
+    private const string DownstreamNoticeContent = "本版本为下游分支 AGY 原版（0.1.x.YYMMDD 主线），采用 AGY Gemini 维护更新，原神 7.3 版本期间还能常规使用，后续版本只有帧率解锁功能还能维持但是会想办法。想要体验 Material Design 3 重制版（1.0.x.YYMMDD），可点击下方链接前往 GitHub Releases 页面下载体验。";
     private const string DownstreamNoticeLink = "https://github.com/QGhappycc/Snap.Hutao.AGY/releases";
 
     private readonly IServiceScopeFactory serviceScopeFactory;

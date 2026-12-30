@@ -14,3 +14,21 @@
 > - **托管维护说明**：本项目为独立的非官方分支，由 **Google Gemini Antigravity AI 托管维护并发布**。如有保留，原项目的介绍、文档与署名见下方。
 
 ---
+
+## Release Tracks & Versioning | 双分支发版与版本号规范
+
+- **AGY Original (WinUI 3 Primary Track / AGY 原版主线)**:
+  - **Version Scheme**: `0.1.x.YYMMDD` (e.g., `0.1.6.261229`, `0.1.7.261230`).
+  - **Release Status**: Always published as the primary **`Latest`** GitHub Release (tracked by `Update-Portable.cmd` and in-app update checks).
+  - **Home Banner**: The home-page banner announcement invites users who want to try the Material Design 3 remastered edition to visit the GitHub Releases page.
+- **Material Design 3 Remastered Track (MD3 重制版)**:
+  - **Version Scheme**: `1.0.x.YYMMDD` (e.g., `1.0.0.261230`).
+  - **Release Status**: Always published as a non-`Latest` (`--latest=false`) GitHub Release alongside the primary track so users can download and try it independently.
+
+- **AGY 原版（WinUI 3 主线）**：
+  - **版本号规则**：`0.1.x.YYMMDD`（年月日，如 `0.1.6.261229`、`0.1.7.261230`）。
+  - **发布定位**：始终作为主要版本发布并标记为 **`Latest`**（`Update-Portable.cmd` 与应用内检查更新默认跟随此分支）。
+  - **首页公告引导**：在原版首页长条公告中告知用户，如需体验 Material Design 3 重制版可前往 GitHub Releases 页面下载体验。
+- **MD3 重制版（Material Design 3 分支）**：
+  - **版本号规则**：`1.0.x.YYMMDD`（年月日，如 `1.0.0.261230`）。
+  - **发布定位**：作为并行体验版本发布（`--latest=false`，不抢占 `Latest` 标记）。
