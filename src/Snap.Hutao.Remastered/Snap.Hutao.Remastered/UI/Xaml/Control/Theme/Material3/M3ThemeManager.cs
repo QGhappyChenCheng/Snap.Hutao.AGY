@@ -133,6 +133,11 @@ public static class M3ThemeManager
             return;
         }
 
+        if (dictionary.ThemeDictionaries.TryGetValue("Default", out object? defaultObj) && defaultObj is ResourceDictionary defaultDict)
+        {
+            ApplySchemeToDictionary(defaultDict, dark);
+        }
+
         if (dictionary.ThemeDictionaries.TryGetValue("Light", out object? lightObj) && lightObj is ResourceDictionary lightDict)
         {
             ApplySchemeToDictionary(lightDict, light);

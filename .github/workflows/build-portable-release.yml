@@ -324,6 +324,25 @@ jobs:
 
           Write-Host "Window title: $($appProc.MainWindowTitle)"
           if (-not $appProc.MainWindowTitle.Contains($env:PORTABLE_VERSION)) {
+            Write-Host "=== DIAGNOSTIC: Dumping Snap.Hutao.Data logs ==="
+            if (Test-Path $dataDir) {
+              Get-ChildItem -LiteralPath $dataDir -Recurse -File -Include '*.log','*.txt','*.json' -ErrorAction SilentlyContinue | Select-Object FullName, Length | Format-Table -AutoSize
+              Get-ChildItem -LiteralPath $dataDir -Recurse -File -Include '*.log','*.txt' -ErrorAction SilentlyContinue | ForEach-Object {
+                Write-Host "--- $($_.FullName) ---"
+                Get-Content -LiteralPath $_.FullName -Tail 80 -ErrorAction SilentlyContinue
+              }
+            }
+            Write-Host "=== DIAGNOSTIC: Reading ExceptionWindow UI Automation text ==="
+            try {
+              Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes -ErrorAction Stop
+              $winEl = [System.Windows.Automation.AutomationElement]::FromHandle($appProc.MainWindowHandle)
+              $texts = $winEl.FindAll([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Text)))
+              foreach ($t in $texts) {
+                if ($t.Current.Name) { Write-Host "  [UIA] $($t.Current.Name)" }
+              }
+            } catch {
+              Write-Host "UIAutomation read skipped: $($_.Exception.Message)"
+            }
             throw "Expected main window title to contain $($env:PORTABLE_VERSION), got: $($appProc.MainWindowTitle)"
           }
           Write-Host "Data directory created: $(Test-Path $dataDir)"

@@ -5,6 +5,142 @@
         when the user changes theme mode, seed preset, or wallpaper surface blend.
     -->
     <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <!--  M3 Core Palette Colors  -->
+            <Color x:Key="M3PrimaryColor">#FFFFB4A8</Color>
+            <Color x:Key="M3OnPrimaryColor">#FF610005</Color>
+            <Color x:Key="M3PrimaryContainerColor">#FF851115</Color>
+            <Color x:Key="M3OnPrimaryContainerColor">#FFFFE2DD</Color>
+
+            <Color x:Key="M3SecondaryColor">#FFEDBBB3</Color>
+            <Color x:Key="M3OnSecondaryColor">#FF46221D</Color>
+            <Color x:Key="M3SecondaryContainerColor">#FF5F3832</Color>
+            <Color x:Key="M3OnSecondaryContainerColor">#FFFFE2DD</Color>
+
+            <Color x:Key="M3TertiaryColor">#FFD7C690</Color>
+            <Color x:Key="M3OnTertiaryColor">#FF342C00</Color>
+            <Color x:Key="M3TertiaryContainerColor">#FF4C4213</Color>
+            <Color x:Key="M3OnTertiaryContainerColor">#FFFAE7B0</Color>
+
+            <Color x:Key="M3ErrorColor">#FFFFB3AD</Color>
+            <Color x:Key="M3OnErrorColor">#FF60000F</Color>
+            <Color x:Key="M3ErrorContainerColor">#FF8A001B</Color>
+            <Color x:Key="M3OnErrorContainerColor">#FFFFE2DF</Color>
+
+            <Color x:Key="M3SurfaceColor">#FF1F1514</Color>
+            <Color x:Key="M3SurfaceDimColor">#FF1B110F</Color>
+            <Color x:Key="M3SurfaceBrightColor">#FF413735</Color>
+            <Color x:Key="M3SurfaceContainerLowestColor">#FF170B08</Color>
+            <Color x:Key="M3SurfaceContainerLowColor">#FF231918</Color>
+            <Color x:Key="M3SurfaceContainerColor">#FF291F1E</Color>
+            <Color x:Key="M3SurfaceContainerHighColor">#FF322826</Color>
+            <Color x:Key="M3SurfaceContainerHighestColor">#FF3D3231</Color>
+
+            <Color x:Key="M3OnSurfaceColor">#FFF0E2E0</Color>
+            <Color x:Key="M3OnSurfaceVariantColor">#FFD3BCB8</Color>
+            <Color x:Key="M3OutlineColor">#FF9C8783</Color>
+            <Color x:Key="M3OutlineVariantColor">#FF55423F</Color>
+
+            <Color x:Key="M3InverseSurfaceColor">#FFF0E2E0</Color>
+            <Color x:Key="M3InverseOnSurfaceColor">#FF342A28</Color>
+            <Color x:Key="M3InversePrimaryColor">#FFA9362F</Color>
+
+            <Color x:Key="M3ScrimColor">#FF000000</Color>
+            <Color x:Key="M3ShadowColor">#FF000000</Color>
+
+            <Color x:Key="M3StateLayerHoverColor">#14F0E2E0</Color>
+            <Color x:Key="M3StateLayerPressedColor">#1FF0E2E0</Color>
+            <Color x:Key="M3PrimaryStateLayerHoverColor">#14610005</Color>
+            <Color x:Key="M3PrimaryStateLayerPressedColor">#1F610005</Color>
+
+            <!--  M3 Semantic Brushes (updated in-place by M3ThemeManager)  -->
+            <SolidColorBrush x:Key="M3PrimaryBrush" Color="#FFFFB4A8"/>
+            <SolidColorBrush x:Key="M3OnPrimaryBrush" Color="#FF610005"/>
+            <SolidColorBrush x:Key="M3PrimaryContainerBrush" Color="#FF851115"/>
+            <SolidColorBrush x:Key="M3OnPrimaryContainerBrush" Color="#FFFFE2DD"/>
+
+            <SolidColorBrush x:Key="M3SecondaryBrush" Color="#FFEDBBB3"/>
+            <SolidColorBrush x:Key="M3OnSecondaryBrush" Color="#FF46221D"/>
+            <SolidColorBrush x:Key="M3SecondaryContainerBrush" Color="#FF5F3832"/>
+            <SolidColorBrush x:Key="M3OnSecondaryContainerBrush" Color="#FFFFE2DD"/>
+
+            <SolidColorBrush x:Key="M3TertiaryBrush" Color="#FFD7C690"/>
+            <SolidColorBrush x:Key="M3OnTertiaryBrush" Color="#FF342C00"/>
+            <SolidColorBrush x:Key="M3TertiaryContainerBrush" Color="#FF4C4213"/>
+            <SolidColorBrush x:Key="M3OnTertiaryContainerBrush" Color="#FFFAE7B0"/>
+
+            <SolidColorBrush x:Key="M3ErrorBrush" Color="#FFFFB3AD"/>
+            <SolidColorBrush x:Key="M3OnErrorBrush" Color="#FF60000F"/>
+            <SolidColorBrush x:Key="M3ErrorContainerBrush" Color="#FF8A001B"/>
+            <SolidColorBrush x:Key="M3OnErrorContainerBrush" Color="#FFFFE2DF"/>
+
+            <SolidColorBrush x:Key="M3SurfaceBrush" Color="#FF1F1514"/>
+            <SolidColorBrush x:Key="M3SurfaceDimBrush" Color="#FF1B110F"/>
+            <SolidColorBrush x:Key="M3SurfaceBrightBrush" Color="#FF413735"/>
+            <SolidColorBrush x:Key="M3SurfaceContainerLowestBrush" Color="#FF170B08"/>
+            <SolidColorBrush x:Key="M3SurfaceContainerLowBrush" Color="#FF231918"/>
+            <SolidColorBrush x:Key="M3SurfaceContainerBrush" Color="#FF291F1E"/>
+            <SolidColorBrush x:Key="M3SurfaceContainerHighBrush" Color="#FF322826"/>
+            <SolidColorBrush x:Key="M3SurfaceContainerHighestBrush" Color="#FF3D3231"/>
+
+            <SolidColorBrush x:Key="M3OnSurfaceBrush" Color="#FFF0E2E0"/>
+            <SolidColorBrush x:Key="M3OnSurfaceVariantBrush" Color="#FFD3BCB8"/>
+            <SolidColorBrush x:Key="M3OutlineBrush" Color="#FF9C8783"/>
+            <SolidColorBrush x:Key="M3OutlineVariantBrush" Color="#FF55423F"/>
+
+            <SolidColorBrush x:Key="M3InverseSurfaceBrush" Color="#FFF0E2E0"/>
+            <SolidColorBrush x:Key="M3InverseOnSurfaceBrush" Color="#FF342A28"/>
+            <SolidColorBrush x:Key="M3InversePrimaryBrush" Color="#FFA9362F"/>
+
+            <SolidColorBrush x:Key="M3ScrimBrush" Color="#73000000"/>
+            <SolidColorBrush x:Key="M3ShadowBrush" Color="#FF000000"/>
+
+            <SolidColorBrush x:Key="M3StateLayerHoverBrush" Color="#14F0E2E0"/>
+            <SolidColorBrush x:Key="M3StateLayerPressedBrush" Color="#1FF0E2E0"/>
+            <SolidColorBrush x:Key="M3PrimaryStateLayerHoverBrush" Color="#14610005"/>
+            <SolidColorBrush x:Key="M3PrimaryStateLayerPressedBrush" Color="#1F610005"/>
+
+            <!--  WinUI 3 & CommunityToolkit Semantic Bridges  -->
+            <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#FF1F1514"/>
+            <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="#FF231918"/>
+            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#FF291F1E"/>
+            <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#FF322826"/>
+            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#FF55423F"/>
+            <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#FF322826"/>
+            <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#FF3D3231"/>
+            <SolidColorBrush x:Key="ControlAltFillColorSecondaryBrush" Color="#FF322826"/>
+            <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#FF55423F"/>
+            <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#FFF0E2E0"/>
+            <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#FFD3BCB8"/>
+            <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#FFFFB4A8"/>
+            <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#FFFFB4A8"/>
+            <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#FFFFB4A8"/>
+            <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FF610005"/>
+            <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#14F0E2E0"/>
+            <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="#1FF0E2E0"/>
+            <SolidColorBrush x:Key="SystemControlAcrylicElementBrush" Color="#FF291F1E"/>
+            <SolidColorBrush x:Key="SystemControlAcrylicElementMediumHighBrush" Color="#FF291F1E"/>
+            <SolidColorBrush x:Key="SystemControlChromeMediumAcrylicElementMediumBrush" Color="#FF322826"/>
+            <SolidColorBrush x:Key="AcrylicBackgroundFillColorDefaultBrush" Color="#FF231918"/>
+            <SolidColorBrush x:Key="AcrylicInAppFillColorDefaultBrush" Color="#FF3D3231"/>
+            <SolidColorBrush x:Key="SystemControlForegroundAccentBrush" Color="#FFFFB4A8"/>
+            <SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="#FFFFB4A8"/>
+            <SolidColorBrush x:Key="ContentDialogBackground" Color="#FF322826"/>
+            <SolidColorBrush x:Key="ContentDialogBorderThemeBrush" Color="#FF55423F"/>
+            <SolidColorBrush x:Key="FlyoutPresenterBackground" Color="#FF3D3231"/>
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FF3D3231"/>
+            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#FF1F1514"/>
+            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#FF231918"/>
+            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#FF231918"/>
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#FF5F3832"/>
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#FF5F3832"/>
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#FF5F3832"/>
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#FFFFE2DD"/>
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="#FFFFE2DD"/>
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPressed" Color="#FFFFE2DD"/>
+            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="Transparent"/>
+        </ResourceDictionary>
+
         <ResourceDictionary x:Key="Light">
             <!--  M3 Core Palette Colors  -->
             <Color x:Key="M3PrimaryColor">#FFA3302A</Color>
