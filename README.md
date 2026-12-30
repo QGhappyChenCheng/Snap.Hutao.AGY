@@ -1,3 +1,9 @@
+# Snap Hutao AGY
+
+Windows x64 免安装便携版原神工具箱，解压即用，内置离线数据与静态图标资源。
+
+[中文指南](#中文指南) · [English Guide](#english-guide) · [Releases 下载](https://github.com/QGhappycc/Snap.Hutao.AGY/releases) · [更新日志](CHANGELOG.md)
+
 > [!WARNING]
 > **Notice Regarding This Fork**
 >
@@ -15,20 +21,108 @@
 
 ---
 
-## Release Tracks & Versioning | 双分支发版与版本号规范
+## 中文指南
 
-- **AGY Original (WinUI 3 Primary Track / AGY 原版主线)**:
-  - **Version Scheme**: `0.1.x.YYMMDD` (e.g., `0.1.6.261229`, `0.1.7.261230`).
-  - **Release Status**: Always published as the primary **`Latest`** GitHub Release (tracked by `Update-Portable.cmd` and in-app update checks).
-  - **Home Banner**: The home-page banner announcement invites users who want to try the Material Design 3 remastered edition to visit the GitHub Releases page.
-- **Material Design 3 Remastered Track (MD3 重制版)**:
-  - **Version Scheme**: `1.0.x.YYMMDD` (e.g., `1.0.0.261230`).
-  - **Release Status**: Always published as a non-`Latest` (`--latest=false`) GitHub Release alongside the primary track so users can download and try it independently.
+### 项目简介
 
-- **AGY 原版（WinUI 3 主线）**：
-  - **版本号规则**：`0.1.x.YYMMDD`（年月日，如 `0.1.6.261229`、`0.1.7.261230`）。
-  - **发布定位**：始终作为主要版本发布并标记为 **`Latest`**（`Update-Portable.cmd` 与应用内检查更新默认跟随此分支）。
-  - **首页公告引导**：在原版首页长条公告中告知用户，如需体验 Material Design 3 重制版可前往 GitHub Releases 页面下载体验。
-- **MD3 重制版（Material Design 3 分支）**：
-  - **版本号规则**：`1.0.x.YYMMDD`（年月日，如 `1.0.0.261230`）。
-  - **发布定位**：作为并行体验版本发布（`--latest=false`，不抢占 `Latest` 标记）。
+**Snap Hutao AGY** 是基于 WinUI 3 构建的免安装便携版桌面工具箱，无需复杂安装或配置环境，解压即可使用，同时内置多语言离线元数据与静态图标资源包，涵盖日常常用功能：
+
+- **游戏启动与帧率解锁**：支持便携启动与独立帧率解除（最高 240 FPS，默认 120 FPS）。
+- **祈愿记录与统计**：支持祈愿记录管理、高样本公开祈愿统计与抽数预测。
+- **成就、便笺与角色参考**：支持成就管理、实时便笺、深境螺旋 12 层公开统计、百科角色与武器搭配参考。
+- **首页资讯与日历**：展示官方游戏公告、活动日历、当期祈愿卡池、角色生日提醒与未登录月度签到预览。
+
+### 版本选择
+
+前往 [GitHub Releases](https://github.com/QGhappycc/Snap.Hutao.AGY/releases) 页面，目前提供两个版本可供下载：
+
+| 版本 | 界面风格 | 定位与更新方式 | 适合人群 |
+| :--- | :--- | :--- | :--- |
+| **AGY 原版（默认推荐）** | 经典 WinUI 3 + 毛玻璃/原生切换 | 长期主力维护版，支持 `Update-Portable.cmd` 与设置页「检查更新」自动跟进 | 追求稳定、习惯经典外观的大多数用户 |
+| **Material Design 3 重制版** | 全新 Material Design 3 现代设计 | 视觉重制体验版，可在 Releases 页面手动单独下载 | 想体验 MD3 动态配色与全新界面的用户 |
+
+> 提示：两个版本均可独立解压运行，个人数据保存在各自目录的 `Snap.Hutao.Data` 中，互不冲突。
+
+---
+
+### Material Design 3 重制版介绍与使用教程
+
+#### 核心亮点
+
+- **全新 MD3 现代界面**：基于 Material Design 3 规范重写控件外观、圆角层级（卡片、胶囊按钮、对话框与侧边导航）及色彩层次，回归原生 WinUI 3 控件渲染，界面更统一清爽、交互更轻快流畅。
+- **动态主题色（即时生效）**：内置 **10 套动态配色预设**——胡桃绯红（默认）、跟随系统主题色、**跟随当前壁纸取色**，以及火 / 水 / 风 / 雷 / 草 / 冰 / 岩七元素配色，切换浅色/深色模式或配色均无需重启。
+- **自定义背景与可读性平衡**：完整保留 **Bing 每日壁纸**、**官方背景** 与 **自定义图片（同时支持单张图片文件或图片文件夹）**；内置自适应柔光遮罩、半透明卡片细边框以及**壁纸与卡片可见度平衡滑块（55%–95%，默认 74%）**，更换明暗或复杂图片时背景与文字依然清晰易读。
+
+#### 4 步快速上手
+
+1. **下载并完整解压**
+   在 [Releases 页面](https://github.com/QGhappycc/Snap.Hutao.AGY/releases) 找到 **Hutao Material Disign 3 重制版**，下载对应的 **`Portable-Full-win-x64.zip`** 完整包，完整解压到有写入权限的独立目录（建议与原版分开存放）。
+2. **启动程序**
+   双击目录中的 **`Snap.Hutao.Portable.exe`** 即可启动。首次启动会自动在当前目录创建 `Snap.Hutao.Data` 保存你的设置与本地数据。
+3. **配置 MD3 动态主题色与深浅模式**
+   打开左侧 **设置 → 外观**：
+   - 切换 **深色 / 浅色 / 跟随系统** 主题模式；
+   - 在 **Material Design 3 动态主题色** 中选择喜欢的预设（胡桃绯红、七元素色、跟随系统，或跟随当前壁纸自动提取主色），修改后立即生效。
+4. **设置自定义背景与可见度平衡**
+   在 **设置 → 外观 → 背景图片** 中：
+   - 选择 **Bing 每日壁纸**、**官方背景**，或点击 **选择单张自定义图片** / **选择图片文件夹** 使用本地壁纸；
+   - 开启 **壁纸色调融合** 并拖动 **壁纸与卡片可见度平衡** 滑块（`55%–95%`）：数值越低壁纸越通透，数值越高卡片文字对比度越强，可根据所选图片明暗自由微调。
+
+---
+
+### 下载、更新与常见问题
+
+- **系统要求**：Windows 10 22H2 / Windows 11（64 位 x64），并安装 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)（Windows 11 默认已内置）。
+- **首次安装**：请务必下载 **`Portable-Full-win-x64.zip`** 完整包并解压后运行；`Portable-Update-win-x64.zip` 为增量更新包，不含离线元数据与图标资源。
+- **日常升级（AGY 原版）**：双击便携版根目录下的 **`Update-Portable.cmd`**，或在应用内 **设置 → 检查更新**，即可自动更新并完整保留 `Snap.Hutao.Data` 与离线资源。
+- **常见问题**：
+  - **不要在压缩包内直接双击运行**：否则可能导致无法保存配置或找不到离线资源。
+  - **Windows 安全提示（未签名）**：本便携构建未进行代码签名，如遇 SmartScreen 提示，可结合 Release 提供的 **`SHA256SUMS.txt`** 核对文件哈希后决定是否运行。
+  - **在原版与 MD3 重制版之间迁移数据**：关闭两个程序后，将旧目录中的 **`Snap.Hutao.Data`** 文件夹整体复制到新版本目录即可。
+  - **暂无替代的云端服务**：原上游的胡桃通行证登录与云端祈愿备份目前暂无兼容替代服务，本地数据记录功能不受影响。
+
+---
+
+## English Guide
+
+### Overview
+
+**Snap Hutao AGY** is an unpackaged Windows x64 portable desktop toolkit for Genshin Impact with bundled offline metadata and static icons. Extract and run—no installer required.
+
+- **Launch & FPS Unlock**: Portable launcher with integrated `genshin-fps-unlock` support (default 120 FPS, range 10–240 FPS).
+- **Wish & Statistics**: Local wish history management, public wish statistics with pity pull prediction, and Floor 12 Spiral Abyss public statistics.
+- **Achievements, Real-Time Notes & Wiki**: Achievement tracking, daily notes, character/weapon collocations, and guide links.
+- **Home Feeds**: Official game announcements with fallback, activity calendar, wish banners, birthday reminders, and signed-out monthly check-in preview.
+
+### Choosing an Edition
+
+Visit [GitHub Releases](https://github.com/QGhappycc/Snap.Hutao.AGY/releases) to download one of two editions:
+
+| Edition | Visual Style | Updates | Best For |
+| :--- | :--- | :--- | :--- |
+| **AGY Original (Recommended)** | Classic WinUI 3 | Primary edition; supports `Update-Portable.cmd` and in-app **Check Update** | Most users seeking stability and the classic layout |
+| **Material Design 3 Remastered** | Full Material Design 3 | Preview edition; download manually from Releases | Users who want MD3 dynamic theming and a refreshed look |
+
+> Both editions store data inside their own `Snap.Hutao.Data` folder and can live side by side in separate directories.
+
+### Material Design 3 Remastered — Highlights & Quick Tutorial
+
+- **Modern MD3 Interface**: Rebuilt on native WinUI 3 controls with MD3 corner radii, surface container hierarchy, pill buttons, and refreshed navigation/title bar layout.
+- **Live Dynamic Color Engine**: 10 seed presets—Hutao Crimson (default), System Accent, **Wallpaper Dynamic**, and all 7 elements—applied live without restarting in both Light and Dark modes.
+- **Custom Backgrounds with Balanced Readability**: Supports **Bing Daily Wallpaper**, **Official Launcher Backgrounds**, and **local single images or image folders**, paired with an adaptive scrim, hairline card borders, and a **card opacity balance slider (55%–95%, default 74%)** so both your wallpaper and UI text stay readable.
+
+**Quick Start (4 Steps):**
+
+1. Download **`Portable-Full-win-x64.zip`** from the **Hutao Material Disign 3 重制版** release on [Releases](https://github.com/QGhappycc/Snap.Hutao.AGY/releases) and extract it to a dedicated writable folder.
+2. Launch **`Snap.Hutao.Portable.exe`** (personal data is stored in `Snap.Hutao.Data`).
+3. Open **Settings → Appearance** to switch Light/Dark mode and pick your **Material Design 3** color preset.
+4. Under **Background Image**, choose Bing / Official / a local image or folder, enable **Wallpaper Surface Blend**, and adjust the **55%–95% balance slider** to taste.
+
+### Requirements, Updates & FAQ
+
+- **Requirements**: Windows 10 22H2 or Windows 11 (x64) with [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+- **Fresh Install**: Always extract **`Portable-Full-win-x64.zip`** completely before launching; **`Portable-Update-win-x64.zip`** is an incremental update archive without bundled offline assets.
+- **Updating AGY Original**: Run **`Update-Portable.cmd`** in the portable root folder (or use **Settings → Check Update**). Your `Snap.Hutao.Data` and offline assets are preserved.
+- **Migrating Data Between Editions**: Close both apps and copy the **`Snap.Hutao.Data`** folder to the other edition's root directory.
+- **Unsigned Binaries**: Verify file integrity against **`SHA256SUMS.txt`** provided with every release.
+- **Unavailable Cloud Services**: Upstream Hutao Passport and cloud wish backup currently have no public replacement.
