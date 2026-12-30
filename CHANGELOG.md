@@ -1,7 +1,56 @@
 # Changelog | 更新日志
 
-> All version numbers in this fork follow the `0.1.x.YYYYMMDD` scheme.
-> 本分支版本号统一遵循 `0.1.x.年月日` 规范。
+> Dual-track versioning scheme in this fork:
+> - **AGY Original (WinUI 3 Primary / `Latest`)**: `0.1.x.YYMMDD` (e.g., `0.1.7.261230`)
+> - **Material Design 3 Remastered (Non-`Latest`)**: `1.0.x.YYMMDD` (e.g., `1.0.0.261230`)
+>
+> 本分支采用双轨道版本号规范：
+> - **AGY 原版（WinUI 3 主线 / 始终作为 `Latest` 主要版本发布）**：`0.1.x.YYMMDD`（年月日，如 `0.1.7.261230`）
+> - **Material Design 3 重制版（并行体验版 / `--latest=false`）**：`1.0.x.YYMMDD`（年月日，如 `1.0.0.261230`）
+
+---
+
+## v0.1.7.261230 (Primary WinUI 3 / `Latest`)
+
+### English
+
+- **Dual-Track Release Policy & Home Banner Notice**:
+  - Established dual-track versioning: AGY Original (WinUI 3) follows `0.1.x.YYMMDD` and always publishes as `Latest`; Material Design 3 Remastered follows `1.0.x.YYMMDD` and publishes as non-`Latest`.
+  - Updated the dismissible home-page banner announcement (`DownstreamNoticeId = 2026123001`) to let users know they can visit GitHub Releases to download and try the Material Design 3 Remastered edition.
+- **Inherited Features**:
+  - Retains all `v0.1.6.261229` WinUI 3 features, public statistics, home feeds, dead-server replacements, and `Update-Portable.cmd` updater compatibility.
+
+### 中文
+
+- **双分支发版规范与首页长条公告更新**：
+  - 正式确立双分支版本号与发版规则：AGY 原版（WinUI 3 主线）使用 `0.1.x.YYMMDD` 迭代并始终作为 **`Latest`** 主要版本发布；MD3 重制版使用 `1.0.x.YYMMDD` 迭代并以非 `Latest` 形式并行发布。
+  - 更新首页可关闭长条公告（`DownstreamNoticeId = 2026123001`），告知用户想要体验 Material Design 3 重制版可点击链接前往 GitHub Releases 页面下载体验。
+- **保留特性**：
+  - 完整保留 `v0.1.6.261229` 的全部 WinUI 3 功能、公开高样本统计、首页时效内容、停服接口换源与便携更新脚本。
+
+---
+
+## v1.0.0.261230 (MD3 Remastered / Non-`Latest`)
+
+### English
+
+- **Pure Material Design 3 Refactor**:
+  - Removed `WinUI.LiquidGlass` and `WinUI.Composition.Hlsl` dependencies and migrated XAML views to native WinUI 3 controls with global MD3 styles and HCT dynamic color tokens (`M3Colors.xaml`, `M3Shapes.xaml`, `M3Typography.xaml`, `M3Controls.xaml`).
+- **Custom Background & Balanced Visibility**:
+  - Retained `HutaoBing`, `HutaoOfficialLauncher`, and `LocalFolder` (supporting both single image files and folders).
+  - Added an adaptive `WallpaperScrim` layer, `WallpaperDynamic` seed preset, layered translucent card surfaces with hairline borders, and a card opacity balance slider (`0.55–0.95`, default `0.74`).
+- **Release Title & Status**:
+  - Published as `Hutao Material Disign 3 重制版` (non-`Latest`).
+
+### 中文
+
+- **纯 Material Design 3 重构**：
+  - 移除 `WinUI.LiquidGlass` 与 `WinUI.Composition.Hlsl` 依赖，迁移至原生 WinUI 3 控件与全局 MD3 样式及 HCT 动态配色令牌（`M3Colors.xaml`、`M3Shapes.xaml`、`M3Typography.xaml`、`M3Controls.xaml`）。
+- **自定义背景与可见度平衡**：
+  - 保留 Bing 每日壁纸（`HutaoBing`）、官方背景（`HutaoOfficialLauncher`）与自定义图片（`LocalFolder`，同时支持单张图片文件与文件夹）。
+  - 新增自适应 `WallpaperScrim` 遮罩层、`WallpaperDynamic` 动态取色预设、分层半透明卡片细边框以及壁纸与卡片可见度平衡滑块（`0.55–0.95`，默认 `0.74`）。
+- **发布标题与状态**：
+  - 以 `Hutao Material Disign 3 重制版` 发布（非 `Latest`）。
 
 ---
 

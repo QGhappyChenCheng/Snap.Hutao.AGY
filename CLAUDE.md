@@ -42,6 +42,17 @@
 - **Architecture** — MVVM (CommunityToolkit.Mvvm 8.4.2 + this repo's own source generator).
 - **License** — MIT (`LICENSE`; every upstream file keeps the DGP Studio header).
 
+### AGY Dual-Track Release & Versioning Policy
+
+- **Primary track — AGY Original (WinUI 3 / 原版主线)**:
+  - Version format: `0.1.x.YYMMDD` (e.g., `0.1.6.261229`, `0.1.7.261230`).
+  - Always published as the **`Latest`** GitHub Release (`gh release create/edit --latest`); `Update-Portable.cmd` and in-app update checks track this stream.
+  - Home-page banner announcement lives in `src/Snap.Hutao.Remastered/Snap.Hutao.Remastered/Service/Hutao/HutaoAsAService.cs`. Always bump `DownstreamNoticeId` when changing the announcement copy so users who dismissed an earlier notice see the update, and guide users who want to try the MD3 Remastered edition to GitHub Releases.
+- **Secondary track — Material Design 3 Remastered (MD3 重制版)**:
+  - Version format: `1.0.x.YYMMDD` (e.g., `1.0.0.261230`).
+  - Always published as non-`Latest` (`gh release create/edit --latest=false`) alongside the primary track.
+- **Permanent WinUI backup refs**: `winui-backup-0.1.6.261229` (branch) and `backup-winui-0.1.6.261229` (annotated tag) point to the original WinUI 3 snapshot (`79719bc5d844285fe3ee86233f3d2655cc1df7ab`) and must not be modified.
+
 ## 2. Build & Run
 
 ```bash
