@@ -27,6 +27,7 @@
     <UserControl.Resources>
         <!--  ReSharper disable Xaml.RedundantResource  -->
         <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
+        <CornerRadius x:Key="NavigationViewContentGridCornerRadius">16,0,0,0</CornerRadius>
         <x:Double x:Key="NavigationViewItemOnLeftIconBoxHeight">24</x:Double>
         <!--  ReSharper restore Xaml.RedundantResource  -->
         <shuxdcs:BackdropTypeToOpacityConverter x:Key="BackdropTypeToOpacityConverter"/>
@@ -383,15 +384,12 @@
                     <shuxv:UserView x:Name="UserView"/>
                 </NavigationView.PaneFooter>
 
-                <Border
-                    Margin="0,4,0,0"
+                <Frame
+                    x:Name="ContentFrame"
+                    x:FieldModifier="Public"
                     Background="{ThemeResource M3SurfaceBrush}"
-                    CornerRadius="16,0,0,0">
-                    <Frame
-                        x:Name="ContentFrame"
-                        x:FieldModifier="Public"
-                        ContentTransitions="{StaticResource NavigationThemeTransitions}"/>
-                </Border>
+                    ContentTransitions="{StaticResource NavigationThemeTransitions}"
+                    CornerRadius="16,0,0,0"/>
             </NavigationView>
         </Grid>
 
