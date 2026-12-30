@@ -48,11 +48,11 @@ public sealed partial class SettingAppearanceViewModel : Abstraction.ViewModel
 
     public double M3WallpaperCardOpacity
     {
-        get => Math.Clamp(AppOptions.M3WallpaperCardOpacity.Value, M3HctColorEngine.MinWallpaperCardOpacity, M3HctColorEngine.MaxWallpaperCardOpacity);
+        get => Math.Clamp((double)AppOptions.M3WallpaperCardOpacity.Value, M3HctColorEngine.MinWallpaperCardOpacity, M3HctColorEngine.MaxWallpaperCardOpacity);
         set
         {
-            double clamped = Math.Round(Math.Clamp(double.IsFinite(value) ? value : M3HctColorEngine.DefaultWallpaperCardOpacity, M3HctColorEngine.MinWallpaperCardOpacity, M3HctColorEngine.MaxWallpaperCardOpacity), 2);
-            if (Math.Abs(AppOptions.M3WallpaperCardOpacity.Value - clamped) < 0.001) return;
+            float clamped = (float)Math.Round(Math.Clamp(double.IsFinite(value) ? value : M3HctColorEngine.DefaultWallpaperCardOpacity, M3HctColorEngine.MinWallpaperCardOpacity, M3HctColorEngine.MaxWallpaperCardOpacity), 2);
+            if (Math.Abs(AppOptions.M3WallpaperCardOpacity.Value - clamped) < 0.001f) return;
             AppOptions.M3WallpaperCardOpacity.Value = clamped;
             OnPropertyChanged();
             OnPropertyChanged(nameof(M3WallpaperCardOpacityFormatted));

@@ -123,7 +123,7 @@ public sealed partial class AppOptions : DbStoreOptions
     public IObservableProperty<bool> M3WallpaperSurfaceBlend { get => field ??= CreateProperty(SettingKeys.M3WallpaperSurfaceBlend, true); }
 
     [field: MaybeNull]
-    public IObservableProperty<double> M3WallpaperCardOpacity { get => field ??= CreateProperty(SettingKeys.M3WallpaperCardOpacity, M3HctColorEngine.DefaultWallpaperCardOpacity); }
+    public IObservableProperty<float> M3WallpaperCardOpacity { get => field ??= CreateProperty(SettingKeys.M3WallpaperCardOpacity, (float)M3HctColorEngine.DefaultWallpaperCardOpacity); }
 
     [field: MaybeNull]
     public IObservableProperty<BackgroundImageType> BackgroundImageType { get => field ??= CreateProperty(SettingKeys.BackgroundImageType, BackgroundImage.BackgroundImageType.None); }
