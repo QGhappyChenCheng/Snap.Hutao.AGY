@@ -438,16 +438,35 @@
                                     </shuxc:SizeRestrictedContentControl>
                                 </cwc:SettingsCard>
                                 <cwc:SettingsCard
-                                    Description="开启背景图片或视频时，为 M3 容器表面应用轻微色调融合半透明效果"
+                                    Description="开启背景图片或视频时，为 M3 容器表面应用轻微色调融合半透明效果与柔和遮罩"
                                     Header="壁纸色调融合"
                                     HeaderIcon="{shuxm:FontIcon Glyph=&#xE771;}">
                                     <ToggleSwitch IsOn="{x:Bind DataContext.Appearance.IsM3WallpaperSurfaceBlendEnabled, Mode=TwoWay}"/>
                                 </cwc:SettingsCard>
+                                <cwc:SettingsCard
+                                    Description="向左让壁纸更透亮，向右让卡片与文字更清晰（默认 74%，兼顾双方常规可见度）"
+                                    Header="壁纸与卡片可见度平衡"
+                                    HeaderIcon="{shuxm:FontIcon Glyph=&#xE793;}"
+                                    IsEnabled="{x:Bind DataContext.Appearance.IsM3WallpaperSurfaceBlendEnabled, Mode=OneWay}">
+                                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                        <Slider
+                                            Width="160"
+                                            Maximum="0.95"
+                                            Minimum="0.55"
+                                            StepFrequency="0.01"
+                                            Value="{x:Bind DataContext.Appearance.M3WallpaperCardOpacity, Mode=TwoWay}"/>
+                                        <TextBlock
+                                            Width="40"
+                                            VerticalAlignment="Center"
+                                            Text="{x:Bind DataContext.Appearance.M3WallpaperCardOpacityFormatted, Mode=OneWay}"
+                                            TextAlignment="Right"/>
+                                    </StackPanel>
+                                </cwc:SettingsCard>
                                 <cwc:SettingsExpander
-                                    Description="{shuxm:ResourceString Name=ViewPageSettingBackgroundImageDescription}"
+                                    Description="支持 Bing 每日壁纸、原神官方启动器背景与自定义单张图片或文件夹"
                                     Header="{shuxm:ResourceString Name=ViewPageSettingBackgroundImageHeader}"
                                     HeaderIcon="{shuxm:FontIcon Glyph=&#xE8B9;}"
-                                    IsExpanded="{x:Bind DataContext.Appearance.BackgroundImageOptions.Wallpaper, Converter={StaticResource EmptyObjectToBoolConverter}, Mode=OneWay}">
+                                    IsExpanded="{x:Bind DataContext.Appearance.IsCustomBackgroundImageSelected, Mode=OneWay}">
                                     <shuxc:SizeRestrictedContentControl VerticalAlignment="Center">
                                         <ComboBox
                                             shuxcth:ComboBoxPopupLifetime.IsManaged="True"
@@ -456,16 +475,31 @@
                                             SelectedItem="{x:Bind DataContext.Appearance.SelectedBackgroundImageType, Mode=TwoWay}"/>
                                     </shuxc:SizeRestrictedContentControl>
                                     <cwc:SettingsExpander.Items>
-                                        <!--  SettingsExpander uses ItemsRepeater, where first item will behave abnormally in binding  -->
-                                        <cwc:SettingsCard Header="{shuxm:ResourceString Name=ViewPageSettingBackgroundImageLocalFolderCopyrightHeader}" Visibility="{x:Bind DataContext.Appearance.BackgroundImageOptions.Wallpaper, Converter={StaticResource EmptyObjectToBoolRevertConverter}, Mode=OneWay}"/>
+                                        <cwc:SettingsCard
+                                            ActionIcon="{shuxm:FontIcon Glyph=&#xE76C;}"
+                                            Command="{x:Bind DataContext.Appearance.SetBackgroundImageFileCommand, Mode=OneWay}"
+                                            Description="{x:Bind DataContext.Appearance.AppOptions.BackgroundImagePath.Value, Mode=OneWay}"
+                                            Header="选择单张自定义图片"
+                                            HeaderIcon="{shuxm:FontIcon Glyph=&#xE91B;}"
+                                            IsClickEnabled="True"/>
                                         <cwc:SettingsCard
                                             ActionIcon="{shuxm:FontIcon Glyph=&#xE76C;}"
                                             ActionIconToolTip="{shuxm:ResourceString Name=ViewPageSettingBackgroundImageSetFolderAction}"
                                             Command="{x:Bind DataContext.Appearance.SetBackgroundImageFolderCommand, Mode=OneWay}"
                                             Description="{x:Bind DataContext.Appearance.AppOptions.BackgroundImagePath.Value, Mode=OneWay}"
                                             Header="{shuxm:ResourceString Name=ViewPageSettingBackgroundImageCustomFolderHeader}"
-                                            IsClickEnabled="True"
-                                            Visibility="{x:Bind DataContext.Appearance.BackgroundImageOptions.Wallpaper, Converter={StaticResource EmptyObjectToBoolRevertConverter}, Mode=OneWay}"/>
+                                            HeaderIcon="{shuxm:FontIcon Glyph=&#xE8B7;}"
+                                            IsClickEnabled="True"/>
+                                        <cwc:SettingsCard
+                                            Description="恢复默认背景目录（Snap.Hutao.Data/Background）"
+                                            Header="重置自定义路径"
+                                            HeaderIcon="{shuxm:FontIcon Glyph=&#xE72C;}"
+                                            Visibility="{x:Bind DataContext.Appearance.IsCustomBackgroundImageSelected, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+                                            <Button
+                                                Command="{x:Bind DataContext.Appearance.ResetBackgroundImageFolderCommand, Mode=OneWay}"
+                                                Content="重置"
+                                                Style="{ThemeResource SettingButtonStyle}"/>
+                                        </cwc:SettingsCard>
                                         <cwc:SettingsCard
                                             Description="{x:Bind DataContext.Appearance.BackgroundImageOptions.Wallpaper.Author, Mode=OneWay}"
                                             Header="{shuxm:ResourceString Name=ViewPageSettingBackgroundImageCopyrightHeader}"

@@ -52,6 +52,8 @@
             <Color x:Key="M3StateLayerPressedColor">#1FF0E2E0</Color>
             <Color x:Key="M3PrimaryStateLayerHoverColor">#14610005</Color>
             <Color x:Key="M3PrimaryStateLayerPressedColor">#1F610005</Color>
+            <Color x:Key="M3WallpaperScrimColor">#00000000</Color>
+            <Color x:Key="M3CardBorderColor">#00000000</Color>
 
             <!--  M3 Semantic Brushes (updated in-place by M3ThemeManager)  -->
             <SolidColorBrush x:Key="M3PrimaryBrush" Color="#FFFFB4A8"/>
@@ -99,6 +101,8 @@
             <SolidColorBrush x:Key="M3StateLayerPressedBrush" Color="#1FF0E2E0"/>
             <SolidColorBrush x:Key="M3PrimaryStateLayerHoverBrush" Color="#14610005"/>
             <SolidColorBrush x:Key="M3PrimaryStateLayerPressedBrush" Color="#1F610005"/>
+            <SolidColorBrush x:Key="M3WallpaperScrimBrush" Color="#00000000"/>
+            <SolidColorBrush x:Key="M3CardBorderBrush" Color="#00000000"/>
 
             <!--  WinUI 3 & CommunityToolkit Semantic Bridges  -->
             <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#FF1F1514"/>
@@ -188,6 +192,8 @@
             <Color x:Key="M3StateLayerPressedColor">#1F251B1A</Color>
             <Color x:Key="M3PrimaryStateLayerHoverColor">#14FFFFFF</Color>
             <Color x:Key="M3PrimaryStateLayerPressedColor">#1FFFFFFF</Color>
+            <Color x:Key="M3WallpaperScrimColor">#00000000</Color>
+            <Color x:Key="M3CardBorderColor">#00000000</Color>
 
             <!--  M3 Semantic Brushes (updated in-place by M3ThemeManager)  -->
             <SolidColorBrush x:Key="M3PrimaryBrush" Color="#FFA3302A"/>
@@ -235,6 +241,8 @@
             <SolidColorBrush x:Key="M3StateLayerPressedBrush" Color="#1F251B1A"/>
             <SolidColorBrush x:Key="M3PrimaryStateLayerHoverBrush" Color="#14FFFFFF"/>
             <SolidColorBrush x:Key="M3PrimaryStateLayerPressedBrush" Color="#1FFFFFFF"/>
+            <SolidColorBrush x:Key="M3WallpaperScrimBrush" Color="#00000000"/>
+            <SolidColorBrush x:Key="M3CardBorderBrush" Color="#00000000"/>
 
             <!--  WinUI 3 & CommunityToolkit Semantic Bridges  -->
             <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#FFFFF8F7"/>
@@ -324,6 +332,8 @@
             <Color x:Key="M3StateLayerPressedColor">#1FF0E2E0</Color>
             <Color x:Key="M3PrimaryStateLayerHoverColor">#14610005</Color>
             <Color x:Key="M3PrimaryStateLayerPressedColor">#1F610005</Color>
+            <Color x:Key="M3WallpaperScrimColor">#00000000</Color>
+            <Color x:Key="M3CardBorderColor">#00000000</Color>
 
             <!--  M3 Semantic Brushes (updated in-place by M3ThemeManager)  -->
             <SolidColorBrush x:Key="M3PrimaryBrush" Color="#FFFFB4A8"/>
@@ -371,6 +381,8 @@
             <SolidColorBrush x:Key="M3StateLayerPressedBrush" Color="#1FF0E2E0"/>
             <SolidColorBrush x:Key="M3PrimaryStateLayerHoverBrush" Color="#14610005"/>
             <SolidColorBrush x:Key="M3PrimaryStateLayerPressedBrush" Color="#1F610005"/>
+            <SolidColorBrush x:Key="M3WallpaperScrimBrush" Color="#00000000"/>
+            <SolidColorBrush x:Key="M3CardBorderBrush" Color="#00000000"/>
 
             <!--  WinUI 3 & CommunityToolkit Semantic Bridges  -->
             <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#FF1F1514"/>
@@ -451,6 +463,8 @@
             <SolidColorBrush x:Key="M3StateLayerPressedBrush" Color="Transparent"/>
             <SolidColorBrush x:Key="M3PrimaryStateLayerHoverBrush" Color="Transparent"/>
             <SolidColorBrush x:Key="M3PrimaryStateLayerPressedBrush" Color="Transparent"/>
+            <SolidColorBrush x:Key="M3WallpaperScrimBrush" Color="Transparent"/>
+            <SolidColorBrush x:Key="M3CardBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
             <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="{ThemeResource SystemColorHighlightColor}"/>
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>

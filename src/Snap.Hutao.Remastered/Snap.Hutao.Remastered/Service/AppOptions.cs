@@ -68,10 +68,23 @@ public sealed partial class AppOptions : DbStoreOptions
             new(zh ? "草元素 · 碧玉" : "Dendro", M3ColorSeedPreset.Dendro),
             new(zh ? "冰元素 · 霜蓝" : "Cryo", M3ColorSeedPreset.Cryo),
             new(zh ? "岩元素 · 鎏金" : "Geo", M3ColorSeedPreset.Geo),
+            new(zh ? "跟随当前壁纸取色" : "Dynamic (Follow Wallpaper)", M3ColorSeedPreset.WallpaperDynamic),
         ];
     }
 
-    public ImmutableArray<NameValue<BackgroundImageType>> BackgroundImageTypes { get; } = ImmutableCollectionsNameValue.FromEnum<BackgroundImageType>(type => type.GetLocalizedDescription(SH.ResourceManager, CultureInfo.CurrentCulture) ?? string.Empty);
+    public ImmutableArray<NameValue<BackgroundImageType>> BackgroundImageTypes { get; } = CreateBackgroundImageTypes();
+
+    private static ImmutableArray<NameValue<BackgroundImageType>> CreateBackgroundImageTypes()
+    {
+        bool zh = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.OrdinalIgnoreCase);
+        return
+        [
+            new(SH.ServiceBackgroundImageTypeNone, BackgroundImage.BackgroundImageType.None),
+            new(zh ? "Bing 每日壁纸" : "Bing Daily Wallpaper", BackgroundImage.BackgroundImageType.HutaoBing),
+            new(zh ? "官方背景" : "Official Launcher Background", BackgroundImage.BackgroundImageType.HutaoOfficialLauncher),
+            new(zh ? "自定义图片 / 文件夹" : "Custom Image / Folder", BackgroundImage.BackgroundImageType.LocalFolder),
+        ];
+    }
 
     public ImmutableArray<NameValue<BackgroundMediaType>> BackgroundMediaTypes { get; } = ImmutableCollectionsNameValue.FromEnum<BackgroundMediaType>(type =>
         type switch
@@ -108,6 +121,9 @@ public sealed partial class AppOptions : DbStoreOptions
 
     [field: MaybeNull]
     public IObservableProperty<bool> M3WallpaperSurfaceBlend { get => field ??= CreateProperty(SettingKeys.M3WallpaperSurfaceBlend, true); }
+
+    [field: MaybeNull]
+    public IObservableProperty<double> M3WallpaperCardOpacity { get => field ??= CreateProperty(SettingKeys.M3WallpaperCardOpacity, M3HctColorEngine.DefaultWallpaperCardOpacity); }
 
     [field: MaybeNull]
     public IObservableProperty<BackgroundImageType> BackgroundImageType { get => field ??= CreateProperty(SettingKeys.BackgroundImageType, BackgroundImage.BackgroundImageType.None); }

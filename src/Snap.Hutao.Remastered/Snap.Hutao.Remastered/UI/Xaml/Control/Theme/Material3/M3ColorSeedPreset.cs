@@ -17,4 +17,5 @@ public enum M3ColorSeedPreset
     Dendro = 6,
     Cryo = 7,
     Geo = 8,
+    WallpaperDynamic = 9,
 }

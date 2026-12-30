@@ -64,6 +64,11 @@
             </mxi:Interaction.Behaviors>
         </MediaPlayerElement>
 
+        <Border
+            x:Name="WallpaperScrim"
+            Background="{ThemeResource M3WallpaperScrimBrush}"
+            IsHitTestVisible="False"/>
+
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -387,7 +392,7 @@
                 <Frame
                     x:Name="ContentFrame"
                     x:FieldModifier="Public"
-                    Background="{ThemeResource M3SurfaceBrush}"
+                    Background="Transparent"
                     ContentTransitions="{StaticResource NavigationThemeTransitions}"
                     CornerRadius="16,0,0,0"/>
             </NavigationView>

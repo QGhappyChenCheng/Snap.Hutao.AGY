@@ -61,7 +61,9 @@ public sealed record M3ColorScheme(
     M3Argb StateLayerHover,
     M3Argb StateLayerPressed,
     M3Argb PrimaryStateLayerHover,
-    M3Argb PrimaryStateLayerPressed);
+    M3Argb PrimaryStateLayerPressed,
+    M3Argb WallpaperScrim,
+    M3Argb CardBorder);
 
 /// <summary>
 /// Pure-BCL perceptual tonal palette generator implementing Material Design 3 color roles.
@@ -71,16 +73,20 @@ public sealed record M3ColorScheme(
 public static class M3HctColorEngine
 {
     public const uint DefaultSeedArgb = 0xFFC83E37;
+    public const double DefaultWallpaperCardOpacity = 0.74;
+    public const double MinWallpaperCardOpacity = 0.55;
+    public const double MaxWallpaperCardOpacity = 0.95;
 
     private const double Xn = 95.047;
     private const double Yn = 100.0;
     private const double Zn = 108.883;
 
-    public static M3Argb GetPresetSeedColor(M3ColorSeedPreset preset, M3Argb? systemAccent = null)
+    public static M3Argb GetPresetSeedColor(M3ColorSeedPreset preset, M3Argb? systemAccent = null, M3Argb? wallpaperAccent = null)
         => preset switch
         {
             M3ColorSeedPreset.HutaoCrimson => M3Argb.FromUInt32(0xFFC83E37),
             M3ColorSeedPreset.SystemAccent => systemAccent is { A: > 0 } accent ? accent.WithAlpha(0xFF) : M3Argb.FromUInt32(DefaultSeedArgb),
+            M3ColorSeedPreset.WallpaperDynamic => wallpaperAccent is { A: > 0 } wpAccent ? wpAccent.WithAlpha(0xFF) : M3Argb.FromUInt32(DefaultSeedArgb),
             M3ColorSeedPreset.Pyro => M3Argb.FromUInt32(0xFFD84315),
             M3ColorSeedPreset.Hydro => M3Argb.FromUInt32(0xFF1565C0),
             M3ColorSeedPreset.Anemo => M3Argb.FromUInt32(0xFF00897B),
@@ -91,10 +97,20 @@ public static class M3HctColorEngine
             _ => M3Argb.FromUInt32(DefaultSeedArgb),
         };
 
-    public static M3ColorScheme CreateScheme(M3ColorSeedPreset preset, bool isDark, M3Argb? systemAccent = null, bool wallpaperBlend = false)
-        => CreateScheme(GetPresetSeedColor(preset, systemAccent), isDark, wallpaperBlend);
+    public static M3ColorScheme CreateScheme(
+        M3ColorSeedPreset preset,
+        bool isDark,
+        M3Argb? systemAccent = null,
+        bool wallpaperBlend = false,
+        M3Argb? wallpaperAccent = null,
+        double cardOpacity = DefaultWallpaperCardOpacity)
+        => CreateScheme(GetPresetSeedColor(preset, systemAccent, wallpaperAccent), isDark, wallpaperBlend, cardOpacity);
 
-    public static M3ColorScheme CreateScheme(M3Argb seed, bool isDark, bool wallpaperBlend = false)
+    public static M3ColorScheme CreateScheme(
+        M3Argb seed,
+        bool isDark,
+        bool wallpaperBlend = false,
+        double cardOpacity = DefaultWallpaperCardOpacity)
     {
         (_, double seedChroma, double seedHue) = ArgbToLch(seed);
 
@@ -106,9 +122,11 @@ public static class M3HctColorEngine
         double neutralChroma = Math.Clamp(seedChroma * 0.08, 3.0, 6.0);
         double neutralVariantChroma = Math.Clamp(seedChroma * 0.14, 6.0, 10.0);
 
-        // Material Design 3 standard error hue (~25° in CIELAB red/orange-red axis)
+        // Material Design 3 standard error hue (~28° in CIELAB red/orange-red axis)
         const double errorHue = 28.0;
         const double errorChroma = 68.0;
+
+        M3Argb transparent = new(0, 0, 0, 0);
 
         M3ColorScheme scheme = isDark
             ? new M3ColorScheme(
@@ -149,7 +167,9 @@ public static class M3HctColorEngine
                 StateLayerHover: LchToArgb(91.0, neutralChroma, seedHue).WithAlpha(0x14),
                 StateLayerPressed: LchToArgb(91.0, neutralChroma, seedHue).WithAlpha(0x1F),
                 PrimaryStateLayerHover: LchToArgb(18.0, primaryChroma, seedHue).WithAlpha(0x14),
-                PrimaryStateLayerPressed: LchToArgb(18.0, primaryChroma, seedHue).WithAlpha(0x1F))
+                PrimaryStateLayerPressed: LchToArgb(18.0, primaryChroma, seedHue).WithAlpha(0x1F),
+                WallpaperScrim: transparent,
+                CardBorder: transparent)
             : new M3ColorScheme(
                 IsDark: false,
                 Primary: LchToArgb(38.0, primaryChroma, seedHue),
@@ -188,21 +208,59 @@ public static class M3HctColorEngine
                 StateLayerHover: LchToArgb(11.0, neutralChroma, seedHue).WithAlpha(0x14),
                 StateLayerPressed: LchToArgb(11.0, neutralChroma, seedHue).WithAlpha(0x1F),
                 PrimaryStateLayerHover: M3Argb.FromRgb(255, 255, 255).WithAlpha(0x14),
-                PrimaryStateLayerPressed: M3Argb.FromRgb(255, 255, 255).WithAlpha(0x1F));
+                PrimaryStateLayerPressed: M3Argb.FromRgb(255, 255, 255).WithAlpha(0x1F),
+                WallpaperScrim: transparent,
+                CardBorder: transparent);
 
-        return wallpaperBlend ? ApplyWallpaperBlend(scheme) : scheme;
+        return wallpaperBlend ? ApplyWallpaperBlend(scheme, cardOpacity) : scheme;
     }
 
-    public static M3ColorScheme ApplyWallpaperBlend(M3ColorScheme scheme)
-        => scheme with
+    public static M3ColorScheme ApplyWallpaperBlend(M3ColorScheme scheme, double cardOpacity = DefaultWallpaperCardOpacity)
+    {
+        double c = Math.Clamp(double.IsFinite(cardOpacity) ? cardOpacity : DefaultWallpaperCardOpacity, MinWallpaperCardOpacity, MaxWallpaperCardOpacity);
+
+        // Balanced dual-visibility layering:
+        // - Surface (content canvas) stays light/translucent (~22% at default 0.74) so wallpaper breathes through.
+        // - WallpaperScrim neutralizes extreme photo contrast (~34% Dark / ~30% Light).
+        // - SurfaceContainer cards sit at configurable cardOpacity (~74% default) with a subtle hairline CardBorder
+        //   so text/icons always stay crisp even over busy or high-contrast photography.
+        return scheme with
         {
-            Surface = scheme.Surface.WithAlpha(0xE0),                   // ~88%
-            SurfaceContainerLowest = scheme.SurfaceContainerLowest.WithAlpha(0xEB), // ~92%
-            SurfaceContainerLow = scheme.SurfaceContainerLow.WithAlpha(0xE0),       // ~88%
-            SurfaceContainer = scheme.SurfaceContainer.WithAlpha(0xE6),             // ~90%
-            SurfaceContainerHigh = scheme.SurfaceContainerHigh.WithAlpha(0xED),     // ~93%
-            SurfaceContainerHighest = scheme.SurfaceContainerHighest.WithAlpha(0xF5), // ~96%
+            WallpaperScrim = scheme.Surface.WithAlpha(scheme.IsDark ? (byte)0x57 : (byte)0x4D),
+            Surface = scheme.Surface.WithAlpha(ToByte(Math.Clamp(c * 0.30, 0.14, 0.36))),
+            SurfaceContainerLowest = scheme.SurfaceContainerLowest.WithAlpha(ToByte(Math.Clamp(c - 0.14, 0.45, 0.85))),
+            SurfaceContainerLow = scheme.SurfaceContainerLow.WithAlpha(ToByte(Math.Clamp(c - 0.12, 0.48, 0.88))),
+            SurfaceContainer = scheme.SurfaceContainer.WithAlpha(ToByte(c)),
+            SurfaceContainerHigh = scheme.SurfaceContainerHigh.WithAlpha(ToByte(Math.Clamp(c + 0.08, 0.65, 0.96))),
+            SurfaceContainerHighest = scheme.SurfaceContainerHighest.WithAlpha(ToByte(Math.Clamp(c + 0.18, 0.84, 0.98))),
+            CardBorder = scheme.OutlineVariant.WithAlpha(0x73),
         };
+    }
+
+    /// <summary>
+    /// Computes a balanced presentation opacity for the background image so neither very bright
+    /// nor very dark wallpapers disappear or overpower the foreground Material Design 3 UI.
+    /// </summary>
+    public static double ComputeBalancedWallpaperOpacity(double imageLuminance, bool isDark)
+    {
+        double lum = Math.Clamp(double.IsFinite(imageLuminance) ? imageLuminance : 0.5, 0.0, 1.0);
+        return isDark
+            ? Math.Clamp(0.80 - (lum * 0.34), 0.46, 0.80)
+            : Math.Clamp(0.46 + (lum * 0.34), 0.46, 0.80);
+    }
+
+    /// <summary>
+    /// Standard Porter-Duff source-over alpha compositing onto an opaque background color.
+    /// </summary>
+    public static M3Argb CompositeOver(M3Argb foreground, M3Argb background)
+    {
+        double a = foreground.A / 255.0;
+        double inv = 1.0 - a;
+        byte r = (byte)Math.Clamp((int)Math.Round((foreground.R * a) + (background.R * inv)), 0, 255);
+        byte g = (byte)Math.Clamp((int)Math.Round((foreground.G * a) + (background.G * inv)), 0, 255);
+        byte b = (byte)Math.Clamp((int)Math.Round((foreground.B * a) + (background.B * inv)), 0, 255);
+        return M3Argb.FromRgb(r, g, b);
+    }
 
     public static double ComputeRelativeLuminance(M3Argb color)
     {
@@ -220,6 +278,9 @@ public static class M3HctColorEngine
         double darker = Math.Min(l1, l2);
         return (lighter + 0.05) / (darker + 0.05);
     }
+
+    private static byte ToByte(double unit)
+        => (byte)Math.Clamp((int)Math.Round(unit * 255.0), 0, 255);
 
     private static (double L, double C, double H) ArgbToLch(M3Argb color)
     {
@@ -251,8 +312,6 @@ public static class M3HctColorEngine
         double cosH = Math.Cos(hRad);
         double sinH = Math.Sin(hRad);
 
-        // Binary-search the maximum in-gamut chroma up to the requested target chroma
-        // to preserve target perceptual lightness and hue without harsh RGB clipping.
         if (TryLabToLinearRgb(l, chroma * cosH, chroma * sinH, out double rr, out double gg, out double bb))
         {
             return LinearRgbToArgb(rr, gg, bb);
@@ -260,8 +319,7 @@ public static class M3HctColorEngine
 
         double low = 0.0;
         double high = Math.Max(0.0, chroma);
-        double bestR = 0.0, bestG = 0.0, bestB = 0.0;
-        TryLabToLinearRgb(l, 0.0, 0.0, out bestR, out bestG, out bestB);
+        TryLabToLinearRgb(l, 0.0, 0.0, out double bestR, out double bestG, out double bestB);
 
         for (int i = 0; i < 16; i++)
         {

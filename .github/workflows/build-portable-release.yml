@@ -445,8 +445,8 @@ jobs:
 
           ### Material Design 3 Remaster Highlights (`1.0.0.261230`)
 
-          - **Pure-BCL MD3 Dynamic Color Engine (`M3HctColorEngine`)**: 9 seed presets (Hutao Crimson default, System Accent, Pyro/Hydro/Anemo/Electro/Dendro/Cryo/Geo) with live hot-swap without restart and WCAG AA contrast verified (`Light >= 6.44:1`, `Dark >= 8.15:1`).
-          - **Wallpaper Surface Blend**: Optional translucent tonal blending for M3 surfaces when image/video backgrounds are enabled.
+          - **Pure-BCL MD3 Dynamic Color Engine (`M3HctColorEngine`)**: 10 seed presets (Hutao Crimson default, System Accent, Dynamic Follow Wallpaper, and all 7 elements) with live hot-swap without restart and WCAG AA contrast verified (including worst-case compositing over pure white and black wallpapers).
+          - **Balanced Custom Backgrounds**: Preserves **Bing Daily Wallpaper**, **Official Launcher Background**, and **Custom Single Image / Folder**; removes double-opaque `ContentFrame` stacking, adds `WallpaperScrim` + subtle `CardBorder` hairline + **Visibility Balance slider (`55%–95%`, default `74%`)** so both wallpaper and UI remain crisp and legible.
           - **Complete LiquidGlass Removal**: Removed `WinUI.LiquidGlass` and `WinUI.Composition.Hlsl` dependencies, deleted 20 legacy material/preview files, unwrapped all 22 `MaterialSwap` hosts, and migrated 70+ XAML views to pure native WinUI 3 controls.
           - **MD3 Shape, Typography & Controls**: 5-level `SurfaceContainer` hierarchy replacing 1px borders, M3 shape scale (`16px` cards, `12px` inputs/nested cards, `20px` pill buttons/nav selection, `28px` dialogs), preserved `MiSans` + `Cascadia Mono`, and global implicit MD3 styles including a 48x28 MD3 `ToggleSwitch`.
           - **Shell Polish**: 48px `TitleBar` with pill status chips, `SurfaceContainerLow` navigation pane, rounded `16px` `Surface` content canvas, and MD3 theme controls in Settings.
@@ -477,8 +477,8 @@ jobs:
 
           ### 本版核心更新（`1.0.0.261230`）
 
-          - **纯 C# MD3 动态取色引擎（`M3HctColorEngine`）**：内置 9 套主题种子色预设（胡桃绯红默认、跟随系统主题色及七元素色），无重启热刷新，浅色/深色对比度全部通过 WCAG AA 测试（浅色 ≥ 6.44:1，深色 ≥ 8.15:1）。
-          - **壁纸色调融合**：开启背景图片或视频时，可为 M3 容器表面应用轻微色调融合半透明效果。
+          - **纯 C# MD3 动态取色引擎（`M3HctColorEngine`）**：内置 10 套主题种子色预设（胡桃绯红默认、跟随系统主题色、跟随当前壁纸取色及七元素色），无重启热刷新，浅色/深色及极端纯白/纯黑壁纸叠加对比度全部通过 WCAG AA 测试。
+          - **自定义背景与可见度平衡**：完整保留 **Bing 每日壁纸**、**官方背景** 与 **自定义单张图片 / 文件夹**；移除 `ContentFrame` 双层不透明遮挡，新增柔和 `WallpaperScrim` 遮罩、细微 `CardBorder` 边框与 **壁纸与卡片可见度平衡滑块（55%–95%，默认 74%）**，更换任意明暗图片时背景与 UI 双方均可保持清晰可见。
           - **彻底移除 LiquidGlass 包袱**：移除 `WinUI.LiquidGlass` 与 `WinUI.Composition.Hlsl` 依赖，删除 20 个旧材质/预览文件，解包全部 22 处 `MaterialSwap`，70+ XAML 视图全面迁移为原生 WinUI 3 控件。
           - **MD3 形状、排版与全局控件体系**：五级 `SurfaceContainer` 色调层级取代 1px 描边，`16/12/20/28px` 圆角体系，保留 `MiSans` + `Cascadia Mono`，重写全局隐式 MD3 控件模板（含 48x28 MD3 `ToggleSwitch`、Filled/Tonal/Outlined/Text/Icon 胶囊按钮、`ContentDialog` 等）。
           - **壳层视觉升级**：48px `TitleBar` + 胶囊状态 Chip、`SurfaceContainerLow` 导航栏、圆角 `16px` `Surface` 主内容画布，以及设置页外观区新增 MD3 主题色与壁纸融合开关。

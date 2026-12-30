@@ -1,7 +1,7 @@
 ## v1.0.0.261230 — Hutao Material Disign 3 重制版（非 Latest）
 
 - **【🎨重制】** 彻底采用 **Material Design 3** 设计规范重构 UI，全面移除 `WinUI.LiquidGlass` 与 `WinUI.Composition.Hlsl` 依赖及 20 个旧材质/预览窗口文件，70+ XAML 视图回归纯原生 WinUI 3 控件。
-- **【🎉新增】** 纯 C# 动态取色引擎（`M3HctColorEngine`）+ 9 套主题种子色预设（胡桃绯红、跟随系统主题色、七元素色）+ **壁纸色调融合**开关，支持无重启热刷新并全量通过 WCAG 对比度测试（浅色 ≥ 6.44:1，深色 ≥ 8.15:1）。
+- **【🎉新增】** 纯 C# 动态取色引擎（`M3HctColorEngine`）+ 10 套主题种子色预设（胡桃绯红、跟随系统主题色、跟随当前壁纸取色、七元素色）+ **壁纸色调融合**与**可见度平衡滑块（55%–95%，默认 74%）**，完整保留 **Bing 每日壁纸 / 官方背景 / 自定义单张图片与文件夹**，通过极端纯白/纯黑壁纸叠加对比度测试（≥ 4.5:1）。
 - **【✨优化】** 落地 MD3 五级 `SurfaceContainer` 色调层级、Shape 圆角体系（`16/12/20/28px`）、Type Scale（保留 `MiSans` + `Cascadia Mono`）、48×28 MD3 `ToggleSwitch`、`Filled/Tonal/Outlined/Text/Icon` 胶囊按钮、Rounded `ContentFrame` 画布及胶囊化顶栏状态按钮。
 - **【💾备份】** 重构前原版 WinUI 3（`0.1.6.261229` @ `79719bc5d`）已永久备份至分支 `winui-backup-0.1.6.261229` 与标签 `backup-winui-0.1.6.261229`，`v0.1.6.261229` 仍保持为 `Latest`。
 

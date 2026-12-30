@@ -42,6 +42,7 @@ public static class SettingKeys
     public const string ElementTheme                 = "Snap::Hutao::UI::ElementTheme";
     public const string M3ColorSeed                  = "Snap::Hutao::UI::Material3::ColorSeed";
     public const string M3WallpaperSurfaceBlend      = "Snap::Hutao::UI::Material3::WallpaperSurfaceBlend";
+    public const string M3WallpaperCardOpacity       = "Snap::Hutao::UI::Material3::WallpaperCardOpacity";
     public const string SystemBackdropType           = "Snap::Hutao::UI::SystemBackdropType";
     public const string GuideState                   = "Snap::Hutao::UI::Windowing::GuideWindow::State::1.17";
     public const string LastWindowCloseBehavior      = "Snap::Hutao::UI::Windowing::LastWindowCloseBehavior";

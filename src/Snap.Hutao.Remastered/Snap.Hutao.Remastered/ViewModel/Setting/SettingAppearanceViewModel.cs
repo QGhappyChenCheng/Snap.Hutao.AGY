@@ -46,11 +46,29 @@ public sealed partial class SettingAppearanceViewModel : Abstraction.ViewModel
         }
     }
 
+    public double M3WallpaperCardOpacity
+    {
+        get => Math.Clamp(AppOptions.M3WallpaperCardOpacity.Value, M3HctColorEngine.MinWallpaperCardOpacity, M3HctColorEngine.MaxWallpaperCardOpacity);
+        set
+        {
+            double clamped = Math.Round(Math.Clamp(double.IsFinite(value) ? value : M3HctColorEngine.DefaultWallpaperCardOpacity, M3HctColorEngine.MinWallpaperCardOpacity, M3HctColorEngine.MaxWallpaperCardOpacity), 2);
+            if (Math.Abs(AppOptions.M3WallpaperCardOpacity.Value - clamped) < 0.001) return;
+            AppOptions.M3WallpaperCardOpacity.Value = clamped;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(M3WallpaperCardOpacityFormatted));
+        }
+    }
+
+    public string M3WallpaperCardOpacityFormatted => $"{Math.Round(M3WallpaperCardOpacity * 100):0}%";
+
+    public bool IsCustomBackgroundImageSelected => AppOptions.BackgroundImageType.Value is BackgroundImageType.LocalFolder;
+
     partial void PostConstruct(IServiceProvider serviceProvider)
     {
         SelectedM3ColorSeed = AppOptions.M3ColorSeeds.FirstOrDefault(seed => seed.Value == AppOptions.M3ColorSeed.Value) ?? AppOptions.M3ColorSeeds[0];
         AppOptions.M3ColorSeed.PropertyChanged += OnM3ColorSeedChanged;
         AppOptions.M3WallpaperSurfaceBlend.PropertyChanged += OnM3WallpaperBlendChanged;
+        AppOptions.M3WallpaperCardOpacity.PropertyChanged += OnM3WallpaperCardOpacityChanged;
         AppOptions.BackdropType.PropertyChanged += OnBackdropTypeChanged;
         AppOptions.ElementTheme.PropertyChanged += OnElementThemeChanged;
     }
@@ -71,6 +89,12 @@ public sealed partial class SettingAppearanceViewModel : Abstraction.ViewModel
         OnPropertyChanged(nameof(IsM3WallpaperSurfaceBlendEnabled));
     }
 
+    private void OnM3WallpaperCardOpacityChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        OnPropertyChanged(nameof(M3WallpaperCardOpacity));
+        OnPropertyChanged(nameof(M3WallpaperCardOpacityFormatted));
+    }
+
     private void OnBackdropTypeChanged(object? sender, PropertyChangedEventArgs args)
     {
         SelectedBackdropType = AppOptions.BackdropTypes.Single(backdrop => backdrop.Value == AppOptions.BackdropType.Value);
@@ -85,6 +109,7 @@ public sealed partial class SettingAppearanceViewModel : Abstraction.ViewModel
     {
         AppOptions.M3ColorSeed.PropertyChanged -= OnM3ColorSeedChanged;
         AppOptions.M3WallpaperSurfaceBlend.PropertyChanged -= OnM3WallpaperBlendChanged;
+        AppOptions.M3WallpaperCardOpacity.PropertyChanged -= OnM3WallpaperCardOpacityChanged;
         AppOptions.BackdropType.PropertyChanged -= OnBackdropTypeChanged;
         AppOptions.ElementTheme.PropertyChanged -= OnElementThemeChanged;
         base.Dispose();
@@ -233,12 +258,15 @@ public sealed partial class SettingAppearanceViewModel : Abstraction.ViewModel
     // TODO: Replace with IObservableProperty
     public NameValue<BackgroundImageType>? SelectedBackgroundImageType
     {
-        get => field ??= AppOptions.BackgroundImageTypes.Single(t => t.Value == AppOptions.BackgroundImageType.Value);
+        get => field ??= AppOptions.BackgroundImageTypes.FirstOrDefault(t => t.Value == AppOptions.BackgroundImageType.Value)
+            ?? AppOptions.BackgroundImageTypes.FirstOrDefault(t => t.Value == BackgroundImageType.HutaoOfficialLauncher)
+            ?? AppOptions.BackgroundImageTypes[0];
         set
         {
             if (SetProperty(ref field, value) && value is not null)
             {
                 AppOptions.BackgroundImageType.Value = value.Value;
+                OnPropertyChanged(nameof(IsCustomBackgroundImageSelected));
             }
         }
     }
@@ -256,6 +284,25 @@ public sealed partial class SettingAppearanceViewModel : Abstraction.ViewModel
         }
     }
 
+    [Command("SetBackgroundImageFileCommand")]
+    private async Task SetBackgroundImageFileAsync()
+    {
+        ValueResult<bool, Core.IO.ValueFile> result = FileSystemPickerInteraction.PickFile(
+            SH.ViewPageSettingBackgroundImageCustomFolderHeader,
+            null,
+            "Image",
+            "*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.gif");
+        if (result.TryGetValue(out Core.IO.ValueFile file))
+        {
+            await TaskContext.SwitchToMainThreadAsync();
+            AppOptions.BackgroundImagePath.Value = file;
+            if (AppOptions.BackgroundImageType.Value is not BackgroundImageType.LocalFolder)
+            {
+                SelectedBackgroundImageType = AppOptions.BackgroundImageTypes.First(t => t.Value == BackgroundImageType.LocalFolder);
+            }
+        }
+    }
+
     [Command("SetBackgroundImageFolderCommand")]
     private async Task SetBackgroundImageFolderAsync()
     {
@@ -264,6 +311,10 @@ public sealed partial class SettingAppearanceViewModel : Abstraction.ViewModel
         {
             await TaskContext.SwitchToMainThreadAsync();
             AppOptions.BackgroundImagePath.Value = path;
+            if (AppOptions.BackgroundImageType.Value is not BackgroundImageType.LocalFolder)
+            {
+                SelectedBackgroundImageType = AppOptions.BackgroundImageTypes.First(t => t.Value == BackgroundImageType.LocalFolder);
+            }
         }
     }
 

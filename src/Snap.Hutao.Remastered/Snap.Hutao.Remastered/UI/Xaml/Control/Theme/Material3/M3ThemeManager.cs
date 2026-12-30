@@ -13,7 +13,8 @@ namespace Snap.Hutao.Remastered.UI.Xaml.Control.Theme.Material3;
 
 /// <summary>
 /// Manages runtime Material Design 3 dynamic color updates across Light and Dark theme dictionaries.
-/// Updates existing SolidColorBrush instances in-place so theme and seed changes apply without restart.
+/// Updates existing SolidColorBrush instances in-place so theme, seed, wallpaper blend, and card opacity
+/// changes apply immediately without restarting the application.
 /// </summary>
 public static class M3ThemeManager
 {
@@ -21,6 +22,8 @@ public static class M3ThemeManager
     private static AppOptions? boundOptions;
     private static M3ColorSeedPreset currentPreset = M3ColorSeedPreset.HutaoCrimson;
     private static bool currentWallpaperBlend = true;
+    private static double currentCardOpacity = M3HctColorEngine.DefaultWallpaperCardOpacity;
+    private static M3Argb? currentWallpaperAccent;
     private static bool isInitialized;
 
     public static void Initialize(AppOptions appOptions)
@@ -33,6 +36,7 @@ public static class M3ThemeManager
         boundOptions = appOptions;
         appOptions.M3ColorSeed.PropertyChanged += OnThemeOptionChanged;
         appOptions.M3WallpaperSurfaceBlend.PropertyChanged += OnThemeOptionChanged;
+        appOptions.M3WallpaperCardOpacity.PropertyChanged += OnThemeOptionChanged;
         appOptions.ElementTheme.PropertyChanged += OnThemeOptionChanged;
         appOptions.BackgroundImageType.PropertyChanged += OnThemeOptionChanged;
         appOptions.BackgroundMediaType.PropertyChanged += OnThemeOptionChanged;
@@ -46,10 +50,20 @@ public static class M3ThemeManager
         ApplyFromOptions(appOptions);
     }
 
-    public static void Apply(M3ColorSeedPreset preset, bool wallpaperBlend)
+    public static void UpdateWallpaperAccentColor(M3Argb? accent)
+    {
+        currentWallpaperAccent = accent;
+        if (boundOptions is { } options && !XamlApplicationLifetime.Exiting)
+        {
+            ApplyFromOptions(options);
+        }
+    }
+
+    public static void Apply(M3ColorSeedPreset preset, bool wallpaperBlend, double cardOpacity = M3HctColorEngine.DefaultWallpaperCardOpacity)
     {
         currentPreset = preset;
         currentWallpaperBlend = wallpaperBlend;
+        currentCardOpacity = cardOpacity;
 
         if (XamlApplicationLifetime.Exiting || Application.Current is not { } app)
         {
@@ -57,8 +71,8 @@ public static class M3ThemeManager
         }
 
         M3Argb? systemAccent = TryReadSystemAccentColor();
-        M3ColorScheme lightScheme = M3HctColorEngine.CreateScheme(preset, isDark: false, systemAccent, wallpaperBlend);
-        M3ColorScheme darkScheme = M3HctColorEngine.CreateScheme(preset, isDark: true, systemAccent, wallpaperBlend);
+        M3ColorScheme lightScheme = M3HctColorEngine.CreateScheme(preset, isDark: false, systemAccent, wallpaperBlend, currentWallpaperAccent, cardOpacity);
+        M3ColorScheme darkScheme = M3HctColorEngine.CreateScheme(preset, isDark: true, systemAccent, wallpaperBlend, currentWallpaperAccent, cardOpacity);
 
         UpdateDictionaries(app.Resources, lightScheme, darkScheme);
     }
@@ -68,7 +82,7 @@ public static class M3ThemeManager
         bool hasBackground = options.BackgroundImageType.Value is not BackgroundImageType.None
             || options.BackgroundMediaType.Value is not BackgroundMediaType.None;
         bool blend = options.M3WallpaperSurfaceBlend.Value && hasBackground;
-        Apply(options.M3ColorSeed.Value, blend);
+        Apply(options.M3ColorSeed.Value, blend, options.M3WallpaperCardOpacity.Value);
     }
 
     private static void OnThemeOptionChanged(object? sender, PropertyChangedEventArgs e)
@@ -91,13 +105,12 @@ public static class M3ThemeManager
             return;
         }
 
-        // Dispatch back to the UI thread if possible via main window reference or safely ignore during shutdown.
         try
         {
             Microsoft.UI.Dispatching.DispatcherQueue? queue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
             if (queue is not null)
             {
-                queue.TryEnqueue(() => Apply(currentPreset, currentWallpaperBlend));
+                queue.TryEnqueue(() => Apply(currentPreset, currentWallpaperBlend, currentCardOpacity));
             }
         }
         catch
@@ -110,6 +123,7 @@ public static class M3ThemeManager
     {
         options.M3ColorSeed.PropertyChanged -= OnThemeOptionChanged;
         options.M3WallpaperSurfaceBlend.PropertyChanged -= OnThemeOptionChanged;
+        options.M3WallpaperCardOpacity.PropertyChanged -= OnThemeOptionChanged;
         options.ElementTheme.PropertyChanged -= OnThemeOptionChanged;
         options.BackgroundImageType.PropertyChanged -= OnThemeOptionChanged;
         options.BackgroundMediaType.PropertyChanged -= OnThemeOptionChanged;
@@ -152,7 +166,6 @@ public static class M3ThemeManager
     [WinRT.DynamicWindowsRuntimeCast(typeof(global::Microsoft.UI.Xaml.Media.SolidColorBrush))]
     private static void ApplySchemeToDictionary(ResourceDictionary dict, M3ColorScheme scheme)
     {
-        // Only touch dictionaries that declare our M3 keys.
         if (!dict.ContainsKey("M3PrimaryBrush"))
         {
             return;
@@ -203,6 +216,9 @@ public static class M3ThemeManager
         SetColorAndBrush(dict, "M3StateLayerPressed", scheme.StateLayerPressed);
         SetColorAndBrush(dict, "M3PrimaryStateLayerHover", scheme.PrimaryStateLayerHover);
         SetColorAndBrush(dict, "M3PrimaryStateLayerPressed", scheme.PrimaryStateLayerPressed);
+
+        SetColorAndBrush(dict, "M3WallpaperScrim", scheme.WallpaperScrim);
+        SetColorAndBrush(dict, "M3CardBorder", scheme.CardBorder);
 
         // Keep WinUI bridge brushes updated in-place as well
         SetBrushOnly(dict, "SolidBackgroundFillColorBaseBrush", scheme.Surface);
