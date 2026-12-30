@@ -28,7 +28,6 @@
     xmlns:shwhhca="using:Snap.Hutao.Remastered.Web.Hoyolab.Hk4e.Common.Announcement"
     xmlns:shwhtem="using:Snap.Hutao.Remastered.Web.Hoyolab.Takumi.Event.Miyolive"
     xmlns:shwhtga="using:Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.ActCalendar"
-    xmlns:wl="using:WinUI.LiquidGlass"
     d:DataContext="{d:DesignInstance shvh:AnnouncementViewModel}"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
     mc:Ignorable="d">
@@ -51,8 +50,7 @@
                 Message="{x:Bind Content, Mode=OneWay}"
                 Severity="{x:Bind Severity, Mode=OneWay}">
                 <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
-                    <wl:LiquidGlassHyperlinkButton
-                        shuxcth:ControlMaterialState.IsManaged="True"
+                    <HyperlinkButton
                         Content="{shuxm:ResourceString Name=ViewPageAnnouncementViewDetails}"
                         NavigateUri="{x:Bind Link, Mode=OneWay}"
                         Visibility="{x:Bind Link, Converter={StaticResource EmptyStringToBoolConverter}, Mode=OneWay}"/>
@@ -220,8 +218,8 @@
                             Grid.Row="0"
                             Grid.Column="1"
                             Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
+                            <Button Padding="0">
+                                <Button.Flyout>
                                     <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
                                         <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
                                             <ItemsControl.ItemTemplate>
@@ -249,7 +247,7 @@
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                     </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
+                                </Button.Flyout>
                                 <Grid>
                                     <shuxc:ItemIcon
                                         Width="36"
@@ -268,7 +266,7 @@
                                             Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
                                     </Border>
                                 </Grid>
-                            </wl:LiquidGlassButton>
+                            </Button>
                         </Grid>
                         <Border
                             Grid.Row="0"
@@ -316,8 +314,8 @@
                             Grid.Row="0"
                             Grid.Column="1"
                             Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
+                            <Button Padding="0">
+                                <Button.Flyout>
                                     <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
                                         <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
                                             <ItemsControl.ItemTemplate>
@@ -345,7 +343,7 @@
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                     </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
+                                </Button.Flyout>
                                 <Grid>
                                     <shuxc:ItemIcon
                                         Width="36"
@@ -364,7 +362,7 @@
                                             Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
                                     </Border>
                                 </Grid>
-                            </wl:LiquidGlassButton>
+                            </Button>
                         </Grid>
                         <Border
                             Grid.Row="0"
@@ -412,8 +410,8 @@
                             Grid.Row="0"
                             Grid.Column="1"
                             Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
+                            <Button Padding="0">
+                                <Button.Flyout>
                                     <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
                                         <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
                                             <ItemsControl.ItemTemplate>
@@ -441,7 +439,7 @@
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                     </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
+                                </Button.Flyout>
                                 <Grid>
                                     <shuxc:ItemIcon
                                         Width="36"
@@ -460,7 +458,7 @@
                                             Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
                                     </Border>
                                 </Grid>
-                            </wl:LiquidGlassButton>
+                            </Button>
                         </Grid>
                         <Border
                             Grid.Row="0"
@@ -508,8 +506,8 @@
                             Grid.Row="0"
                             Grid.Column="1"
                             Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
+                            <Button Padding="0">
+                                <Button.Flyout>
                                     <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
                                         <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
                                             <ItemsControl.ItemTemplate>
@@ -537,7 +535,7 @@
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                     </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
+                                </Button.Flyout>
                                 <Grid>
                                     <shuxc:ItemIcon
                                         Width="36"
@@ -556,7 +554,7 @@
                                             Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
                                     </Border>
                                 </Grid>
-                            </wl:LiquidGlassButton>
+                            </Button>
                         </Grid>
                         <Border
                             Grid.Row="0"
@@ -604,8 +602,8 @@
                             Grid.Row="0"
                             Grid.Column="1"
                             Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
+                            <Button Padding="0">
+                                <Button.Flyout>
                                     <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
                                         <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
                                             <ItemsControl.ItemTemplate>
@@ -633,7 +631,7 @@
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                     </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
+                                </Button.Flyout>
                                 <Grid>
                                     <shuxc:ItemIcon
                                         Width="36"
@@ -652,7 +650,7 @@
                                             Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
                                     </Border>
                                 </Grid>
-                            </wl:LiquidGlassButton>
+                            </Button>
 
                         </Grid>
                         <Border
@@ -701,8 +699,8 @@
                             Grid.Row="0"
                             Grid.Column="1"
                             Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
+                            <Button Padding="0">
+                                <Button.Flyout>
                                     <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
                                         <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
                                             <ItemsControl.ItemTemplate>
@@ -730,7 +728,7 @@
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                     </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
+                                </Button.Flyout>
                                 <Grid>
                                     <shuxc:ItemIcon
                                         Width="36"
@@ -749,7 +747,7 @@
                                             Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
                                     </Border>
                                 </Grid>
-                            </wl:LiquidGlassButton>
+                            </Button>
 
                         </Grid>
                         <Border
@@ -798,8 +796,8 @@
                             Grid.Row="0"
                             Grid.Column="1"
                             Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
+                            <Button Padding="0">
+                                <Button.Flyout>
                                     <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
                                         <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
                                             <ItemsControl.ItemTemplate>
@@ -827,7 +825,7 @@
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                     </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
+                                </Button.Flyout>
                                 <Grid>
                                     <shuxc:ItemIcon
                                         Width="36"
@@ -846,7 +844,7 @@
                                             Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
                                     </Border>
                                 </Grid>
-                            </wl:LiquidGlassButton>
+                            </Button>
 
                         </Grid>
                         <Border
@@ -895,8 +893,8 @@
                             Grid.Row="0"
                             Grid.Column="1"
                             Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
+                            <Button Padding="0">
+                                <Button.Flyout>
                                     <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
                                         <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
                                             <ItemsControl.ItemTemplate>
@@ -924,7 +922,7 @@
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                     </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
+                                </Button.Flyout>
                                 <Grid>
                                     <shuxc:ItemIcon
                                         Width="36"
@@ -943,7 +941,7 @@
                                             Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
                                     </Border>
                                 </Grid>
-                            </wl:LiquidGlassButton>
+                            </Button>
                         </Grid>
                         <Border
                             Grid.Row="0"
@@ -1021,10 +1019,9 @@
                                                                 TextTrimming="CharacterEllipsis"
                                                                 TextWrapping="NoWrap"/>
                                                         </StackPanel>
-                                                        <wl:LiquidGlassButton
+                                                        <Button
                                                             Grid.Column="1"
                                                             VerticalAlignment="Stretch"
-                                                            shuxcth:ControlMaterialState.IsManaged="True"
                                                             Background="Transparent"
                                                             CommandParameter="{x:Bind Code, Mode=OneTime}"
                                                             Content="{StaticResource FontIconContentCopy}"

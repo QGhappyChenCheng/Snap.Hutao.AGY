@@ -10,7 +10,7 @@ using Snap.Hutao.Remastered.Model;
 using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.BackgroundImage;
 using Snap.Hutao.Remastered.Service.BackgroundMediaPlayer;
-using Snap.Hutao.Remastered.UI.Xaml.Control.Theme;
+using Snap.Hutao.Remastered.UI.Xaml.Control.Theme.Material3;
 using Snap.Hutao.Remastered.UI.Xaml.Media.Backdrop;
 
 namespace Snap.Hutao.Remastered.ViewModel.Setting;
@@ -30,34 +30,45 @@ public sealed partial class SettingAppearanceViewModel : Abstraction.ViewModel
 
     public partial IMessenger Messenger { get; }
 
-    public int ControlMaterialState => (int)AppOptions.ControlMaterial.Value;
-
-    public bool IsBackdropSelectionEnabled => AppOptions.ControlMaterial.Value is not ControlMaterial.LiquidGlass;
+    public bool IsBackdropSelectionEnabled => true;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ControlMaterialState))]
-    public partial NameValue<ControlMaterial>? SelectedControlMaterial { get; set; }
+    public partial NameValue<M3ColorSeedPreset>? SelectedM3ColorSeed { get; set; }
+
+    public bool IsM3WallpaperSurfaceBlendEnabled
+    {
+        get => AppOptions.M3WallpaperSurfaceBlend.Value;
+        set
+        {
+            if (AppOptions.M3WallpaperSurfaceBlend.Value == value) return;
+            AppOptions.M3WallpaperSurfaceBlend.Value = value;
+            OnPropertyChanged();
+        }
+    }
 
     partial void PostConstruct(IServiceProvider serviceProvider)
     {
-        SelectedControlMaterial = AppOptions.ControlMaterials.Single(material => material.Value == AppOptions.ControlMaterial.Value);
-        AppOptions.ControlMaterial.PropertyChanged += OnControlMaterialChanged;
+        SelectedM3ColorSeed = AppOptions.M3ColorSeeds.FirstOrDefault(seed => seed.Value == AppOptions.M3ColorSeed.Value) ?? AppOptions.M3ColorSeeds[0];
+        AppOptions.M3ColorSeed.PropertyChanged += OnM3ColorSeedChanged;
+        AppOptions.M3WallpaperSurfaceBlend.PropertyChanged += OnM3WallpaperBlendChanged;
         AppOptions.BackdropType.PropertyChanged += OnBackdropTypeChanged;
         AppOptions.ElementTheme.PropertyChanged += OnElementThemeChanged;
     }
 
-    partial void OnSelectedControlMaterialChanged(NameValue<ControlMaterial>? value)
+    partial void OnSelectedM3ColorSeedChanged(NameValue<M3ColorSeedPreset>? value)
     {
-        if (value is null || AppOptions.ControlMaterial.Value == value.Value) return;
-        AppOptions.ControlMaterial.Value = value.Value;
-        MaterialTheme.Apply(value.Value);
+        if (value is null || AppOptions.M3ColorSeed.Value == value.Value) return;
+        AppOptions.M3ColorSeed.Value = value.Value;
     }
 
-    private void OnControlMaterialChanged(object? sender, PropertyChangedEventArgs args)
+    private void OnM3ColorSeedChanged(object? sender, PropertyChangedEventArgs args)
     {
-        SelectedControlMaterial = AppOptions.ControlMaterials.Single(material => material.Value == AppOptions.ControlMaterial.Value);
-        OnPropertyChanged(nameof(ControlMaterialState));
-        OnPropertyChanged(nameof(IsBackdropSelectionEnabled));
+        SelectedM3ColorSeed = AppOptions.M3ColorSeeds.FirstOrDefault(seed => seed.Value == AppOptions.M3ColorSeed.Value) ?? AppOptions.M3ColorSeeds[0];
+    }
+
+    private void OnM3WallpaperBlendChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        OnPropertyChanged(nameof(IsM3WallpaperSurfaceBlendEnabled));
     }
 
     private void OnBackdropTypeChanged(object? sender, PropertyChangedEventArgs args)
@@ -72,7 +83,8 @@ public sealed partial class SettingAppearanceViewModel : Abstraction.ViewModel
 
     public override void Dispose()
     {
-        AppOptions.ControlMaterial.PropertyChanged -= OnControlMaterialChanged;
+        AppOptions.M3ColorSeed.PropertyChanged -= OnM3ColorSeedChanged;
+        AppOptions.M3WallpaperSurfaceBlend.PropertyChanged -= OnM3WallpaperBlendChanged;
         AppOptions.BackdropType.PropertyChanged -= OnBackdropTypeChanged;
         AppOptions.ElementTheme.PropertyChanged -= OnElementThemeChanged;
         base.Dispose();

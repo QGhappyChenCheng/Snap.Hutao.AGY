@@ -20,7 +20,6 @@
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
     xmlns:shuxvs="using:Snap.Hutao.Remastered.UI.Xaml.View.Specialized"
     xmlns:shvg="using:Snap.Hutao.Remastered.ViewModel.GachaLog"
-    xmlns:wl="using:WinUI.LiquidGlass"
     x:Name="RootPage"
     d:DataContext="{d:DesignInstance shvg:GachaLogViewModel}"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
@@ -95,9 +94,7 @@
                             <RowDefinition Height="auto"/>
                         </Grid.RowDefinitions>
                         <Grid Grid.Row="0">
-                            <StackPanel
-                                shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoCardBrush}"
-                                shuxcth:MaterialBackground.NativeBrush="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            <StackPanel Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="0,0,0,1"
                                 Spacing="8">
@@ -153,9 +150,8 @@
                                             Grid.Column="1"
                                             Margin="6,0,0,0"
                                             Orientation="Horizontal">
-                                            <wl:LiquidGlassButton
+                                            <Button
                                                 Margin="6,0,0,0"
-                                                shuxcth:ControlMaterialState.IsManaged="True"
                                                 VerticalAlignment="Stretch"
                                                 Background="Transparent"
                                                 Command="{x:Bind RetrieveCommand, Mode=OneWay}"
@@ -164,9 +160,8 @@
                                                 FontFamily="{StaticResource SymbolThemeFontFamily}"
                                                 Style="{StaticResource ButtonRevealStyle}"
                                                 ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageGachaLogHutaoCloudRetrieve}"/>
-                                            <wl:LiquidGlassButton
+                                            <Button
                                                 Margin="6,0,0,0"
-                                                shuxcth:ControlMaterialState.IsManaged="True"
                                                 HorizontalAlignment="Right"
                                                 VerticalAlignment="Stretch"
                                                 Background="Transparent"
@@ -179,7 +174,7 @@
                                                     FontWeight="Bold"
                                                     Foreground="Red"
                                                     Text="&#xE74D;"/>
-                                            </wl:LiquidGlassButton>
+                                            </Button>
                                         </StackPanel>
                                     </Grid>
                                 </DataTemplate>
@@ -193,13 +188,10 @@
                         <Border
                             Grid.Row="2"
                             Padding="8"
-                            HorizontalAlignment="Stretch"
-                            shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoCardBrush}"
-                            shuxcth:MaterialBackground.NativeBrush="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            HorizontalAlignment="Stretch" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="0,1,0,0">
-                            <wl:LiquidGlassButton
-                                shuxcth:ControlMaterialState.IsManaged="True"
+                            <Button
                                 HorizontalAlignment="Stretch"
                                 Command="{x:Bind DataContext.HutaoCloudViewModel.UploadCommand, Mode=OneWay}"
                                 CommandParameter="{x:Bind DataContext.Archives.CurrentItem, Mode=OneWay}">
@@ -210,7 +202,7 @@
                                         Glyph="&#xE898;"/>
                                     <TextBlock VerticalAlignment="Center" Text="{shuxm:ResourceString Name=ViewPageGachaLogHutaoCloudUpload}"/>
                                 </StackPanel>
-                            </wl:LiquidGlassButton>
+                            </Button>
                         </Border>
                     </Grid>
                 </shuxc:StandardView>
@@ -385,8 +377,7 @@
             </mxi:Interaction.Behaviors>
             <Pivot.LeftHeader>
                 <shuxc:SizeRestrictedContentControl Margin="6,6,0,6">
-                    <wl:LiquidGlassComboBox
-                        shuxcth:ControlMaterialState.IsManaged="True"
+                    <ComboBox
                         shuxcth:ComboBoxPopupLifetime.IsManaged="True"
                         ItemTemplate="{StaticResource GachaArchiveUidTemplate}"
                         ItemsSource="{x:Bind DataContext.Archives, Mode=OneWay}"
@@ -505,8 +496,6 @@
                 <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                     <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                         <SplitView
-                            shuxcth:MaterialBackground.GlassPaneBrush="{ThemeResource HutaoSurfaceBrush}"
-                            shuxcth:MaterialBackground.NativePaneBrush="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                             DisplayMode="Inline"
                             IsPaneOpen="True"
                             OpenPaneLength="439">

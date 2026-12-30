@@ -10,7 +10,7 @@ using Snap.Hutao.Remastered.Model;
 using Snap.Hutao.Remastered.Service.Abstraction;
 using Snap.Hutao.Remastered.Service.BackgroundImage;
 using Snap.Hutao.Remastered.Service.BackgroundMediaPlayer;
-using Snap.Hutao.Remastered.UI.Xaml.Control.Theme;
+using Snap.Hutao.Remastered.UI.Xaml.Control.Theme.Material3;
 using Snap.Hutao.Remastered.UI.Xaml.Media.Backdrop;
 using Snap.Hutao.Remastered.Web.Bridge;
 using Snap.Hutao.Remastered.Web;
@@ -52,11 +52,24 @@ public sealed partial class AppOptions : DbStoreOptions
 
     public ImmutableArray<NameValue<BackdropType>> BackdropTypes { get; } = ImmutableCollectionsNameValue.FromEnum<BackdropType>(type => type >= 0);
 
-    public ImmutableArray<NameValue<ControlMaterial>> ControlMaterials { get; } =
-    [
-        new(SH.ViewPageSettingControlMaterialDefault, UI.Xaml.Control.Theme.ControlMaterial.Default),
-        new(SH.ViewPageSettingControlMaterialLiquidGlass, UI.Xaml.Control.Theme.ControlMaterial.LiquidGlass),
-    ];
+    public ImmutableArray<NameValue<M3ColorSeedPreset>> M3ColorSeeds { get; } = CreateM3ColorSeeds();
+
+    private static ImmutableArray<NameValue<M3ColorSeedPreset>> CreateM3ColorSeeds()
+    {
+        bool zh = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.OrdinalIgnoreCase);
+        return
+        [
+            new(zh ? "胡桃绯红（默认）" : "Hutao Crimson (Default)", M3ColorSeedPreset.HutaoCrimson),
+            new(zh ? "跟随系统主题色" : "System Accent", M3ColorSeedPreset.SystemAccent),
+            new(zh ? "火元素 · 炽烈" : "Pyro", M3ColorSeedPreset.Pyro),
+            new(zh ? "水元素 · 苍蓝" : "Hydro", M3ColorSeedPreset.Hydro),
+            new(zh ? "风元素 · 青翠" : "Anemo", M3ColorSeedPreset.Anemo),
+            new(zh ? "雷元素 · 紫电" : "Electro", M3ColorSeedPreset.Electro),
+            new(zh ? "草元素 · 碧玉" : "Dendro", M3ColorSeedPreset.Dendro),
+            new(zh ? "冰元素 · 霜蓝" : "Cryo", M3ColorSeedPreset.Cryo),
+            new(zh ? "岩元素 · 鎏金" : "Geo", M3ColorSeedPreset.Geo),
+        ];
+    }
 
     public ImmutableArray<NameValue<BackgroundImageType>> BackgroundImageTypes { get; } = ImmutableCollectionsNameValue.FromEnum<BackgroundImageType>(type => type.GetLocalizedDescription(SH.ResourceManager, CultureInfo.CurrentCulture) ?? string.Empty);
 
@@ -91,40 +104,10 @@ public sealed partial class AppOptions : DbStoreOptions
     public IObservableProperty<ElementTheme> ElementTheme { get => field ??= CreateProperty(SettingKeys.ElementTheme, Microsoft.UI.Xaml.ElementTheme.Default); }
 
     [field: MaybeNull]
-    public IObservableProperty<ControlMaterial> ControlMaterial
-    {
-        get
-        {
-            if (field is null)
-            {
-                field = CreateProperty(SettingKeys.ControlMaterial, UI.Xaml.Control.Theme.ControlMaterial.Default)
-                    .WithValueChangedCallback(OnControlMaterialChanged, this);
-                OnControlMaterialChanged(field.Value, this);
-            }
-
-            return field;
-        }
-    }
-
-    private static void OnControlMaterialChanged(ControlMaterial material, AppOptions appOptions)
-    {
-        // System backdrops leave stale pixels beneath liquid glass. Also
-        // normalize a persisted glass selection before applying it at startup.
-        BackdropOverrideState<BackdropType> previous = new(appOptions.IsGlassBackdropOverrideActive.Value, appOptions.BackdropBeforeGlass.Value, appOptions.BackdropType.Value);
-        BackdropOverrideState<BackdropType> next = previous.Select(material is UI.Xaml.Control.Theme.ControlMaterial.LiquidGlass, UI.Xaml.Media.Backdrop.BackdropType.None);
-        if (next != previous)
-        {
-            appOptions.BackdropBeforeGlass.Value = next.Previous;
-            appOptions.IsGlassBackdropOverrideActive.Value = next.IsActive;
-            appOptions.BackdropType.Value = next.Current;
-        }
-    }
+    public IObservableProperty<M3ColorSeedPreset> M3ColorSeed { get => field ??= CreateProperty(SettingKeys.M3ColorSeed, M3ColorSeedPreset.HutaoCrimson); }
 
     [field: MaybeNull]
-    private IObservableProperty<bool> IsGlassBackdropOverrideActive { get => field ??= CreateProperty("GlassBackdropOverrideActive", false); }
-
-    [field: MaybeNull]
-    private IObservableProperty<BackdropType> BackdropBeforeGlass { get => field ??= CreateProperty("BackdropBeforeGlass", UI.Xaml.Media.Backdrop.BackdropType.None); }
+    public IObservableProperty<bool> M3WallpaperSurfaceBlend { get => field ??= CreateProperty(SettingKeys.M3WallpaperSurfaceBlend, true); }
 
     [field: MaybeNull]
     public IObservableProperty<BackgroundImageType> BackgroundImageType { get => field ??= CreateProperty(SettingKeys.BackgroundImageType, BackgroundImage.BackgroundImageType.None); }

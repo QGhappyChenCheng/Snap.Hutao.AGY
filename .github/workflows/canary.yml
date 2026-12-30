@@ -5,6 +5,10 @@ on:
     branches-ignore:
       - main
       - release
+      - release/**
+      - backup
+      - backup-**
+      - winui-backup-**
       - dependabot/**
     paths-ignore:
       - '.gitattributes'

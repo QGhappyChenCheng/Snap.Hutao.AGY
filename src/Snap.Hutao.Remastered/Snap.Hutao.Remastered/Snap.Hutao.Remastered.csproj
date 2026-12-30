@@ -384,8 +384,6 @@
     <PackageReference Include="System.Formats.Nrbf" />
     <PackageReference Include="System.IO.Hashing" />
     <PackageReference Include="System.Threading.RateLimiting" />
-    <PackageReference Include="WinUI.Composition.Hlsl" />
-    <PackageReference Include="WinUI.LiquidGlass" />
     <PackageReference Include="WinUIEssential.WinUI3" />
     <PackageReference Include="Yae.Lib" Publish="true">
       <PrivateAssets>all</PrivateAssets>
