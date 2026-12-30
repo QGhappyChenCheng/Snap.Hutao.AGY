@@ -532,9 +532,8 @@ jobs:
           }
 
           # Verify non-latest requirement and that v0.1.6.261229 stays Latest
-          $newIsLatest = gh release view $env:RELEASE_TAG -R $env:GITHUB_REPOSITORY --json isLatest --jq '.isLatest'
-          $prevIsLatest = gh release view v0.1.6.261229 -R $env:GITHUB_REPOSITORY --json isLatest --jq '.isLatest'
-          Write-Host "Verify: $env:RELEASE_TAG isLatest=$newIsLatest, v0.1.6.261229 isLatest=$prevIsLatest"
-          if ($newIsLatest -eq 'true') {
+          $latestTag = gh release list -R $env:GITHUB_REPOSITORY --limit 20 --json tagName,isLatest --jq '.[] | select(.isLatest == true) | .tagName'
+          Write-Host "Verify: Current Latest release tag = $latestTag"
+          if ($latestTag -eq $env:RELEASE_TAG) {
             throw "$env:RELEASE_TAG was unexpectedly marked as Latest!"
           }
