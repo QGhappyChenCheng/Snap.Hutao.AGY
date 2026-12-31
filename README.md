@@ -57,7 +57,7 @@ Two editions are available on [GitHub Releases](https://github.com/QGhappycc/Sna
 #### 4-Step Quick Start
 
 1. **Download & Extract**
-   Find **Hutao Material Disign 3 重制版** on [Releases](https://github.com/QGhappycc/Snap.Hutao.AGY/releases), download **`Portable-Full-win-x64.zip`**, and extract it completely into a dedicated writable folder (keep it separate from the Original edition).
+   Find **Hutao Material Design 3 重制版** on [Releases](https://github.com/QGhappycc/Snap.Hutao.AGY/releases), download **`Portable-Full-win-x64.zip`**, and extract it completely into a dedicated writable folder (keep it separate from the Original edition).
 2. **Launch the App**
    Run **`Snap.Hutao.Portable.exe`**. On first launch, a `Snap.Hutao.Data` folder is created automatically inside the directory to store your settings and data.
 3. **Configure MD3 Dynamic Colors & Theme**
@@ -119,7 +119,7 @@ Two editions are available on [GitHub Releases](https://github.com/QGhappycc/Sna
 #### 4 步快速上手
 
 1. **下载并完整解压**
-   在 [Releases 页面](https://github.com/QGhappycc/Snap.Hutao.AGY/releases) 找到 **Hutao Material Disign 3 重制版**，下载对应的 **`Portable-Full-win-x64.zip`** 完整包，完整解压到有写入权限的独立目录（建议与原版分开存放）。
+   在 [Releases 页面](https://github.com/QGhappycc/Snap.Hutao.AGY/releases) 找到 **Hutao Material Design 3 重制版**，下载对应的 **`Portable-Full-win-x64.zip`** 完整包，完整解压到有写入权限的独立目录（建议与原版分开存放）。
 2. **启动程序**
    双击目录中的 **`Snap.Hutao.Portable.exe`** 即可启动。首次启动会自动在当前目录创建 `Snap.Hutao.Data` 保存你的设置与本地数据。
 3. **配置 MD3 动态主题色与深浅模式**

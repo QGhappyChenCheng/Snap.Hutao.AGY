@@ -10,29 +10,17 @@
 
 ---
 
-## v1.0.100.261231 (MD3 Tablet Redesign / Non-`Latest`)
+## v1.0.100.261231 — Hutao Material Design 3 重制版 v1.0.100.261231 (Non-`Latest`)
 
 ### English
 
-- **Android Tablet Material Design 3 Shell & Navigation**:
-  - Redesigned the shell around an adaptive **76px Navigation Rail ↔ 268px Navigation Drawer** (`IsNavPaneOpen` defaults to `false`), **56px Top App Bar** with larger pill status chips, `1240×780` default landscape window size, and a **24px floating workspace viewport** (`ContentFrame`) over your custom wallpaper.
-  - Updated the footer account button (`UserView`) to fit both rail and drawer ergonomics (`20px` radius, `48px` min height).
-- **Tablet M3 Design Tokens & Global Controls**:
-  - Upgraded shape scale (`24px` primary panes & search bars, `20px` home cards, `16px` nested cards, `14px` inputs, `28px` dialogs), `40px` pill buttons, `6px` linear progress bars, `56px` floating tab bars (`CardPivotStyle`), `60px` Settings rows, expanded List-Detail panes (`260 / 312 / 360px`), and solid tonal `20px` `InfoBar` banners across all four theme dictionaries.
-- **Full Page Layout Redesign & Preserved Releases**:
-  - Refreshed Home greeting hero bar, Activity Calendar, all 7 dashboard cards (`20px` radius, `16px/8px` spacing), Two-Pane Settings enabled at `≥ 920px`, responsive centered Launch Game onboarding + `44px` launch CTA, and unified `20px/16px` outer layout rhythm across all 15 tracker, wiki, and tool pages.
-  - Retained all `v1.0.0.261230` dynamic color presets and balanced custom wallpaper controls. Both `v1.0.0.261230` and primary `Latest` `v0.1.7.261230` remain preserved on Releases.
+- Updated Material Design 3 interface layout and styling while retaining dynamic color presets and custom wallpaper settings (`Bing`, `Official`, and local single image / folder with visibility balance slider).
+- Both `v1.0.0.261230` and primary `Latest` `v0.1.7.261230` remain preserved on Releases.
 
 ### 中文
 
-- **安卓平板 Material Design 3 自适应导航壳层**：
-  - 默认以 **76px 紧凑侧边导航轨道（Navigation Rail）** 启动，可通过顶部菜单按钮展开为 **268px 导航抽屉（Navigation Drawer）**；升级 **56px 顶部栏**与胶囊状态 Chip，默认窗口优化为 `1240×780` 横屏比例，主画布采用 `24px` 悬浮圆角设计并穿透自定义壁纸。
-  - 底部账号按钮（`UserView`）适配轨道与抽屉尺寸（`20px` 圆角、`48px` 最小高度）。
-- **全局平板 M3 令牌与控件升级**：
-  - 升级圆角体系（主面板/搜索栏 `24px`、首页卡片 `20px`、次级卡片 `16px`、输入框 `14px`、对话框 `28px`）、`40px` 胶囊按钮、`6px` 线性进度条、`56px` 悬浮顶部标签栏、`60px` 设置行高、加宽列表-详情窗格（`260 / 312 / 360px`），并将 `InfoBar` 升级为纯 MD3 语义色调 `20px` 圆角横幅（含四套主题字典）。
-- **全页面排版重构与版本保留**：
-  - 重构首页大标题欢迎语栏、活动日历、全部 7 张仪表盘卡片（`20px` 圆角、`16px/8px` 间距）、双栏设置页阈值降至 `920px`、启动游戏页自适应居中引导与 `44px` 主启动按钮，并统一其余 15 个数据/百科/工具页的 `20px/16px` 布局节奏。
-  - 完整保留动态主题色预设与自定义壁纸可见度平衡功能；MD3 首个版本 `v1.0.0.261230` 与主线 `Latest` `v0.1.7.261230` 均完整保留。
+- 更新 Material Design 3 界面布局与视觉样式，完整保留动态主题色预设与自定义壁纸功能（Bing 每日壁纸、官方背景、自定义单张图片 / 文件夹及可见度平衡滑块）。
+- 前一版本 `v1.0.0.261230` 与原版主线 `Latest`（`v0.1.7.261230`）均完整保留。
 
 ---
 
@@ -56,7 +44,7 @@
 
 ---
 
-## v1.0.0.261230 (MD3 Remastered / Non-`Latest`)
+## v1.0.0.261230 — Hutao Material Design 3 重制版 v1.0.0.261230 (Non-`Latest`)
 
 ### English
 
@@ -66,7 +54,7 @@
   - Retained `HutaoBing`, `HutaoOfficialLauncher`, and `LocalFolder` (supporting both single image files and folders).
   - Added an adaptive `WallpaperScrim` layer, `WallpaperDynamic` seed preset, layered translucent card surfaces with hairline borders, and a card opacity balance slider (`0.55–0.95`, default `0.74`).
 - **Release Title & Status**:
-  - Published as `Hutao Material Disign 3 重制版` (non-`Latest`).
+  - Published as `Hutao Material Design 3 重制版 v1.0.0.261230` (non-`Latest`).
 
 ### 中文
 
@@ -76,7 +64,7 @@
   - 保留 Bing 每日壁纸（`HutaoBing`）、官方背景（`HutaoOfficialLauncher`）与自定义图片（`LocalFolder`，同时支持单张图片文件与文件夹）。
   - 新增自适应 `WallpaperScrim` 遮罩层、`WallpaperDynamic` 动态取色预设、分层半透明卡片细边框以及壁纸与卡片可见度平衡滑块（`0.55–0.95`，默认 `0.74`）。
 - **发布标题与状态**：
-  - 以 `Hutao Material Disign 3 重制版` 发布（非 `Latest`）。
+  - 以 `Hutao Material Design 3 重制版 v1.0.0.261230` 发布（非 `Latest`）。
 
 ---
 
