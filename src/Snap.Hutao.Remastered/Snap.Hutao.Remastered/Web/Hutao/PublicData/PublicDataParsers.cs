@@ -1320,6 +1320,8 @@ public static partial class PublicDataParsers
         return 0;
     }
 
+    public readonly record struct ParsedDownstreamNotice(long Id, long UnixTime, string Title, string Content, string Link);
+
     public static bool TryParseGitHubReleaseVersion(string json, out Version? version, out string? htmlUrl)
     {
         version = null;
@@ -1335,6 +1337,124 @@ public static partial class PublicDataParsers
             string tag = GetString(doc.RootElement, "tag_name");
             htmlUrl = GetString(doc.RootElement, "html_url");
             return TryParseVersionFromTag(tag, out version);
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    public static bool TryParseGitHubLatestVersionForMajor(string json, int expectedMajor, out Version? version, out string? htmlUrl)
+    {
+        version = null;
+        htmlUrl = null;
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return false;
+        }
+
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Array)
+            {
+                return false;
+            }
+
+            Version? bestVersion = null;
+            string? bestUrl = null;
+            foreach (JsonElement item in doc.RootElement.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object)
+                {
+                    continue;
+                }
+
+                if (item.TryGetProperty("draft", out JsonElement draft) && draft.ValueKind == JsonValueKind.True)
+                {
+                    continue;
+                }
+
+                if (item.TryGetProperty("prerelease", out JsonElement prerelease) && prerelease.ValueKind == JsonValueKind.True)
+                {
+                    continue;
+                }
+
+                string tag = GetString(item, "tag_name");
+                if (TryParseVersionFromTag(tag, out Version? parsed)
+                    && parsed is not null
+                    && parsed.Major == expectedMajor
+                    && (bestVersion is null || parsed > bestVersion))
+                {
+                    bestVersion = parsed;
+                    bestUrl = GetString(item, "html_url");
+                }
+            }
+
+            version = bestVersion;
+            htmlUrl = bestUrl;
+            return bestVersion is not null;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    public static bool TryParseGitHubAtomLatestVersionForMajor(string xmlOrText, int expectedMajor, out Version? version)
+    {
+        version = null;
+        if (string.IsNullOrWhiteSpace(xmlOrText))
+        {
+            return false;
+        }
+
+        Version? bestVersion = null;
+        foreach (Match match in Regex.Matches(xmlOrText, @"/releases/tag/v?(\d+\.\d+\.\d+\.\d+)", RegexOptions.IgnoreCase))
+        {
+            if (Version.TryParse(match.Groups[1].Value, out Version? parsed)
+                && parsed.Major == expectedMajor
+                && (bestVersion is null || parsed > bestVersion))
+            {
+                bestVersion = parsed;
+            }
+        }
+
+        version = bestVersion;
+        return bestVersion is not null;
+    }
+
+    public static bool TryParseDownstreamNotice(string json, string channel, out ParsedDownstreamNotice notice)
+    {
+        notice = default;
+        if (string.IsNullOrWhiteSpace(json) || string.IsNullOrWhiteSpace(channel))
+        {
+            return false;
+        }
+
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object
+                || !doc.RootElement.TryGetProperty(channel, out JsonElement entry)
+                || entry.ValueKind != JsonValueKind.Object)
+            {
+                return false;
+            }
+
+            long id = GetInt64(entry, "id");
+            long unixTime = GetInt64(entry, "unixTime");
+            string title = GetString(entry, "title");
+            string content = GetString(entry, "content");
+            string link = GetString(entry, "link");
+
+            if (id <= 0 || string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(content))
+            {
+                return false;
+            }
+
+            notice = new ParsedDownstreamNotice(id, unixTime, title, content, link);
+            return true;
         }
         catch (JsonException)
         {

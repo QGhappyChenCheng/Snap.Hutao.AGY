@@ -19,8 +19,11 @@ $RepoId = '1512121564'
 $RepoFull = "$RepoOwner/$RepoName"
 $ApiLatestUrl = "https://api.github.com/repos/$RepoFull/releases/latest"
 $ApiRepoIdLatestUrl = "https://api.github.com/repositories/$RepoId/releases/latest"
+$ApiReleasesUrl = "https://api.github.com/repos/$RepoFull/releases?per_page=30"
+$ApiRepoIdReleasesUrl = "https://api.github.com/repositories/$RepoId/releases?per_page=30"
 $WebLatestUrl = "https://github.com/$RepoFull/releases/latest"
-$UserAgent = 'Snap-Hutao-Portable-Updater/1.0'
+$WebReleasesAtomUrl = "https://github.com/$RepoFull/releases.atom"
+$UserAgent = 'Snap-Hutao-Portable-Updater/1.1'
 
 # Parse arguments passed through the batch wrapper
 $checkOnly = $false
@@ -28,6 +31,7 @@ $force = $false
 $forceFull = $false
 $noLaunch = $false
 $nonInteractive = $false
+$channelOverride = $null
 
 $rawArgs = ''
 if ($null -ne $env:HUTAO_UPDATER_ARGS) {
@@ -35,8 +39,8 @@ if ($null -ne $env:HUTAO_UPDATER_ARGS) {
 }
 if ($rawArgs.Length -gt 0) {
     $tokens = @($rawArgs -split '\s+')
-    foreach ($tok in $tokens) {
-        $t = $tok.Trim('"').Trim("'").ToLowerInvariant()
+    for ($ti = 0; $ti -lt $tokens.Count; $ti++) {
+        $t = $tokens[$ti].Trim('"').Trim("'").ToLowerInvariant()
         switch ($t) {
             '-checkonly'      { $checkOnly = $true }
             '--check-only'    { $checkOnly = $true }
@@ -54,6 +58,18 @@ if ($rawArgs.Length -gt 0) {
             '--non-interactive' { $nonInteractive = $true }
             '-y'              { $nonInteractive = $true }
             '/y'              { $nonInteractive = $true }
+            '-channel'        {
+                if ($ti + 1 -lt $tokens.Count) {
+                    $ti++
+                    $channelOverride = $tokens[$ti].Trim('"').Trim("'").ToLowerInvariant()
+                }
+            }
+            '--channel'       {
+                if ($ti + 1 -lt $tokens.Count) {
+                    $ti++
+                    $channelOverride = $tokens[$ti].Trim('"').Trim("'").ToLowerInvariant()
+                }
+            }
         }
     }
 }
@@ -149,7 +165,139 @@ function Test-RemoteAssetUrl {
     return [pscustomobject]@{ Exists = $false; Size = [long]0 }
 }
 
+function Resolve-ReleaseAssetsByTag {
+    param(
+        [string]$CanonicalRepoUrl,
+        [string]$Tag,
+        [string]$VerStr
+    )
+    $baseDl = "$CanonicalRepoUrl/releases/download/$Tag"
+    $assetMap = @{}
+    foreach ($pair in @(
+        @("Snap.Hutao.AGY-$VerStr-Portable-Update-win-x64.zip", "Snap.Hutao.Remastered-$VerStr-Portable-Update-win-x64.zip"),
+        @("Snap.Hutao.AGY-$VerStr-Portable-Full-win-x64.zip", "Snap.Hutao.Remastered-$VerStr-Portable-Full-win-x64.zip"),
+        @('SHA256SUMS.txt')
+    )) {
+        foreach ($name in $pair) {
+            $url = "$baseDl/$name"
+            $probe = Test-RemoteAssetUrl $url
+            if ($probe.Exists) {
+                $assetMap[$name] = [pscustomobject]@{
+                    Name = $name
+                    Url  = $url
+                    Size = $probe.Size
+                }
+                break
+            }
+        }
+    }
+    return $assetMap
+}
+
+function Get-TrackLatestReleaseInfo {
+    param([int]$ExpectedMajor)
+
+    $apiHeaders = @{
+        'User-Agent' = $UserAgent
+        'Accept'     = 'application/vnd.github+json'
+    }
+    $apiCandidates = @(
+        @{ Source = 'api-list'; Url = $ApiReleasesUrl },
+        @{ Source = 'api-id-list'; Url = $ApiRepoIdReleasesUrl }
+    )
+    $lastApiError = $null
+    foreach ($ep in $apiCandidates) {
+        try {
+            $list = Invoke-RestMethod -Uri $ep.Url -Headers $apiHeaders -TimeoutSec 20
+            if ($null -ne $list) {
+                $bestRel = $null
+                $bestVer = $null
+                $bestVerStr = $null
+                foreach ($rel in @($list)) {
+                    if ($null -eq $rel) { continue }
+                    if ($rel.draft -eq $true -or $rel.prerelease -eq $true) { continue }
+                    $verStr = Extract-VersionString $rel.tag_name
+                    if (-not $verStr) { continue }
+                    $parsedVer = [Version]$verStr
+                    if ($parsedVer.Major -ne $ExpectedMajor) { continue }
+                    if ($null -eq $bestVer -or $parsedVer -gt $bestVer) {
+                        $bestRel = $rel
+                        $bestVer = $parsedVer
+                        $bestVerStr = $verStr
+                    }
+                }
+                if ($null -ne $bestRel) {
+                    $assetMap = @{}
+                    if ($null -ne $bestRel.assets) {
+                        foreach ($a in $bestRel.assets) {
+                            $assetMap[$a.name] = [pscustomobject]@{
+                                Name = [string]$a.name
+                                Url  = [string]$a.browser_download_url
+                                Size = [long]$a.size
+                            }
+                        }
+                    }
+                    return [pscustomobject]@{
+                        Source  = [string]$ep.Source
+                        Tag     = [string]$bestRel.tag_name
+                        Version = $bestVerStr
+                        Assets  = $assetMap
+                        HtmlUrl = [string]$bestRel.html_url
+                    }
+                }
+            }
+        } catch {
+            $lastApiError = $_.Exception.Message
+        }
+    }
+    if ($lastApiError) {
+        Write-Host "[提示] GitHub API 暂不可用（$lastApiError），尝试使用 Releases Atom 源检测..." -ForegroundColor Yellow
+    }
+
+    # Zero-rate-limit Atom feed fallback (never falls back to /releases/latest).
+    try {
+        $resp = Invoke-WebRequest -Uri $WebReleasesAtomUrl -UseBasicParsing -TimeoutSec 20 -Headers @{ 'User-Agent' = $UserAgent }
+        $xmlText = [string]$resp.Content
+        $bestTag = $null
+        $bestVer = $null
+        $bestVerStr = $null
+        $matches = [regex]::Matches($xmlText, '/releases/tag/(v?(\d+\.\d+\.\d+\.\d+))', [Text.RegularExpressions.RegexOptions]::IgnoreCase)
+        foreach ($m in $matches) {
+            $tagCandidate = $m.Groups[1].Value
+            $verStrCandidate = $m.Groups[2].Value
+            $parsedVer = [Version]$verStrCandidate
+            if ($parsedVer.Major -ne $ExpectedMajor) { continue }
+            if ($null -eq $bestVer -or $parsedVer -gt $bestVer) {
+                $bestTag = $tagCandidate
+                $bestVer = $parsedVer
+                $bestVerStr = $verStrCandidate
+            }
+        }
+        if ($bestTag) {
+            $canonicalRepoUrl = "https://github.com/$RepoFull"
+            $assetMap = Resolve-ReleaseAssetsByTag -CanonicalRepoUrl $canonicalRepoUrl -Tag $bestTag -VerStr $bestVerStr
+            return [pscustomobject]@{
+                Source  = 'atom'
+                Tag     = $bestTag
+                Version = $bestVerStr
+                Assets  = $assetMap
+                HtmlUrl = "$canonicalRepoUrl/releases/tag/$bestTag"
+            }
+        }
+    } catch {
+        throw "无法从 GitHub Releases 检测该分支轨道的最新版本（$($_.Exception.Message)）。"
+    }
+
+    throw "未找到匹配当前版本轨道（Major=$ExpectedMajor）的已发布版本。"
+}
+
 function Get-LatestReleaseInfo {
+    param([int]$ExpectedMajor = 0)
+
+    if ($ExpectedMajor -ge 1) {
+        return Get-TrackLatestReleaseInfo -ExpectedMajor $ExpectedMajor
+    }
+
     # Primary: GitHub REST API (owner/repo, then permanent repository ID fallback)
     $apiHeaders = @{
         'User-Agent' = $UserAgent
@@ -165,7 +313,7 @@ function Get-LatestReleaseInfo {
             $rel = Invoke-RestMethod -Uri $ep.Url -Headers $apiHeaders -TimeoutSec 20
             if ($null -ne $rel -and -not [string]::IsNullOrWhiteSpace($rel.tag_name)) {
                 $verStr = Extract-VersionString $rel.tag_name
-                if ($verStr) {
+                if ($verStr -and ([Version]$verStr).Major -eq 0) {
                     $assetMap = @{}
                     if ($null -ne $rel.assets) {
                         foreach ($a in $rel.assets) {
@@ -265,27 +413,11 @@ function Get-LatestReleaseInfo {
     if (-not $verStr) {
         throw "无法从标签名解析版本号：$tag"
     }
-
-    $baseDl = "$canonicalRepoUrl/releases/download/$tag"
-    $assetMap = @{}
-    foreach ($pair in @(
-        @("Snap.Hutao.AGY-$verStr-Portable-Update-win-x64.zip", "Snap.Hutao.Remastered-$verStr-Portable-Update-win-x64.zip"),
-        @("Snap.Hutao.AGY-$verStr-Portable-Full-win-x64.zip", "Snap.Hutao.Remastered-$verStr-Portable-Full-win-x64.zip"),
-        @('SHA256SUMS.txt')
-    )) {
-        foreach ($name in $pair) {
-            $url = "$baseDl/$name"
-            $probe = Test-RemoteAssetUrl $url
-            if ($probe.Exists) {
-                $assetMap[$name] = [pscustomobject]@{
-                    Name = $name
-                    Url  = $url
-                    Size = $probe.Size
-                }
-                break
-            }
-        }
+    if (([Version]$verStr).Major -ne 0) {
+        return Get-TrackLatestReleaseInfo -ExpectedMajor 0
     }
+
+    $assetMap = Resolve-ReleaseAssetsByTag -CanonicalRepoUrl $canonicalRepoUrl -Tag $tag -VerStr $verStr
 
     return [pscustomobject]@{
         Source  = 'redirect'
@@ -669,8 +801,20 @@ try {
     $currentVer = [Version]$currentVerStr
     Write-Host "当前本地版本: $currentVerStr"
 
+    $expectedMajor = if ($channelOverride -eq 'md3') {
+        1
+    } elseif ($channelOverride -eq 'primary') {
+        0
+    } elseif ($currentVer.Major -ge 1) {
+        $currentVer.Major
+    } else {
+        0
+    }
+    $trackLabel = if ($expectedMajor -ge 1) { 'Material Design 3 重制版' } else { 'AGY 原版主线' }
+    Write-Host "更新轨道    : $trackLabel"
+
     Write-Host '正在检查 GitHub Releases 最新版本...'
-    $release = Get-LatestReleaseInfo
+    $release = Get-LatestReleaseInfo -ExpectedMajor $expectedMajor
     $latestVerStr = $release.Version
     $latestVer = [Version]$latestVerStr
     Write-Host "远端最新版本: $($release.Tag)（来源: $($release.Source)）"

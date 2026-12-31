@@ -1,8 +1,8 @@
-name: Build Portable Release 0.1.7.261230
+name: Build Portable Release 0.1.8.261231
 
 on:
   push:
-    branches: [release/0.1.7.261230]
+    branches: [release/0.1.8.261231]
   workflow_dispatch:
 
 permissions:
@@ -14,10 +14,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 120
     env:
-      PORTABLE_VERSION: '0.1.7.261230'
-      RELEASE_TAG: 'v0.1.7.261230'
-      FULL_ZIP_NAME: 'Snap.Hutao.AGY-0.1.7.261230-Portable-Full-win-x64.zip'
-      UPDATE_ZIP_NAME: 'Snap.Hutao.AGY-0.1.7.261230-Portable-Update-win-x64.zip'
+      PORTABLE_VERSION: '0.1.8.261231'
+      RELEASE_TAG: 'v0.1.8.261231'
+      FULL_ZIP_NAME: 'Snap.Hutao.AGY-0.1.8.261231-Portable-Full-win-x64.zip'
+      UPDATE_ZIP_NAME: 'Snap.Hutao.AGY-0.1.8.261231-Portable-Update-win-x64.zip'
     steps:
       - name: Checkout release branch
         uses: actions/checkout@v7
@@ -154,7 +154,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem -LiteralPath $stageRoot -Depth 0 -Filter '*.pdb' -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
           Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $stageRoot 'LICENSE.txt') -Force
-          Copy-Item -LiteralPath 'docs/portable-0.1.7.261230.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
+          Copy-Item -LiteralPath 'docs/portable-0.1.8.261231.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
           Copy-Item -LiteralPath 'scripts/Prepare-OfflineContentDelivery.py' -Destination (Join-Path $stageRoot 'Prepare-OfflineContentDelivery.py') -Force
           Copy-Item -LiteralPath 'scripts/Update-Portable.cmd' -Destination (Join-Path $stageRoot 'Update-Portable.cmd') -Force
           [IO.File]::WriteAllText((Join-Path $stageRoot 'portable-version.txt'), $env:PORTABLE_VERSION, (New-Object System.Text.UTF8Encoding($false)))
@@ -415,95 +415,65 @@ jobs:
 
           $skippedNote = if ($env:IMG_SKIPPED) { $env:IMG_SKIPPED } else { '无' }
           $notes = @'
-          Built from branch **`release/0.1.7.261230`** of **`QGhappycc/Snap.Hutao.AGY`**, displaying runtime version **`0.1.7.261230`** (Windows x64 Native AOT unpackaged portable build — Primary WinUI 3 **`Latest`** edition).
+          Built from branch **`release/0.1.8.261231`** of **`QGhappycc/Snap.Hutao.AGY`**, runtime version **`0.1.8.261231`** (Windows x64 Native AOT unpackaged portable build — Primary **`Latest`** edition).
 
-          ### Dual-Track Versioning & Release Policy
-
-          - **AGY Original (WinUI 3 Primary / `Latest`)**: `0.1.x.YYMMDD` (this release: `0.1.7.261230`). Tracked by `Update-Portable.cmd` and in-app update checks.
-          - **Material Design 3 Remastered (Non-`Latest`)**: `1.0.x.YYMMDD` (e.g., `v1.0.0.261230` — available on the Releases page).
-
-          ### Release Highlights (`0.1.7.261230`)
+          ### Release Highlights (`0.1.8.261231`)
 
           | Feature | Status | Summary |
           | :--- | :--- | :--- |
-          | **Home Banner Notice (MD3 Remastered Edition)** | ✅ Updated | Updated the dismissible home-page banner announcement (`DownstreamNoticeId = 2026123001`) to let users know they can visit GitHub Releases to download and try the Material Design 3 Remastered edition (`1.0.x.YYMMDD`). |
-          | **Home Time-Sensitive Feeds** | ✅ Retained | Official game announcements with secondary host fallback; Chinese-first activity calendar, wish banners, character birthdays, and monthly check-in reward preview when signed out or on Oversea accounts. |
-          | **Spiral Abyss Statistics (Floor 12)** | ✅ Retained | High-sample public statistics sources for Current & Previous cycle Overview, Appearance, Usage, Holding + C0–C6 constellations, and Top 100 Up/Down team combinations. *(Floors 9–11 are omitted honestly as no open high-sample public dataset is available.)* |
-          | **Wish Statistics & Pity Prediction** | ✅ Retained | High-sample public wish datasets (with strict 1–80 weapon clamping) without the defunct Hutao Passport login gate. |
-          | **Wiki Character & Weapon Collocations** | ✅ Retained | Community weapon, artifact set, and teammate collocation data; preserved BWIKI and Chinese & Oversea character guide links. |
-          | **Imaginarium Theater (`RoleCombat`)** | ⚠️ Local Fallback | Fast 5s probe with graceful fallback to local saved records for the active UID when no global public statistics dataset is available. |
-          | **Metadata, Images, Enka, Wallpapers, Feedback & Updates** | ✅ Retained | Migrated away from defunct upstream domains with offline assets prioritized; unpackaged Settings **Check Update** and `Update-Portable.cmd` with permanent GitHub Repo ID `1512121564` fallback. |
-          | **Hutao Passport & Cloud Gacha Backup** | ❌ Unavailable | No compatible public third-party replacement currently exists. |
+          | **Startup Update Prompt Fix** | ✅ Fixed | Fixed `Snap.Hutao.Portable.exe` reading a hardcoded old version so updated installations no longer show a false update prompt on launch. |
+          | **Track-Isolated Updates** | ✅ Fixed | Launcher, `Update-Portable.cmd`, and in-app **Check Update** now strictly isolate updates so Original and MD3 editions only update within their own tracks. |
+          | **Hot-Updatable Home Notice** | ✅ Updated | Home-page banner announcement now supports live hot updates with instant offline fallback and cleaner user-facing copy. |
+          | **All Core Features** | ✅ Retained | Retains all public statistics, home time-sensitive feeds, Wiki collocations, FPS unlock, and dead-server replacements. |
 
           ### Setup & Upgrade Instructions
 
           1. **Fresh install**: Extract the Full archive completely into a writable standalone folder and run **`Snap.Hutao.Portable.exe`**.
-          2. **Upgrade from `v0.1.0`–`v0.1.6`**: Run **`Update-Portable.cmd`** in your portable root (or accept the launch update prompt / Settings → **Check Update**) to download the incremental package while retaining `Snap.Hutao.Data` and `App\OfflineContentDelivery`.
+          2. **Upgrade from `v0.1.0`–`v0.1.7`**: Run **`Update-Portable.cmd`** in your portable root (or accept the launch update prompt / Settings → **Check Update**) to download the incremental package while retaining `Snap.Hutao.Data` and `App\OfflineContentDelivery`.
 
           ### Package Downloads & Offline Assets
 
           | File | Size | Description |
           | :--- | :--- | :--- |
-          | **`__FULL_ZIP_NAME__`** | **__FULL_MB__ MB** | **Full portable package** (recommended for first install): main app + launcher + **`Update-Portable.cmd`** + **`genshin-fps-unlock` v3.6.1** + **__META_COUNT__-locale Proto metadata** (__META_MB__ MB) + **__IMG_CAT_COUNT__ static icon categories** (**__IMG_FILE_COUNT__** files, __IMG_MB__ MB) |
-          | **`__UPDATE_ZIP_NAME__`** | **__UPDATE_MB__ MB** | **Incremental update package** (recommended when offline assets are already present): omits bundled metadata/icons and preserves local `BundledMetadata` / `BundledImages` |
-          | **`Update-Portable.cmd`** | - | Standalone one-click updater targeting `QGhappycc/Snap.Hutao.AGY` Releases (with permanent Repo ID `1512121564` fallback) while preserving `Snap.Hutao.Data` |
+          | **`__FULL_ZIP_NAME__`** | **__FULL_MB__ MB** | **Full portable package**: main app + launcher + **`Update-Portable.cmd`** + **`genshin-fps-unlock` v3.6.1** + **__META_COUNT__-locale Proto metadata** (__META_MB__ MB) + **__IMG_CAT_COUNT__ static icon categories** (**__IMG_FILE_COUNT__** files, __IMG_MB__ MB) |
+          | **`__UPDATE_ZIP_NAME__`** | **__UPDATE_MB__ MB** | **Incremental update package**: omits bundled metadata/icons and preserves local `BundledMetadata` / `BundledImages` |
+          | **`Update-Portable.cmd`** | - | Standalone one-click updater targeting `QGhappycc/Snap.Hutao.AGY` Releases |
           | **`SHA256SUMS.txt`** | - | SHA-256 checksums for the three files above |
 
           > Skipped static asset category: `__SKIPPED_NOTE__`
           >
-          > Offline assets note: The __META_COUNT__-locale metadata and __IMG_CAT_COUNT__ static icon categories are reused from this repository's `v0.1.5.261226` release snapshot, with online fallback sources configured for subsequent image and metadata updates.
-
-          ### Licensing, Security & Verification
-
-          - `genshin-fps-unlock` is licensed under MIT (`© 34736384`); full license text is bundled at `App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt`.
-          - Binaries are unsigned; verify integrity with `SHA256SUMS.txt`.
-          - Verified on GitHub Actions `windows-latest`: Native AOT layout check, Release unit tests (including `PublicDataSourcesTest`, `FrameRateSettingsTest`, `FpsUnlockerRoutingTest`), `Test-ViewModelBindingDeclarations`, `Test-XamlCollectionBoundaries`, `UnlockerStub.dll` x64 PE validation, `Update-Portable.cmd` smoke test, and end-to-end portable launcher startup (`0.1.7.261230` window title + `WebView2`).
+          > Offline assets note: Reused from this repository's `v0.1.5.261226` release snapshot.
 
           ---
 
-          基于 **`QGhappycc/Snap.Hutao.AGY`** 的 **`release/0.1.7.261230` 分支**构建，运行时版本号 **`0.1.7.261230`**（Windows x64 Native AOT 免安装便携版 — WinUI 3 原版主线 / **`Latest`**）。
+          基于 **`QGhappycc/Snap.Hutao.AGY`** 的 **`release/0.1.8.261231` 分支**构建，运行时版本号 **`0.1.8.261231`**（Windows x64 Native AOT 免安装便携版 — 原版主线 / **`Latest`**）。
 
-          ### 双分支版本号与发版规范
-
-          - **AGY 原版（WinUI 3 主线 / 始终作为 `Latest` 主要版本发布）**：`0.1.x.YYMMDD`（本版：`0.1.7.261230`），`Update-Portable.cmd` 与应用内检查更新默认跟随此分支。
-          - **Material Design 3 重制版（并行体验版 / 非 `Latest`）**：`1.0.x.YYMMDD`（如 `v1.0.0.261230`，可在本仓库 Releases 页面单独下载体验）。
-
-          ### 本版核心更新（`0.1.7.261230`）
+          ### 本版核心更新（`0.1.8.261231`）
 
           | 功能模块 | 状态 | 更新说明 |
           | :--- | :--- | :--- |
-          | **首页长条公告（MD3 重制版体验引导）** | ✅ 已更新 | 更新首页可关闭长条公告（`DownstreamNoticeId = 2026123001`），告知用户想要体验 Material Design 3 重制版（`1.0.x.YYMMDD`）可点击链接前往 GitHub Releases 页面下载体验。 |
-          | **首页时效性内容** | ✅ 完整保留 | 官方游戏公告备用静态节点自动回退；中文界面优先使用中文源展示活动日历、祈愿卡池、角色生日与未登录月度签到预览。 |
-          | **深境螺旋统计（12 层）** | ✅ 完整保留 | 高样本公开统计源，包含本期/上期总览、出场率、使用率、持有率与 0–6 命分布及上下半前百配队。*（目前暂无免鉴权高样本 9–11 层分层公开数据，故如实只展示 12 层统计。）* |
-          | **祈愿统计与抽数预测** | ✅ 完整保留 | 接入高样本公开祈愿数据（武器池 1–80 抽严格限幅），无需已失效的胡桃通行证登录。 |
-          | **角色与武器搭配（百科）** | ✅ 完整保留 | 社区武器、圣遗物套装及队友搭配统计；保留 BWIKI 及海内外角色攻略链接。 |
-          | **幻想真境剧诗统计** | ⚠️ 本地回退 | 采用 5 秒短超时探测，在无公网高样本统计数据时优先汇总当前 UID 本地已保存记录，否则干净显示空状态。 |
-          | **元数据、图片、Enka、壁纸、反馈中心与检查更新** | ✅ 完整保留 | 迁离已停服的上游域名（本地离线资源优先并支持备用源回退）；支持设置页便携版**检查更新**，以及内置永久仓库 ID `1512121564` 兜底的 `Update-Portable.cmd`。 |
-          | **胡桃通行证与云端祈愿备份** | ❌ 暂无替代 | 暂无兼容公开第三方替代服务。 |
+          | **启动更新弹窗修复** | ✅ 已修复 | 修复 `Snap.Hutao.Portable.exe` 读取硬编码旧版本号导致更新到最新后仍反复弹窗提示更新的问题。 |
+          | **双轨更新隔离** | ✅ 已修复 | 启动器、`Update-Portable.cmd` 与应用内**检查更新**均严格按轨道过滤，原版与 MD3 重制版互不干扰。 |
+          | **首页长条公告热更新** | ✅ 已更新 | 首页顶部公告支持在线热更新（离线自动回退至内置文案），并优化文案移除冗余规则说明。 |
+          | **全部核心功能** | ✅ 完整保留 | 保留公开高样本统计、首页时效内容、百科搭配、帧率解锁及停服换源修复。 |
 
           ### 安装与升级步骤
 
           1. **首次使用**：将完整包**完整解压**到有写入权限的独立目录，双击 **`Snap.Hutao.Portable.exe`**。
-          2. **从 `v0.1.0`–`v0.1.6` 升级**：运行根目录 **`Update-Portable.cmd`**（或接受启动更新提醒 / 在设置页点击**检查更新**），自动下载增量更新包并保留 `Snap.Hutao.Data` 与 `App\OfflineContentDelivery`。
+          2. **从 `v0.1.0`–`v0.1.7` 升级**：运行根目录 **`Update-Portable.cmd`**（或接受启动更新提醒 / 在设置页点击**检查更新**），自动下载增量更新包并保留 `Snap.Hutao.Data` 与 `App\OfflineContentDelivery`。
 
           ### 下载文件与离线资源
 
           | 文件 | 大小 | 说明 |
           | :--- | :--- | :--- |
-          | **`__FULL_ZIP_NAME__`** | **__FULL_MB__ MB** | **完整便携版**（首次下载推荐）：含主程序 + 启动器 + **`Update-Portable.cmd`** + **`genshin-fps-unlock` v3.6.1** + **__META_COUNT__ 种语言 Proto 元数据包**（__META_MB__ MB）+ **__IMG_CAT_COUNT__ 类静态图标资源包**（共 **__IMG_FILE_COUNT__** 个文件，__IMG_MB__ MB） |
-          | **`__UPDATE_ZIP_NAME__`** | **__UPDATE_MB__ MB** | **增量更新包**（已有离线资源的用户推荐）：不含随包元数据与静态图标资源，保留本地 `BundledMetadata` / `BundledImages` |
-          | **`Update-Portable.cmd`** | - | 独立一键更新脚本：直连 `QGhappycc/Snap.Hutao.AGY` Releases（内置永久仓库 ID `1512121564` 兜底）自动更新并保留 `Snap.Hutao.Data` |
+          | **`__FULL_ZIP_NAME__`** | **__FULL_MB__ MB** | **完整便携版**：含主程序 + 启动器 + **`Update-Portable.cmd`** + **`genshin-fps-unlock` v3.6.1** + **__META_COUNT__ 种语言 Proto 元数据包**（__META_MB__ MB）+ **__IMG_CAT_COUNT__ 类静态图标资源包**（共 **__IMG_FILE_COUNT__** 个文件，__IMG_MB__ MB） |
+          | **`__UPDATE_ZIP_NAME__`** | **__UPDATE_MB__ MB** | **增量更新包**：不含随包元数据与静态图标资源，保留本地 `BundledMetadata` / `BundledImages` |
+          | **`Update-Portable.cmd`** | - | 独立一键更新脚本 |
           | **`SHA256SUMS.txt`** | - | 上述三个文件的 SHA-256 校验值 |
 
           > 跳过的静态资源分类：`__SKIPPED_NOTE__`
           >
-          > 离线资源说明：完整包内置的 __META_COUNT__ 种语言元数据与 __IMG_CAT_COUNT__ 类静态图标资源复用自本仓库 `v0.1.5.261226` Release 快照，同时已为在线图片与元数据同步配置可用备用源。
-
-          ### 许可、安全与验证说明
-
-          - `genshin-fps-unlock` 遵循 MIT 许可证（版权归 `34736384`），原文见 `App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt`。
-          - 本构建未进行代码签名，请通过 `SHA256SUMS.txt` 核对文件哈希。
-          - 已在 GitHub Actions `windows-latest` Runner 完成验证：Native AOT 结构校验、Release 单元测试（含 `PublicDataSourcesTest`、`FrameRateSettingsTest`、`FpsUnlockerRoutingTest`）、`Test-ViewModelBindingDeclarations`、`Test-XamlCollectionBoundaries`、`UnlockerStub.dll` x64 PE 校验、`Update-Portable.cmd` 冒烟测试以及便携启动器端到端启动响应检查（含 `0.1.7.261230` 窗口标题与 `WebView2`）。
+          > 离线资源说明：复用自本仓库 `v0.1.5.261226` Release 快照。
           '@
           $notes = $notes.Replace('__FULL_ZIP_NAME__', $env:FULL_ZIP_NAME).
             Replace('__UPDATE_ZIP_NAME__', $env:UPDATE_ZIP_NAME).
@@ -523,7 +493,7 @@ jobs:
             if ($LASTEXITCODE -eq 0) { $exists = $true }
           } catch {}
 
-          $releaseTitle = "Snap Hutao AGY 0.1.7.261230 · Windows x64 Portable (Primary Edition & MD3 Release Notice) | Windows x64 便携版（原版主线与 MD3 重制版体验公告）"
+          $releaseTitle = "Snap Hutao AGY 0.1.8.261231 · Windows x64 Portable (Launcher Update Fix & Hot-Updatable Notice) | Windows x64 便携版（启动更新弹窗修复与热更新公告）"
           if ($exists) {
             Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes..."
             gh release upload $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
@@ -533,20 +503,22 @@ jobs:
           } else {
             gh release create $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath `
               -R $env:GITHUB_REPOSITORY `
-              --target 'release/0.1.7.261230' `
+              --target 'release/0.1.8.261231' `
               --title $releaseTitle `
               --notes-file $notesPath `
               --latest
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-          $releases = gh release list -R $env:GITHUB_REPOSITORY --limit 10 --json tagName,isLatest | ConvertFrom-Json
+          $releases = gh release list -R $env:GITHUB_REPOSITORY --limit 20 --json tagName,isLatest | ConvertFrom-Json
           $primary = $releases | Where-Object { $_.tagName -eq $env:RELEASE_TAG }
           if (-not $primary -or -not $primary.isLatest) {
             throw "Expected $env:RELEASE_TAG to be marked Latest!"
           }
-          $md3 = $releases | Where-Object { $_.tagName -eq 'v1.0.0.261230' }
-          if ($md3 -and $md3.isLatest) {
-            throw 'Expected v1.0.0.261230 to remain non-Latest!'
+          foreach ($md3Tag in @('v1.0.0.261230', 'v1.0.100.261231')) {
+            $md3 = $releases | Where-Object { $_.tagName -eq $md3Tag }
+            if ($md3 -and $md3.isLatest) {
+              throw "Expected $md3Tag to remain non-Latest!"
+            }
           }
-          Write-Host "Verified Latest status: $($primary.tagName)=Latest, v1.0.0.261230=non-Latest."
+          Write-Host "Verified Latest status: $($primary.tagName)=Latest, MD3 releases=non-Latest."
