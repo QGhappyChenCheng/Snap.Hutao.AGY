@@ -3,9 +3,12 @@
 
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Xaml.Controls;
+using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.Setting;
+using Snap.Hutao.Remastered.Web.Hutao.PublicData;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Net.Http;
 using Windows.Storage;
 using HutaoAnnouncement = Snap.Hutao.Remastered.Web.Hutao.HutaoAsAService.Announcement;
 
@@ -15,11 +18,21 @@ namespace Snap.Hutao.Remastered.Service.Hutao;
 public sealed partial class HutaoAsAService : IHutaoAsAService
 {
     private const int AnnouncementDuration = 30;
-    private const long DownstreamNoticeId = 2026123101L;
-    private const long DownstreamNoticeUnixTime = 1798684200L; // 2026-12-31 10:30:00 UTC+8
-    private const string DownstreamNoticeTitle = "Hutao Material Design 3 平板重构版说明";
-    private const string DownstreamNoticeContent = "本版本为按安卓平板 Material Design 3 规范全面重构排版的新版（1.0.100.261231），采用 AGY Gemini 维护更新，原神 7.3 版本期间还能常规使用，后续版本只有帧率解锁功能还能维持但会想办法。如需使用经典原版或查看历史版本，可前往 GitHub Releases 页面下载。";
-    private const string DownstreamNoticeLink = "https://github.com/QGhappycc/Snap.Hutao.AGY/releases";
+    private const string DefaultNoticeLink = "https://github.com/QGhappycc/Snap.Hutao.AGY/releases";
+    private static readonly string[] RemoteNoticeUrls =
+    [
+        "https://raw.githubusercontent.com/QGhappycc/Snap.Hutao.AGY/main/res/notices.json",
+        "https://cdn.jsdelivr.net/gh/QGhappycc/Snap.Hutao.AGY@main/res/notices.json",
+    ];
+
+    private const long FallbackNoticeId = 2026123102L;
+    private const long FallbackNoticeUnixTime = 1798691400L; // 2026-12-31 12:30:00 UTC+8
+
+    private const string PrimaryFallbackTitle = "Snap.Hutao.AGY 下游分支说明";
+    private const string PrimaryFallbackContent = "本版本为下游分支版本，采用 AGY Gemini 维护更新，原神 7.3 版本期间可常规使用，后续版本将持续维护帧率解锁并探索兼容方案。如需体验 Material Design 3 重制版，可点击下方链接前往 GitHub Releases 页面下载体验。";
+
+    private const string Md3FallbackTitle = "Hutao Material Design 3 重制版说明";
+    private const string Md3FallbackContent = "本版本为 Material Design 3 重制版，采用 AGY Gemini 维护更新，原神 7.3 版本期间可常规使用，后续版本将持续维护帧率解锁并探索兼容方案。如需使用经典原版或查看历史版本，可点击下方链接前往 GitHub Releases 页面下载。";
 
     private readonly IServiceScopeFactory serviceScopeFactory;
 
@@ -29,15 +42,23 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
     [GeneratedConstructor]
     public partial HutaoAsAService(IServiceProvider serviceProvider);
 
-    public ValueTask<ObservableCollection<HutaoAnnouncement>?> GetHutaoAnnouncementCollectionAsync(CancellationToken token = default)
+    public async ValueTask<ObservableCollection<HutaoAnnouncement>?> GetHutaoAnnouncementCollectionAsync(CancellationToken token = default)
     {
         if (announcements is null)
         {
             // Strong reference
             dismissCommand = new RelayCommand<HutaoAnnouncement>(DismissAnnouncement);
 
+            bool isMd3 = HutaoRuntime.Version.Major >= 1;
+            string channel = isMd3 ? "md3" : "primary";
+
+            PublicDataParsers.ParsedDownstreamNotice notice = await TryFetchRemoteNoticeAsync(channel, token).ConfigureAwait(false)
+                ?? (isMd3
+                    ? new PublicDataParsers.ParsedDownstreamNotice(FallbackNoticeId, FallbackNoticeUnixTime, Md3FallbackTitle, Md3FallbackContent, DefaultNoticeLink)
+                    : new PublicDataParsers.ParsedDownstreamNotice(FallbackNoticeId, FallbackNoticeUnixTime, PrimaryFallbackTitle, PrimaryFallbackContent, DefaultNoticeLink));
+
             ApplicationDataCompositeValue excludedIds = LocalSetting.Get<ApplicationDataCompositeValue>(SettingKeys.ExcludedAnnouncementIds, []);
-            string noticeKey = DownstreamNoticeId.ToString(CultureInfo.InvariantCulture);
+            string noticeKey = notice.Id.ToString(CultureInfo.InvariantCulture);
             bool isDismissed = excludedIds.TryGetValue(noticeKey, out object? expireValue)
                 && expireValue is DateTimeOffset expireAt
                 && expireAt > DateTimeOffset.UtcNow;
@@ -47,13 +68,13 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
             {
                 collection.Add(new HutaoAnnouncement
                 {
-                    Id = DownstreamNoticeId,
+                    Id = notice.Id,
                     Locale = "zh-CN",
-                    LastUpdateTime = DownstreamNoticeUnixTime,
-                    Title = DownstreamNoticeTitle,
-                    Content = DownstreamNoticeContent,
+                    LastUpdateTime = notice.UnixTime > 0 ? notice.UnixTime : FallbackNoticeUnixTime,
+                    Title = notice.Title,
+                    Content = notice.Content,
                     Severity = InfoBarSeverity.Informational,
-                    Link = DownstreamNoticeLink,
+                    Link = string.IsNullOrWhiteSpace(notice.Link) ? DefaultNoticeLink : notice.Link,
                     DismissCommand = dismissCommand,
                 });
             }
@@ -61,7 +82,38 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
             announcements = collection;
         }
 
-        return ValueTask.FromResult<ObservableCollection<HutaoAnnouncement>?>(announcements);
+        return announcements;
+    }
+
+    private static async ValueTask<PublicDataParsers.ParsedDownstreamNotice?> TryFetchRemoteNoticeAsync(string channel, CancellationToken token)
+    {
+        using HttpClient client = new() { Timeout = TimeSpan.FromSeconds(3) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"Snap.Hutao.AGY/{HutaoRuntime.Version}");
+
+        foreach (string url in RemoteNoticeUrls)
+        {
+            try
+            {
+                using CancellationTokenSource cts = CancellationTokenSource.CreateLinkedTokenSource(token);
+                cts.CancelAfter(TimeSpan.FromSeconds(3));
+                using HttpResponseMessage response = await client.GetAsync(url, cts.Token).ConfigureAwait(false);
+                if (!response.IsSuccessStatusCode)
+                {
+                    continue;
+                }
+
+                string json = await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);
+                if (PublicDataParsers.TryParseDownstreamNotice(json, channel, out PublicDataParsers.ParsedDownstreamNotice parsed))
+                {
+                    return parsed;
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
+            {
+            }
+        }
+
+        return null;
     }
 
     private void DismissAnnouncement(HutaoAnnouncement? announcement)

@@ -1,21 +1,32 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http;
+using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 
 internal static class Program
 {
-    private static readonly Version CurrentVersion = new(0, 1, 6, 261229);
-    private const string ReleaseLatestUrl = "https://github.com/QGhappycc/Snap.Hutao.AGY/releases/latest";
+    private const string RepoFull = "QGhappycc/Snap.Hutao.AGY";
+    private const string RepoId = "1512121564";
+    private const string ReleaseLatestUrl = $"https://github.com/{RepoFull}/releases/latest";
+    private const string ReleasesApiUrl = $"https://api.github.com/repos/{RepoFull}/releases?per_page=30";
+    private const string RepoIdReleasesApiUrl = $"https://api.github.com/repositories/{RepoId}/releases?per_page=30";
+    private const string ReleasesAtomUrl = $"https://github.com/{RepoFull}/releases.atom";
+    private const string UserAgent = "Snap-Hutao-Portable-Launcher/1.1";
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int MessageBoxW(nint window, string text, string caption, uint type);
 
     private static int Main(string[] args)
     {
+        Version currentVersion = new(0, 0, 0, 0);
         try
         {
             string folder = Path.GetDirectoryName(Environment.ProcessPath!)!;
+            currentVersion = ResolveCurrentVersion(folder);
+
             string app = Path.Combine(folder, "App");
             string executable = Path.Combine(app, "Snap.Hutao.Remastered.exe");
             string profile = Path.Combine(folder, "Snap.Hutao.Data");
@@ -38,7 +49,7 @@ internal static class Program
                 }
             }
 
-            if (!skipUpdateCheck && OperatingSystem.IsWindows() && TryOfferUpdate(folder))
+            if (!skipUpdateCheck && OperatingSystem.IsWindows() && TryOfferUpdate(folder, currentVersion))
             {
                 return 0;
             }
@@ -67,7 +78,7 @@ internal static class Program
         {
             if (OperatingSystem.IsWindows())
             {
-                MessageBoxW(0, ex.Message, "Snap Hutao AGY Portable (1.0.100.261231)", 0x10);
+                MessageBoxW(0, ex.Message, $"Snap Hutao AGY Portable ({currentVersion})", 0x10);
             }
             else
             {
@@ -78,20 +89,87 @@ internal static class Program
         }
     }
 
-    private static bool TryOfferUpdate(string folder)
+    private static Version ResolveCurrentVersion(string folder)
+    {
+        Version? fileVersion = null;
+        try
+        {
+            string versionFile = Path.Combine(folder, "portable-version.txt");
+            if (File.Exists(versionFile))
+            {
+                string raw = File.ReadAllText(versionFile).Trim().TrimStart('v', 'V');
+                int plus = raw.IndexOf('+');
+                if (plus >= 0)
+                {
+                    raw = raw[..plus];
+                }
+
+                if (Version.TryParse(raw, out Version? parsed))
+                {
+                    fileVersion = parsed;
+                }
+            }
+        }
+        catch
+        {
+        }
+
+        Version? asmVersion = null;
+        try
+        {
+            string? info = typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+            if (!string.IsNullOrWhiteSpace(info))
+            {
+                string cleaned = info.Trim().TrimStart('v', 'V');
+                int plus = cleaned.IndexOf('+');
+                if (plus >= 0)
+                {
+                    cleaned = cleaned[..plus];
+                }
+
+                if (Version.TryParse(cleaned, out Version? parsed))
+                {
+                    asmVersion = parsed;
+                }
+            }
+        }
+        catch
+        {
+        }
+
+        if (fileVersion is not null && asmVersion is not null)
+        {
+            if (fileVersion.Major == asmVersion.Major)
+            {
+                return fileVersion >= asmVersion ? fileVersion : asmVersion;
+            }
+
+            return fileVersion;
+        }
+
+        return fileVersion ?? asmVersion ?? new Version(0, 0, 0, 0);
+    }
+
+    private static bool TryOfferUpdate(string folder, Version currentVersion)
     {
         try
         {
+            if (currentVersion.Major == 0 && currentVersion.Minor == 0 && currentVersion.Build == 0 && currentVersion.Revision == 0)
+            {
+                return false;
+            }
+
             string updaterPath = Path.Combine(folder, "Update-Portable.cmd");
             if (!File.Exists(updaterPath))
             {
                 return false;
             }
 
-            using HttpClientHandler handler = new() { AllowAutoRedirect = false };
-            using HttpClient client = new(handler) { Timeout = TimeSpan.FromMilliseconds(2500) };
-            string? tag = ResolveLatestTag(client, new Uri(ReleaseLatestUrl));
-            if (string.IsNullOrWhiteSpace(tag) || !Version.TryParse(tag, out Version? remoteVersion) || remoteVersion <= CurrentVersion)
+            Version? remoteVersion = currentVersion.Major >= 1
+                ? ResolveTrackLatestVersion(currentVersion.Major)
+                : ResolvePrimaryLatestVersion();
+
+            if (remoteVersion is null || remoteVersion.Major != currentVersion.Major || remoteVersion <= currentVersion)
             {
                 return false;
             }
@@ -99,8 +177,8 @@ internal static class Program
             // MB_YESNO (0x4) | MB_ICONINFORMATION (0x40) | MB_SETFOREGROUND (0x10000)
             int choice = MessageBoxW(
                 0,
-                $"检测到新版本 v{remoteVersion}（当前版本 {CurrentVersion}）。\n\n是否立即启动更新脚本更新到最新版本？\n（个人数据 Snap.Hutao.Data 会完整保留）",
-                "Snap Hutao Remastered 便携版更新",
+                $"检测到新版本 v{remoteVersion}（当前版本 {currentVersion}）。\n\n是否立即启动更新脚本更新到最新版本？\n（个人数据 Snap.Hutao.Data 会完整保留）",
+                "Snap Hutao AGY 便携版更新",
                 0x00010044);
 
             if (choice == 6) // IDYES
@@ -122,14 +200,172 @@ internal static class Program
         return false;
     }
 
+    private static Version? ResolvePrimaryLatestVersion()
+    {
+        using HttpClientHandler handler = new() { AllowAutoRedirect = false };
+        using HttpClient client = new(handler) { Timeout = TimeSpan.FromMilliseconds(3000) };
+        string? tag = ResolveLatestTag(client, new Uri(ReleaseLatestUrl));
+        return TryParseTagVersion(tag, out Version? v) && v!.Major == 0 ? v : null;
+    }
+
+    private static Version? ResolveTrackLatestVersion(int expectedMajor)
+    {
+        using HttpClientHandler handler = new() { AllowAutoRedirect = true };
+        using HttpClient client = new(handler) { Timeout = TimeSpan.FromMilliseconds(3000) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
+        client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+
+        foreach (string apiUrl in (string[])[ReleasesApiUrl, RepoIdReleasesApiUrl])
+        {
+            try
+            {
+                using CancellationTokenSource cts = new(TimeSpan.FromMilliseconds(3000));
+                using HttpResponseMessage response = client.GetAsync(apiUrl, cts.Token).GetAwaiter().GetResult();
+                if (!response.IsSuccessStatusCode)
+                {
+                    continue;
+                }
+
+                string json = response.Content.ReadAsStringAsync(cts.Token).GetAwaiter().GetResult();
+                if (TryParseLatestVersionFromReleasesJson(json, expectedMajor, out Version? v))
+                {
+                    return v;
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        // Zero-rate-limit Atom feed fallback (never falls back to /releases/latest which is 0.1.x).
+        try
+        {
+            using CancellationTokenSource cts = new(TimeSpan.FromMilliseconds(3000));
+            using HttpRequestMessage request = new(HttpMethod.Get, ReleasesAtomUrl);
+            request.Headers.Accept.Clear();
+            request.Headers.Accept.ParseAdd("application/atom+xml, application/xml, text/xml");
+            using HttpResponseMessage response = client.SendAsync(request, cts.Token).GetAwaiter().GetResult();
+            if (response.IsSuccessStatusCode)
+            {
+                string xml = response.Content.ReadAsStringAsync(cts.Token).GetAwaiter().GetResult();
+                if (TryParseLatestVersionFromAtom(xml, expectedMajor, out Version? v))
+                {
+                    return v;
+                }
+            }
+        }
+        catch
+        {
+        }
+
+        return null;
+    }
+
+    private static bool TryParseLatestVersionFromReleasesJson(string json, int expectedMajor, out Version? version)
+    {
+        version = null;
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return false;
+        }
+
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Array)
+            {
+                return false;
+            }
+
+            Version? best = null;
+            foreach (JsonElement item in doc.RootElement.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object)
+                {
+                    continue;
+                }
+
+                if (item.TryGetProperty("draft", out JsonElement draft) && draft.ValueKind == JsonValueKind.True)
+                {
+                    continue;
+                }
+
+                if (item.TryGetProperty("prerelease", out JsonElement prerelease) && prerelease.ValueKind == JsonValueKind.True)
+                {
+                    continue;
+                }
+
+                if (!item.TryGetProperty("tag_name", out JsonElement tagEl) || tagEl.ValueKind != JsonValueKind.String)
+                {
+                    continue;
+                }
+
+                if (TryParseTagVersion(tagEl.GetString(), out Version? parsed)
+                    && parsed!.Major == expectedMajor
+                    && (best is null || parsed > best))
+                {
+                    best = parsed;
+                }
+            }
+
+            version = best;
+            return best is not null;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    private static bool TryParseLatestVersionFromAtom(string xml, int expectedMajor, out Version? version)
+    {
+        version = null;
+        if (string.IsNullOrWhiteSpace(xml))
+        {
+            return false;
+        }
+
+        Version? best = null;
+        foreach (Match match in Regex.Matches(xml, @"/releases/tag/v?(\d+\.\d+\.\d+\.\d+)", RegexOptions.IgnoreCase))
+        {
+            if (Version.TryParse(match.Groups[1].Value, out Version? parsed)
+                && parsed.Major == expectedMajor
+                && (best is null || parsed > best))
+            {
+                best = parsed;
+            }
+        }
+
+        version = best;
+        return best is not null;
+    }
+
+    private static bool TryParseTagVersion(string? tag, out Version? version)
+    {
+        version = null;
+        if (string.IsNullOrWhiteSpace(tag))
+        {
+            return false;
+        }
+
+        string cleaned = tag.Trim().TrimStart('v', 'V');
+        int dash = cleaned.IndexOf('-');
+        if (dash > 0)
+        {
+            cleaned = cleaned[..dash];
+        }
+
+        return Version.TryParse(cleaned, out version);
+    }
+
     private static string? ResolveLatestTag(HttpClient client, Uri startUri)
     {
-        using CancellationTokenSource cts = new(TimeSpan.FromMilliseconds(2500));
+        using CancellationTokenSource cts = new(TimeSpan.FromMilliseconds(3000));
         Uri currentUri = startUri;
         for (int hop = 0; hop < 5; hop++)
         {
             using HttpRequestMessage request = new(HttpMethod.Head, currentUri);
-            request.Headers.UserAgent.ParseAdd("Snap-Hutao-Portable-Launcher/1.0");
+            request.Headers.UserAgent.ParseAdd(UserAgent);
             using HttpResponseMessage response = client.SendAsync(request, cts.Token).GetAwaiter().GetResult();
 
             if ((int)response.StatusCode is not (301 or 302 or 303 or 307 or 308) || response.Headers.Location is not Uri location)

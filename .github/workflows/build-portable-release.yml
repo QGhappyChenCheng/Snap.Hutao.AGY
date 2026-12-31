@@ -175,12 +175,12 @@ jobs:
           New-Item -ItemType Directory -Force -Path $updaterSmoke | Out-Null
           try {
             Copy-Item -LiteralPath (Join-Path $stageRoot 'Update-Portable.cmd') -Destination (Join-Path $updaterSmoke 'Update-Portable.cmd') -Force
-            [IO.File]::WriteAllText((Join-Path $updaterSmoke 'portable-version.txt'), '0.1.0.261224', (New-Object System.Text.UTF8Encoding($false)))
+            [IO.File]::WriteAllText((Join-Path $updaterSmoke 'portable-version.txt'), '1.0.0.261230', (New-Object System.Text.UTF8Encoding($false)))
             Push-Location $updaterSmoke
             try {
-              Write-Host 'Smoke-testing Update-Portable.cmd (simulated older version 0.1.0.261224)...'
+              Write-Host 'Smoke-testing Update-Portable.cmd (simulated older MD3 version 1.0.0.261230)...'
               & cmd.exe /c Update-Portable.cmd -CheckOnly -NonInteractive
-              if ($LASTEXITCODE -ne 0) { throw "Update-Portable.cmd upgrade-path check failed ($LASTEXITCODE)" }
+              if ($LASTEXITCODE -ne 0) { throw "Update-Portable.cmd MD3 upgrade-path check failed ($LASTEXITCODE)" }
             } finally {
               Pop-Location
             }
@@ -434,20 +434,14 @@ jobs:
 
           $skippedNote = if ($env:IMG_SKIPPED) { $env:IMG_SKIPPED } else { '无' }
           $notes = @'
-          Built from branch **`release/1.0.100.261231`** of **`QGhappycc/Snap.Hutao.AGY`**, runtime version **`1.0.100.261231`** (Windows x64 Native AOT unpackaged portable build — **Android Tablet Material Design 3 Redesign**, intentionally **NOT** marked as `Latest`).
+          Windows x64 Native AOT unpackaged portable build — **Hutao Material Design 3 重制版 v1.0.100.261231** (intentionally **NOT** marked as `Latest`).
 
-          ### Preserved Releases & Backup
+          ### Release Notes
 
-          - Initial MD3 Release **`v1.0.0.261230`** (`release/1.0.0.261230`) remains preserved on GitHub Releases.
-          - Primary WinUI 3 Release **`v0.1.7.261230`** (`release/0.1.7.261230`) remains **`Latest`**.
-          - Permanent WinUI backup refs (`winui-backup-0.1.6.261229`, `backup-winui-0.1.6.261229`) remain untouched.
-
-          ### Android Tablet Material Design 3 Redesign Highlights (`1.0.100.261231`)
-
-          - **Adaptive Navigation Rail ↔ Drawer Shell**: Opens in a 76px compact Navigation Rail (expandable to a 268px Navigation Drawer via the menu button), paired with a 56px Top App Bar, larger pill status chips, a `1240×780` default landscape window, and a 24px floating workspace canvas (`ContentFrame`) over your wallpaper.
-          - **Tablet M3 Design Tokens & Controls**: Upgraded shape scale (`24px` primary panes & search bars, `20px` home cards, `16px` nested cards, `14px` inputs, `28px` dialogs), `40px` pill action buttons, `6px` linear progress bars, `56px` floating tab headers (`CardPivotStyle`), `60px` Settings rows, expanded List-Detail panes (`260 / 312 / 360px`), and pure tonal solid-color 20px `InfoBar` banners.
-          - **Full Page Layout Redesign**: Refreshed Home greeting hero bar, spacious Activity Calendar, all 7 dashboard cards (`20px` radius, `16px/8px` spacing), Two-Pane Settings enabled at **≥ 920px**, responsive centered Launch Game onboarding + 44px CTA, and unified `20px/16px` outer layout rhythm across all 15 tracker and wiki pages.
-          - **Retained MD3 Core Features**: 10 live dynamic color presets (`M3HctColorEngine`, including Hutao Crimson, System Accent, Follow Wallpaper, and all 7 elements) + **Bing Daily Wallpaper**, **Official Launcher Background**, and **Custom Single Image / Folder** with adaptive `WallpaperScrim` and **55%–95% card opacity balance slider**.
+          - Updated Material Design 3 interface layout and styling while retaining dynamic color presets and custom wallpaper settings (`Bing`, `Official`, and local single image / folder with visibility balance slider).
+          - Fixed startup launcher version detection and isolated updates to the MD3 release track so MD3 builds never prompt to downgrade/switch to the primary `0.1.x` track.
+          - Added hot-updatable home-page announcement loading with offline fallback.
+          - Previous release **`v1.0.0.261230`** and primary **`Latest`** release remain preserved on GitHub Releases.
 
           ### Package Downloads & Offline Assets
 
@@ -464,20 +458,14 @@ jobs:
 
           ---
 
-          基于 **`QGhappycc/Snap.Hutao.AGY`** 的 **`release/1.0.100.261231` 分支**构建，运行时版本号 **`1.0.100.261231`**（Windows x64 Native AOT 免安装便携版 — **按安卓平板 Material Design 3 规范全面重构排版**，当前**未设为 `Latest`**）。
+          Windows x64 Native AOT 免安装便携版 — **Hutao Material Design 3 重制版 v1.0.100.261231**（当前**未设为 `Latest`**）。
 
-          ### 历史版本与主线保留说明
+          ### 版本说明
 
-          - MD3 首个版本 **`v1.0.0.261230`**（`release/1.0.0.261230`）在 GitHub Releases 完整保留，未被删除或覆盖。
-          - AGY 原版主线 **`v0.1.7.261230`**（`release/0.1.7.261230`）保持作为 **`Latest`**。
-          - 永久 WinUI 备份引用（`winui-backup-0.1.6.261229`、`backup-winui-0.1.6.261229`）未做任何改动。
-
-          ### 本版核心更新（`1.0.100.261231`）
-
-          - **平板自适应导航壳层（Navigation Rail ↔ Drawer）**：默认以 76px 紧凑侧边导航轨道启动（可通过菜单按钮展开为 268px 抽屉），配合 56px 顶部栏与更大的胶囊状态 Chip、`1240×780` 默认横屏比例、以及 `24px` 悬浮圆角主画布。
-          - **全局平板 M3 令牌与组件规范**：升级圆角层级（主面板与搜索栏 `24px`、首页卡片 `20px`、次级卡片 `16px`、输入框 `14px`、对话框 `28px`）、`40px` 胶囊按钮、`6px` 线性进度条、`56px` 悬浮顶部标签栏、`60px` 设置行高、加宽列表-详情窗格（`260 / 312 / 360px`），并将 `InfoBar` 升级为纯 MD3 语义色调 `20px` 圆角横幅。
-          - **全部核心页面全面排版重构**：首页大标题欢迎语栏与宽松活动日历、7 张仪表盘卡片（`20px` 圆角 / `16px` 内边距）、双栏设置页阈值降至 **`920px`**、启动游戏页自适应引导卡片与 `44px` 启动按钮，以及其余 15 个数据/百科/工具页统一 `20px/16px` 空间节奏。
-          - **完整保留动态取色与自定义背景**：保留 10 套动态主题色预设（免重启热刷新），保留 **Bing 每日壁纸**、**官方背景** 与 **自定义单图 / 文件夹**，配合 `WallpaperScrim` 与 **55%–95% 可见度平衡滑块**。
+          - 更新 Material Design 3 界面布局与视觉样式，完整保留动态主题色预设与自定义壁纸功能（Bing 每日壁纸、官方背景、自定义单张图片 / 文件夹及可见度平衡滑块）。
+          - 修复启动器版本检测并隔离更新轨道，MD3 版本仅检测和更新 MD3 版本，不再误提示更新到原版主线。
+          - 首页长条公告支持在线热更新（离线自动回退至内置文案）。
+          - 前一版本 **`v1.0.0.261230`** 与原版主线 **`Latest`** 均在 GitHub Releases 完整保留。
 
           ### 下载文件与离线资源
 
@@ -510,7 +498,7 @@ jobs:
             if ($LASTEXITCODE -eq 0) { $exists = $true }
           } catch {}
 
-          $releaseTitle = "Hutao Material Design 3 平板重构版 (1.0.100.261231)"
+          $releaseTitle = "Hutao Material Design 3 重制版 v1.0.100.261231"
           if ($exists) {
             Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes (non-latest)..."
             gh release upload $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
@@ -527,7 +515,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-          # Verify non-latest requirement, preserved v1.0.0.261230, and primary Latest v0.1.7.261230
+          # Verify non-latest requirement, preserved v1.0.0.261230, and primary Latest (v0.1.*)
           $releases = gh release list -R $env:GITHUB_REPOSITORY --limit 20 --json tagName,isLatest | ConvertFrom-Json
           $newRel = $releases | Where-Object { $_.tagName -eq $env:RELEASE_TAG }
           if (-not $newRel -or $newRel.isLatest) {
@@ -537,8 +525,8 @@ jobs:
           if (-not $firstMd3 -or $firstMd3.isLatest) {
             throw 'Expected v1.0.0.261230 to remain present and non-Latest!'
           }
-          $primary = $releases | Where-Object { $_.tagName -eq 'v0.1.7.261230' }
-          if (-not $primary -or -not $primary.isLatest) {
-            throw 'Expected v0.1.7.261230 to remain Latest!'
+          $primary = $releases | Where-Object { $_.isLatest -eq $true }
+          if (-not $primary -or $primary.tagName -notmatch '^v0\.1\.') {
+            throw "Expected primary v0.1.* release to remain Latest, got: $($primary.tagName)"
           }
-          Write-Host "Verified: v0.1.7.261230=Latest, v1.0.0.261230=non-Latest (preserved), $env:RELEASE_TAG=non-Latest."
+          Write-Host "Verified: $($primary.tagName)=Latest, v1.0.0.261230=non-Latest (preserved), $env:RELEASE_TAG=non-Latest."

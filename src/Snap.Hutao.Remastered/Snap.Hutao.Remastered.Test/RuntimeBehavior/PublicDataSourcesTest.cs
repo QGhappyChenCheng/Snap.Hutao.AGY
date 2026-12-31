@@ -342,4 +342,78 @@ public sealed class PublicDataSourcesTest
         Assert.IsTrue(items[3].IsShopOrMeta);
         Assert.IsTrue(items[2].EndUnix > items[2].StartUnix);
     }
+
+    [TestMethod]
+    public void TryParseGitHubLatestVersionForMajor_IsolatesPrimaryAndMd3Tracks()
+    {
+        const string releasesJson = """
+        [
+          { "tag_name": "v0.1.8.261231", "draft": false, "prerelease": false, "html_url": "https://github.com/QGhappycc/Snap.Hutao.AGY/releases/tag/v0.1.8.261231" },
+          { "tag_name": "v1.0.999.261231", "draft": true, "prerelease": false, "html_url": "https://github.com/QGhappycc/Snap.Hutao.AGY/releases/tag/v1.0.999.261231" },
+          { "tag_name": "v1.0.200.261231", "draft": false, "prerelease": true, "html_url": "https://github.com/QGhappycc/Snap.Hutao.AGY/releases/tag/v1.0.200.261231" },
+          { "tag_name": "v1.0.100.261231", "draft": false, "prerelease": false, "html_url": "https://github.com/QGhappycc/Snap.Hutao.AGY/releases/tag/v1.0.100.261231" },
+          { "tag_name": "v1.0.0.261230", "draft": false, "prerelease": false, "html_url": "https://github.com/QGhappycc/Snap.Hutao.AGY/releases/tag/v1.0.0.261230" },
+          { "tag_name": "v0.1.7.261230", "draft": false, "prerelease": false, "html_url": "https://github.com/QGhappycc/Snap.Hutao.AGY/releases/tag/v0.1.7.261230" }
+        ]
+        """;
+
+        Assert.IsTrue(PublicDataParsers.TryParseGitHubLatestVersionForMajor(releasesJson, 1, out Version? md3Version, out string? md3Url));
+        Assert.AreEqual(new Version(1, 0, 100, 261231), md3Version);
+        Assert.AreEqual("https://github.com/QGhappycc/Snap.Hutao.AGY/releases/tag/v1.0.100.261231", md3Url);
+
+        Assert.IsTrue(PublicDataParsers.TryParseGitHubLatestVersionForMajor(releasesJson, 0, out Version? primaryVersion, out string? primaryUrl));
+        Assert.AreEqual(new Version(0, 1, 8, 261231), primaryVersion);
+        Assert.AreEqual("https://github.com/QGhappycc/Snap.Hutao.AGY/releases/tag/v0.1.8.261231", primaryUrl);
+    }
+
+    [TestMethod]
+    public void TryParseGitHubAtomLatestVersionForMajor_ExtractsTrackVersion()
+    {
+        const string atomXml = """
+        <feed xmlns="http://www.w3.org/2005/Atom">
+          <entry><link rel="alternate" href="https://github.com/QGhappycc/Snap.Hutao.AGY/releases/tag/v0.1.8.261231"/></entry>
+          <entry><link rel="alternate" href="https://github.com/QGhappycc/Snap.Hutao.AGY/releases/tag/v1.0.100.261231"/></entry>
+          <entry><link rel="alternate" href="https://github.com/QGhappycc/Snap.Hutao.AGY/releases/tag/v1.0.0.261230"/></entry>
+        </feed>
+        """;
+
+        Assert.IsTrue(PublicDataParsers.TryParseGitHubAtomLatestVersionForMajor(atomXml, 1, out Version? md3Version));
+        Assert.AreEqual(new Version(1, 0, 100, 261231), md3Version);
+
+        Assert.IsTrue(PublicDataParsers.TryParseGitHubAtomLatestVersionForMajor(atomXml, 0, out Version? primaryVersion));
+        Assert.AreEqual(new Version(0, 1, 8, 261231), primaryVersion);
+    }
+
+    [TestMethod]
+    public void TryParseDownstreamNotice_SelectsPrimaryAndMd3Channels()
+    {
+        const string noticeJson = """
+        {
+          "primary": {
+            "id": 2026123102,
+            "unixTime": 1798691400,
+            "title": "Primary Title",
+            "content": "Primary Content",
+            "link": "https://github.com/QGhappycc/Snap.Hutao.AGY/releases"
+          },
+          "md3": {
+            "id": 2026123103,
+            "unixTime": 1798691500,
+            "title": "MD3 Title",
+            "content": "MD3 Content",
+            "link": "https://github.com/QGhappycc/Snap.Hutao.AGY/releases"
+          }
+        }
+        """;
+
+        Assert.IsTrue(PublicDataParsers.TryParseDownstreamNotice(noticeJson, "primary", out PublicDataParsers.ParsedDownstreamNotice primary));
+        Assert.AreEqual(2026123102L, primary.Id);
+        Assert.AreEqual("Primary Title", primary.Title);
+
+        Assert.IsTrue(PublicDataParsers.TryParseDownstreamNotice(noticeJson, "md3", out PublicDataParsers.ParsedDownstreamNotice md3));
+        Assert.AreEqual(2026123103L, md3.Id);
+        Assert.AreEqual("MD3 Content", md3.Content);
+
+        Assert.IsFalse(PublicDataParsers.TryParseDownstreamNotice(noticeJson, "unknown", out _));
+    }
 }
