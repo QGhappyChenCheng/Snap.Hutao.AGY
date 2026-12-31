@@ -115,7 +115,7 @@
         </Grid>
     </ControlTemplate>
 
-    <!--  Explicit Material Design 3 Button Styles  -->
+    <!--  Explicit Material Design 3 Tablet Button Styles  -->
     <Style x:Key="M3FilledButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="{ThemeResource M3PrimaryBrush}"/>
         <Setter Property="Foreground" Value="{ThemeResource M3OnPrimaryBrush}"/>
@@ -123,7 +123,8 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="CornerRadius" Value="20"/>
         <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="Padding" Value="18,8"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Padding" Value="20,9"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="UseSystemFocusVisuals" Value="True"/>
@@ -137,7 +138,8 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="CornerRadius" Value="20"/>
         <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="Padding" Value="16,8"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Padding" Value="20,9"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="UseSystemFocusVisuals" Value="True"/>
@@ -151,7 +153,8 @@
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="20"/>
         <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="Padding" Value="16,8"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Padding" Value="20,9"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="UseSystemFocusVisuals" Value="True"/>
@@ -165,7 +168,8 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="CornerRadius" Value="20"/>
         <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="Padding" Value="12,6"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Padding" Value="14,8"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="UseSystemFocusVisuals" Value="True"/>
@@ -188,24 +192,26 @@
     <!--  Override AccentButtonStyle as MD3 Filled Primary Pill  -->
     <Style x:Key="AccentButtonStyle" BasedOn="{StaticResource M3FilledButtonStyle}" TargetType="Button"/>
 
-    <!--  Global Implicit Button Style (MD3 Pill, non-destructive compact padding)  -->
+    <!--  Global Implicit Button Style (MD3 Tablet Pill, non-destructive compact floor)  -->
     <Style BasedOn="{StaticResource DefaultButtonStyle}" TargetType="Button">
         <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
         <Setter Property="Foreground" Value="{ThemeResource M3OnSurfaceBrush}"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="18"/>
-        <Setter Property="Padding" Value="12,6"/>
+        <Setter Property="CornerRadius" Value="20"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Padding" Value="14,7"/>
         <Setter Property="Template" Value="{StaticResource M3ButtonTemplate}"/>
     </Style>
 
-    <!--  Global Implicit ToggleButton Style (MD3 Filter/Tonal Chip Pill)  -->
+    <!--  Global Implicit ToggleButton Style (MD3 Tablet Filter/Tonal Chip Pill)  -->
     <Style BasedOn="{StaticResource DefaultToggleButtonStyle}" TargetType="ToggleButton">
-        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="CornerRadius" Value="20"/>
         <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="MinHeight" Value="36"/>
         <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
         <Setter Property="Foreground" Value="{ThemeResource M3OnSurfaceBrush}"/>
-        <Setter Property="Padding" Value="12,6"/>
+        <Setter Property="Padding" Value="14,7"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
@@ -534,9 +540,10 @@
         </Setter>
     </Style>
 
-    <!--  Global Implicit Input Controls (MD3 Filled Field, 12px radius)  -->
+    <!--  Global Implicit Input Controls (MD3 Tablet Filled Field, 14px radius)  -->
     <Style BasedOn="{StaticResource DefaultTextBoxStyle}" TargetType="TextBox">
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="MinHeight" Value="38"/>
         <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
         <Setter Property="BorderBrush" Value="{ThemeResource M3OutlineVariantBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -544,7 +551,8 @@
     </Style>
 
     <Style BasedOn="{StaticResource DefaultPasswordBoxStyle}" TargetType="PasswordBox">
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="MinHeight" Value="38"/>
         <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
         <Setter Property="BorderBrush" Value="{ThemeResource M3OutlineVariantBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -552,7 +560,8 @@
     </Style>
 
     <Style BasedOn="{StaticResource DefaultComboBoxStyle}" TargetType="ComboBox">
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="MinHeight" Value="38"/>
         <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
         <Setter Property="BorderBrush" Value="{ThemeResource M3OutlineVariantBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -560,7 +569,7 @@
     </Style>
 
     <Style BasedOn="{StaticResource DefaultAutoSuggestBoxStyle}" TargetType="AutoSuggestBox">
-        <Setter Property="CornerRadius" Value="20"/>
+        <Setter Property="CornerRadius" Value="24"/>
     </Style>
 
     <Style BasedOn="{StaticResource DefaultCheckBoxStyle}" TargetType="CheckBox">
@@ -579,8 +588,8 @@
     <Style BasedOn="{StaticResource DefaultProgressBarStyle}" TargetType="ProgressBar">
         <Setter Property="Foreground" Value="{ThemeResource M3PrimaryBrush}"/>
         <Setter Property="Background" Value="{ThemeResource M3SecondaryContainerBrush}"/>
-        <Setter Property="CornerRadius" Value="4"/>
-        <Setter Property="MinHeight" Value="4"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="MinHeight" Value="6"/>
     </Style>
 
     <!--  Global Implicit ContentDialog (MD3 Dialog: 28px radius, tonal elevation)  -->

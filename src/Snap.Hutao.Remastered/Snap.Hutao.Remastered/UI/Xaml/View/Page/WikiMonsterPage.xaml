@@ -138,7 +138,7 @@
                 <RowDefinition Height="auto"/>
                 <RowDefinition/>
             </Grid.RowDefinitions>
-            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                 <Border Style="{ThemeResource AcrylicSecondaryBorderCardStyle}">
                     <CommandBar
                         BorderBrush="{x:Null}"
@@ -178,7 +178,7 @@
                 ContentTransitions="{ThemeResource EntranceThemeTransitions}"
                 Value="{x:Bind ItemsPanelSelector.Current, Mode=OneWay}">
                 <cwc:Case Value="List">
-                    <Border Margin="16,0,16,16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20,0,20,20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                             <SplitView
                                 DisplayMode="Inline"
@@ -270,7 +270,7 @@
                     </Border>
                 </cwc:Case>
                 <cwc:Case Value="Grid">
-                    <Border Margin="16,0,16,16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20,0,20,20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                             <GridView
                                 Padding="16,16,4,4"

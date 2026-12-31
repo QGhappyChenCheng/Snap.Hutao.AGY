@@ -845,7 +845,7 @@
                             </CommandBar>
                         </Pivot.RightHeader>
                         <PivotItem Header="{shuxm:ResourceString Name=ViewPageCultivationCultivateEntry}" Tag="Entry">
-                            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                                 <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                                     <ScrollViewer Padding="16" HorizontalScrollBarVisibility="Disabled">
                                         <ItemsRepeater ItemTemplate="{StaticResource CultivateEntryTemplate}" ItemsSource="{x:Bind ViewModel.CultivateEntries, Mode=OneWay}">
@@ -854,9 +854,9 @@
                                             </mxi:Interaction.Behaviors>
                                             <ItemsRepeater.Layout>
                                                 <shuxcl:UniformStaggeredLayout
-                                                    MinColumnSpacing="12"
-                                                    MinItemWidth="300"
-                                                    MinRowSpacing="12"/>
+                                                    MinColumnSpacing="16"
+                                                    MinItemWidth="316"
+                                                    MinRowSpacing="16"/>
                                             </ItemsRepeater.Layout>
                                         </ItemsRepeater>
                                     </ScrollViewer>
@@ -864,16 +864,16 @@
                             </Border>
                         </PivotItem>
                         <PivotItem Header="{shuxm:ResourceString Name=ViewPageCultivationMaterialStatistics}" Tag="Statistics">
-                            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                                 <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                                     <ScrollViewer Padding="16" HorizontalScrollBarVisibility="Disabled">
                                         <ItemsControl ItemTemplate="{StaticResource StatisticsItemTemplate}" ItemsSource="{x:Bind ViewModel.StatisticsItems, Mode=OneWay}">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate>
                                                     <shhuxcp:UniformPanel
-                                                        ColumnSpacing="12"
+                                                        ColumnSpacing="16"
                                                         MinItemWidth="240"
-                                                        RowSpacing="12"/>
+                                                        RowSpacing="16"/>
                                                 </ItemsPanelTemplate>
                                             </ItemsControl.ItemsPanel>
                                         </ItemsControl>
@@ -885,7 +885,7 @@
                 </shuxc:StandardView>
             </PivotItem>
             <PivotItem Header="{shuxm:ResourceString Name=ViewPageCultivationInventoryItem}">
-                <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                     <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                         <GridView
                             Padding="16,16,10,10"

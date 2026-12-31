@@ -64,14 +64,14 @@
             <shuxc:ScrollViewerHelper.RightPanel>
                 <Border
                     x:Name="ScrollViewerRightPanel"
-                    Width="400"
-                    Margin="0,16,16,16"
+                    Width="380"
+                    Margin="0,20,20,20"
                     VerticalAlignment="Top"
                     cw:Effects.Shadow="{ThemeResource CompatCardShadow}"
                     Visibility="Collapsed">
                     <Grid Style="{ThemeResource AcrylicGridCardStyle}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
-                            <StackPanel Padding="16" Spacing="{ThemeResource SettingsCardSpacing}">
+                            <StackPanel Padding="20" Spacing="8">
                                 <StackPanel.ChildrenTransitions>
                                     <EntranceThemeTransition FromVerticalOffset="50"/>
                                     <RepositionThemeTransition IsStaggeringEnabled="False"/>
@@ -211,7 +211,7 @@
             <Grid HorizontalAlignment="Stretch">
                 <StackPanel
                     Grid.Column="0"
-                    Padding="16"
+                    Padding="24,20,20,24"
                     Spacing="16">
                     <StackPanel.ChildrenTransitions>
                         <EntranceThemeTransition FromVerticalOffset="50"/>
@@ -220,7 +220,7 @@
 
                     <!--  关于  -->
                     <Border x:Name="ScrollViewerTopPanel" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
-                        <Border Padding="16" Style="{ThemeResource AcrylicBorderCardStyle}">
+                        <Border Padding="20" Style="{ThemeResource AcrylicBorderCardStyle}">
                             <StackPanel Spacing="{StaticResource SettingsCardSpacing}" Visibility="Visible">
                                 <StackPanel.ChildrenTransitions>
                                     <EntranceThemeTransition FromVerticalOffset="50"/>
@@ -1144,7 +1144,7 @@
             <VisualStateGroup>
                 <VisualState>
                     <VisualState.StateTriggers>
-                        <cw:ControlSizeTrigger MinWidth="1140" TargetElement="{x:Bind SettingPageGrid}"/>
+                        <cw:ControlSizeTrigger MinWidth="920" TargetElement="{x:Bind SettingPageGrid}"/>
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="ScrollViewerRightPanel.Visibility" Value="Visible"/>

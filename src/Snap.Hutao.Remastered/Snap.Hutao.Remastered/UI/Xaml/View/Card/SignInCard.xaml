@@ -91,9 +91,9 @@
     <Grid>
         <Grid Visibility="{x:Bind DataContext.IsInitialized, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
             <Grid
-                Padding="12"
-                CornerRadius="8"
-                RowSpacing="6">
+                Padding="16"
+                CornerRadius="20"
+                RowSpacing="8">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="auto"/>
                     <RowDefinition/>
@@ -101,8 +101,8 @@
                 </Grid.RowDefinitions>
                 <Grid
                     Grid.Row="0"
-                    Margin="-12"
-                    Padding="12"
+                    Margin="-16"
+                    Padding="16"
                     Canvas.ZIndex="1"
                     Style="{ThemeResource HomeCardOverlayGridStyle}">
                     <Grid

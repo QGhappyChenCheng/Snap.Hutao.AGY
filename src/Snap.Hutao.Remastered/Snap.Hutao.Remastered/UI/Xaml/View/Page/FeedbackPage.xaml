@@ -54,7 +54,7 @@
             PanePlacement="Right">
             <SplitView.Pane>
                 <ScrollViewer>
-                    <StackPanel Margin="16" Spacing="16">
+                    <StackPanel Margin="20" Spacing="16">
                         <StackPanel.ChildrenTransitions>
                             <EntranceThemeTransition FromVerticalOffset="50"/>
                             <RepositionThemeTransition IsStaggeringEnabled="False"/>

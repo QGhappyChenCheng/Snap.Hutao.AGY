@@ -265,8 +265,7 @@
         </StackPanel.Resources>
 
         <Button
-            MaxHeight="40"
-            Margin="4,0">
+            MinHeight="48">
             <Button.Content>
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -496,11 +495,12 @@
                 <Style BasedOn="{StaticResource DefaultButtonStyle}" TargetType="Button">
                     <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerBrush}"/>
                     <Setter Property="BorderThickness" Value="0"/>
-                    <Setter Property="CornerRadius" Value="16"/>
+                    <Setter Property="CornerRadius" Value="20"/>
                     <Setter Property="HorizontalAlignment" Value="Stretch"/>
                     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                    <Setter Property="Margin" Value="8,4"/>
-                    <Setter Property="Padding" Value="4"/>
+                    <Setter Property="Margin" Value="10,6"/>
+                    <Setter Property="MinHeight" Value="48"/>
+                    <Setter Property="Padding" Value="6"/>
                     <Setter Property="Template" Value="{StaticResource M3ButtonTemplate}"/>
                 </Style>
             </Button.Style>

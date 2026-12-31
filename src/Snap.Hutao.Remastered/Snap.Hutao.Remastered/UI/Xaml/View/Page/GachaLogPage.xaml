@@ -122,7 +122,7 @@
                         </Grid>
                         <TextBlock
                             Grid.Row="1"
-                            Margin="16"
+                            Margin="20"
                             HorizontalAlignment="Center"
                             Text="{shuxm:ResourceString Name=ViewPageGachaLogHutaoCloudNoEntryHint}"
                             Visibility="{x:Bind DataContext.HutaoCloudViewModel.UidOperations.Count, Converter={StaticResource Int32ToVisibilityRevertConverter}, Mode=OneWay}"/>
@@ -493,7 +493,7 @@
             </PivotItem>
 
             <PivotItem x:Name="PivotHistory" Header="{shuxm:ResourceString Name=ViewPageGachaLogPivotHistory}">
-                <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                     <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                         <SplitView
                             DisplayMode="Inline"
@@ -510,7 +510,7 @@
                                 <ScrollViewer>
                                     <StackPanel>
                                         <Border
-                                            Margin="16"
+                                            Margin="20"
                                             HorizontalAlignment="Left"
                                             cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                                             <Grid HorizontalAlignment="Center" Style="{StaticResource AcrylicGridCardStyle}">
@@ -570,7 +570,7 @@
             </PivotItem>
             <PivotItem x:Name="PivotAvatar" Header="{shuxm:ResourceString Name=ViewPageGachaLogPivotAvatar}">
                 <ScrollViewer>
-                    <StackPanel Margin="16,0,16,16">
+                    <StackPanel Margin="20,0,20,20">
                         <Border Margin="0,16,0,0" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                             <Border Padding="16,16,12,4" Style="{ThemeResource AcrylicBorderCardStyle}">
                                 <StackPanel Spacing="8">
@@ -619,7 +619,7 @@
             </PivotItem>
             <PivotItem x:Name="PivotWeapon" Header="{shuxm:ResourceString Name=ViewPageGachaLogPivotWeapon}">
                 <ScrollViewer>
-                    <StackPanel Margin="16,0,16,16">
+                    <StackPanel Margin="20,0,20,20">
                         <Border Margin="0,16,0,0" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                             <Border Padding="16,16,12,4" Style="{ThemeResource AcrylicBorderCardStyle}">
                                 <StackPanel Spacing="8">
@@ -682,7 +682,7 @@
             <PivotItem x:Name="PivotCountdown" Header="{shuxm:ResourceString Name=ViewPageGachaLogPivotCountdown}">
                 <Grid>
                     <shuxc:Loading
-                        Margin="16"
+                        Margin="20"
                         CornerRadius="{ThemeResource ControlCornerRadius}"
                         IsLoading="{x:Bind DataContext.WishCountdownViewModel.IsInitialized, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"
                         Style="{ThemeResource DefaultLoadingViewStyle}"/>
@@ -712,12 +712,12 @@
             <PivotItem x:Name="PivotStatistics" Header="{shuxm:ResourceString Name=ViewPageGachaLogPivotStatistics}">
                 <Grid>
                     <shuxc:Loading
-                        Margin="16"
+                        Margin="20"
                         CornerRadius="{ThemeResource ControlCornerRadius}"
                         IsLoading="{x:Bind DataContext.HutaoCloudStatisticsViewModel.IsInitialized, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"
                         Style="{ThemeResource DefaultLoadingViewStyle}"/>
                     <shuxcp:EqualPanel
-                        Margin="16"
+                        Margin="20"
                         Spacing="16"
                         Visibility="{x:Bind DataContext.HutaoCloudStatisticsViewModel.IsInitialized, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                         <mxi:Interaction.Behaviors>

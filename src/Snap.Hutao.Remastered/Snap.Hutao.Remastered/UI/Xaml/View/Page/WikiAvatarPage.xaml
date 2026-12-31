@@ -373,7 +373,7 @@
                 <RowDefinition Height="auto"/>
                 <RowDefinition/>
             </Grid.RowDefinitions>
-            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                 <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                     <CommandBar
                         Grid.Row="0"
@@ -419,7 +419,7 @@
                 ContentTransitions="{ThemeResource EntranceThemeTransitions}"
                 Value="{x:Bind ItemsPanelSelector.Current, Mode=OneWay}">
                 <cwc:Case Value="List">
-                    <Border Margin="16,0,16,16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20,0,20,20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                             <SplitView
                                 DisplayMode="Inline"
@@ -473,7 +473,7 @@
                                                         <ColumnDefinition Width="auto"/>
                                                         <ColumnDefinition/>
                                                     </Grid.ColumnDefinitions>
-                                                    <StackPanel Grid.Column="0" Margin="16">
+                                                    <StackPanel Grid.Column="0" Margin="20">
                                                         <Grid Margin="0,0,0,12" ColumnSpacing="8">
                                                             <Grid.ColumnDefinitions>
                                                                 <ColumnDefinition Width="auto"/>
@@ -506,7 +506,7 @@
                                                     <StackPanel
                                                         Grid.Row="0"
                                                         Grid.Column="1"
-                                                        Margin="16">
+                                                        Margin="20">
                                                         <StackPanel Margin="0,0,0,2" Orientation="Horizontal">
                                                             <TextBlock
                                                                 VerticalAlignment="Center"
@@ -610,7 +610,7 @@
                                                         Grid.Column="0"
                                                         Grid.ColumnSpan="2">
                                                         <ItemsControl
-                                                            Margin="16,0,16,16"
+                                                            Margin="20,0,20,20"
                                                             ItemTemplate="{StaticResource CultivationItemTemplate}"
                                                             ItemsSource="{x:Bind ViewModel.Avatars.CurrentItem.CultivationItemSource, Mode=OneWay}">
                                                             <ItemsControl.ItemsPanel>
@@ -891,7 +891,7 @@
 
                                                             <Grid
                                                                 Grid.Row="1"
-                                                                Margin="16"
+                                                                Margin="20"
                                                                 Padding="16"
                                                                 HorizontalAlignment="Stretch"
                                                                 VerticalAlignment="Bottom"
@@ -1103,7 +1103,7 @@
                     </Border>
                 </cwc:Case>
                 <cwc:Case Value="Grid">
-                    <Border Margin="16,0,16,16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20,0,20,20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                             <Grid Padding="16,16,4,-6">
                                 <StackPanel VerticalAlignment="Center" Visibility="{x:Bind ViewModel.Avatars.Count, Converter={StaticResource Int32ToVisibilityRevertConverter}, Mode=OneWay}">

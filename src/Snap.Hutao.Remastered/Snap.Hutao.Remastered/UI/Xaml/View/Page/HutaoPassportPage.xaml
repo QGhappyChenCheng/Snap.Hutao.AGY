@@ -21,9 +21,9 @@
     </mxi:Interaction.Behaviors>
 
     <ScrollViewer>
-        <StackPanel Padding="16" Spacing="16">
+        <StackPanel Padding="24,20,24,24" Spacing="20">
             <Border VerticalAlignment="Top" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
-                <Border Padding="16" Style="{ThemeResource AcrylicBorderCardStyle}">
+                <Border Padding="20" Style="{ThemeResource AcrylicBorderCardStyle}">
                     <StackPanel Spacing="{ThemeResource SettingsCardSpacing}">
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
                             <StackPanel Spacing="{ThemeResource SettingsCardSpacing}">
@@ -95,7 +95,7 @@
             </Border>
 
             <Border VerticalAlignment="Top" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
-                <Border Padding="16" Style="{ThemeResource AcrylicBorderCardStyle}">
+                <Border Padding="20" Style="{ThemeResource AcrylicBorderCardStyle}">
                     <StackPanel Spacing="{ThemeResource SettingsCardSpacing}">
                         <InfoBar
                             Title="{shuxm:ResourceString Name=ViewPageHutaoPassportGachaLogCloudHeader}"

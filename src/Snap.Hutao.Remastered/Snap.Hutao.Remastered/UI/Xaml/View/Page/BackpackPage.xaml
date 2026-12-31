@@ -505,7 +505,7 @@
             <!--  Filter bar  -->
             <Border
                 Grid.Row="0"
-                Margin="16"
+                Margin="20"
                 cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                 <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                     <Grid Margin="4,4" ColumnSpacing="4">
@@ -591,7 +591,7 @@
                 </Pivot.RightHeader>
 
                 <PivotItem Header="{shuxm:ResourceString Name=ViewPageBackpackCategoryWeapon}">
-                    <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Grid>
                             <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                                 <GridView
@@ -619,7 +619,7 @@
                     </Border>
                 </PivotItem>
                 <PivotItem Header="{shuxm:ResourceString Name=ViewPageBackpackCategoryReliquary}">
-                    <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Grid>
                             <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                                 <GridView
@@ -647,7 +647,7 @@
                     </Border>
                 </PivotItem>
                 <PivotItem Header="{shuxm:ResourceString Name=ViewPageBackpackCategoryUpgradeItem}">
-                    <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Grid>
                             <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                                 <GridView
@@ -675,7 +675,7 @@
                     </Border>
                 </PivotItem>
                 <PivotItem Header="{shuxm:ResourceString Name=ViewPageBackpackCategoryFood}">
-                    <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Grid>
                             <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                                 <GridView
@@ -703,7 +703,7 @@
                     </Border>
                 </PivotItem>
                 <PivotItem Header="{shuxm:ResourceString Name=ViewPageBackpackCategoryMaterial}">
-                    <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Grid>
                             <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                                 <GridView
@@ -731,7 +731,7 @@
                     </Border>
                 </PivotItem>
                 <PivotItem Header="{shuxm:ResourceString Name=ViewPageBackpackCategoryGadget}">
-                    <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Grid>
                             <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                                 <GridView
@@ -759,7 +759,7 @@
                     </Border>
                 </PivotItem>
                 <PivotItem Header="{shuxm:ResourceString Name=ViewPageBackpackCategoryQuest}">
-                    <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Grid>
                             <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                                 <GridView
@@ -787,7 +787,7 @@
                     </Border>
                 </PivotItem>
                 <PivotItem Header="{shuxm:ResourceString Name=ViewPageBackpackCategoryPreciousItem}">
-                    <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Grid>
                             <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                                 <GridView
@@ -815,7 +815,7 @@
                     </Border>
                 </PivotItem>
                 <!--<PivotItem Header="{shuxm:ResourceString Name=ViewPageBackpackCategoryFurniture}">
-                <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                     <Border
                         Style="{ThemeResource AcrylicBorderCardStyle}">
                         <GridView

@@ -65,7 +65,10 @@
 
         <DataTemplate x:Key="AnnouncementTemplate" x:DataType="shwhhca:Announcement">
             <ItemContainer cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
-                <Border Background="{ThemeResource SystemControlAcrylicElementMediumHighBrush}" Style="{StaticResource AcrylicBorderCardStyle}">
+                <Border
+                    Background="{ThemeResource M3SurfaceContainerBrush}"
+                    CornerRadius="20"
+                    Style="{StaticResource AcrylicBorderCardStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition/>
@@ -971,18 +974,22 @@
 
     <Grid>
         <ScrollViewer Padding="0" Style="{StaticResource DefaultScrollViewerStyle}">
-            <StackPanel Padding="16" Spacing="16">
+            <StackPanel Padding="24,20,24,24" Spacing="20">
                 <StackPanel.ChildrenTransitions>
                     <EntranceThemeTransition FromVerticalOffset="50"/>
                     <RepositionThemeTransition IsStaggeringEnabled="False"/>
                 </StackPanel.ChildrenTransitions>
                 <Border cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
-                    <Grid Style="{ThemeResource AcrylicGridCardStyle}">
+                    <Grid
+                        MinHeight="64"
+                        Padding="12,6"
+                        Style="{ThemeResource AcrylicGridCardStyle}">
                         <CommandBar DefaultLabelPosition="Right">
                             <CommandBar.Content>
                                 <TextBlock
-                                    Margin="12,12,0,0"
-                                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                                    Margin="12,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Style="{ThemeResource M3HeadlineSmallTextBlockStyle}"
                                     Text="{x:Bind DataContext.GreetingText, Mode=OneWay}"/>
                             </CommandBar.Content>
                             <AppBarButton
@@ -1051,14 +1058,14 @@
 
                 <Grid
                     x:Name="ActivityCalendarGrid"
-                    MaxHeight="354.6"
-                    Padding="8"
+                    MaxHeight="412"
+                    Padding="16"
                     x:FieldModifier="internal"
                     Style="{ThemeResource AcrylicGridCardStyle}"
                     Visibility="{x:Bind DataContext.IsActivityCalendarPresented, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
 
                     <!--  Placeholder shown while the activity calendar is loading  -->
-                    <Grid ColumnSpacing="8" Visibility="{x:Bind DataContext.ActivityCalendar, Converter={StaticResource EmptyObjectToVisibilityRevertConverter}, Mode=OneWay}">
+                    <Grid ColumnSpacing="16" Visibility="{x:Bind DataContext.ActivityCalendar, Converter={StaticResource EmptyObjectToVisibilityRevertConverter}, Mode=OneWay}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition/>
@@ -1096,7 +1103,7 @@
 
                     <!--  Activity calendar content  -->
                     <Grid
-                        ColumnSpacing="8"
+                        ColumnSpacing="16"
                         DataContext="{x:Bind DataContext.ActivityCalendar, Mode=OneWay}"
                         Visibility="{x:Bind DataContext.ActivityCalendar, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}">
                         <Grid.ColumnDefinitions>
@@ -1192,9 +1199,9 @@
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <shuxcp:UniformPanel
-                                                ColumnSpacing="8"
-                                                MinItemWidth="360"
-                                                RowSpacing="8"/>
+                                                ColumnSpacing="12"
+                                                MinItemWidth="340"
+                                                RowSpacing="12"/>
                                         </ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                 </ItemsControl>
@@ -1211,9 +1218,9 @@
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <shuxcp:UniformPanel
-                                ColumnSpacing="12"
-                                MinItemWidth="300"
-                                RowSpacing="12"/>
+                                ColumnSpacing="16"
+                                MinItemWidth="316"
+                                RowSpacing="16"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
@@ -1221,7 +1228,7 @@
                 <ScrollViewer>
                     <Pivot
                         x:Name="GameAnnouncementPivot"
-                        Margin="-16"
+                        Margin="-20,0,-20,0"
                         x:FieldModifier="internal"
                         Style="{ThemeResource CardPivotStyle}"
                         Transitions="{ThemeResource EntranceThemeTransitions}"

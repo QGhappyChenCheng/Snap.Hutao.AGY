@@ -152,8 +152,10 @@
     <shuxc:StandardView ShowCondition="{x:Bind DataContext.GamePathEntryValid.Value, Mode=OneWay}" Style="{ThemeResource DefaultStandardViewStyle}">
         <shuxc:StandardView.EmptyContent>
             <Border
-                Margin="128,0"
-                Padding="16"
+                MaxWidth="640"
+                Margin="24"
+                Padding="28"
+                HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Style="{ThemeResource AcrylicBorderCardStyle}">
                 <StackPanel
@@ -264,10 +266,11 @@
                         <AppBarSeparator/>
                     </CommandBar>
                     <dev:FillButton
-                        Margin="0,0,2,0"
+                        MinHeight="44"
+                        Margin="4,0,4,0"
                         Command="{x:Bind DataContext.LaunchCommand, Mode=OneWay}"
                         Content="{shuxm:ResourceString Name=ViewPageLaunchGameAction}"
-                        CornerRadius="{ThemeResource ControlCornerRadius}"
+                        CornerRadius="20"
                         Icon="{shuxm:FontIcon Glyph=&#xE7FC;}"
                         IsEnabled="{x:Bind shsg:LaunchOptions.IsGameRunning.Value, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"/>
                 </StackPanel>
@@ -275,7 +278,7 @@
 
             <PivotItem Header="{shuxm:ResourceString Name=ViewPageLaunchGameOptionsHeader}">
                 <ScrollViewer>
-                    <StackPanel Margin="16" Spacing="16">
+                    <StackPanel Margin="20" Spacing="16">
                         <StackPanel.ChildrenTransitions>
                             <EntranceThemeTransition FromVerticalOffset="50"/>
                             <RepositionThemeTransition IsStaggeringEnabled="False"/>
@@ -733,7 +736,7 @@
 
             <PivotItem Header="{shuxm:ResourceString Name=ViewPageLaunchGameAdvancedStartOptionsHeader}">
                 <ScrollViewer>
-                    <StackPanel Margin="16" Spacing="8">
+                    <StackPanel Margin="20" Spacing="12">
                         <StackPanel.ChildrenTransitions>
                             <EntranceThemeTransition FromVerticalOffset="50"/>
                             <RepositionThemeTransition IsStaggeringEnabled="False"/>
@@ -978,7 +981,7 @@
 
             <PivotItem Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandOptionsHeader}">
                 <Border
-                    Margin="16,16,16,0"
+                    Margin="20,16,20,20"
                     Padding="0"
                     cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                     <Grid x:Name="IslandOptionsGrid" Style="{ThemeResource AcrylicGridCardStyle}">

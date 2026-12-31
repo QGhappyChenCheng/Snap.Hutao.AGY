@@ -1,8 +1,8 @@
-name: Build Portable Release 1.0.0.261230
+name: Build Portable Release 1.0.100.261231
 
 on:
   push:
-    branches: [release/1.0.0.261230]
+    branches: [release/1.0.100.261231]
   workflow_dispatch:
 
 permissions:
@@ -14,10 +14,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 120
     env:
-      PORTABLE_VERSION: '1.0.0.261230'
-      RELEASE_TAG: 'v1.0.0.261230'
-      FULL_ZIP_NAME: 'Snap.Hutao.AGY-1.0.0.261230-Portable-Full-win-x64.zip'
-      UPDATE_ZIP_NAME: 'Snap.Hutao.AGY-1.0.0.261230-Portable-Update-win-x64.zip'
+      PORTABLE_VERSION: '1.0.100.261231'
+      RELEASE_TAG: 'v1.0.100.261231'
+      FULL_ZIP_NAME: 'Snap.Hutao.AGY-1.0.100.261231-Portable-Full-win-x64.zip'
+      UPDATE_ZIP_NAME: 'Snap.Hutao.AGY-1.0.100.261231-Portable-Update-win-x64.zip'
     steps:
       - name: Checkout release branch
         uses: actions/checkout@v7
@@ -154,7 +154,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem -LiteralPath $stageRoot -Depth 0 -Filter '*.pdb' -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
           Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $stageRoot 'LICENSE.txt') -Force
-          Copy-Item -LiteralPath 'docs/portable-1.0.0.261230.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
+          Copy-Item -LiteralPath 'docs/portable-1.0.100.261231.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
           Copy-Item -LiteralPath 'scripts/Prepare-OfflineContentDelivery.py' -Destination (Join-Path $stageRoot 'Prepare-OfflineContentDelivery.py') -Force
           Copy-Item -LiteralPath 'scripts/Update-Portable.cmd' -Destination (Join-Path $stageRoot 'Update-Portable.cmd') -Force
           [IO.File]::WriteAllText((Join-Path $stageRoot 'portable-version.txt'), $env:PORTABLE_VERSION, (New-Object System.Text.UTF8Encoding($false)))
@@ -434,22 +434,20 @@ jobs:
 
           $skippedNote = if ($env:IMG_SKIPPED) { $env:IMG_SKIPPED } else { '无' }
           $notes = @'
-          Built from branch **`release/1.0.0.261230`** of **`QGhappycc/Snap.Hutao.AGY`**, runtime version **`1.0.0.261230`** (Windows x64 Native AOT unpackaged portable build — **Material Design 3 Remaster**, intentionally **NOT** marked as `Latest`).
+          Built from branch **`release/1.0.100.261231`** of **`QGhappycc/Snap.Hutao.AGY`**, runtime version **`1.0.100.261231`** (Windows x64 Native AOT unpackaged portable build — **Android Tablet Material Design 3 Redesign**, intentionally **NOT** marked as `Latest`).
 
-          ### Original WinUI Backup
+          ### Preserved Releases & Backup
 
-          The pre-refactor WinUI 3 + LiquidGlass source (`0.1.6.261229` @ `79719bc5d`) is permanently backed up in this repository:
-          - Branch: **`winui-backup-0.1.6.261229`**
-          - Tag: **`backup-winui-0.1.6.261229`**
-          - Release `v0.1.6.261229` remains untouched as **`Latest`**.
+          - Initial MD3 Release **`v1.0.0.261230`** (`release/1.0.0.261230`) remains preserved on GitHub Releases.
+          - Primary WinUI 3 Release **`v0.1.7.261230`** (`release/0.1.7.261230`) remains **`Latest`**.
+          - Permanent WinUI backup refs (`winui-backup-0.1.6.261229`, `backup-winui-0.1.6.261229`) remain untouched.
 
-          ### Material Design 3 Remaster Highlights (`1.0.0.261230`)
+          ### Android Tablet Material Design 3 Redesign Highlights (`1.0.100.261231`)
 
-          - **Pure-BCL MD3 Dynamic Color Engine (`M3HctColorEngine`)**: 10 seed presets (Hutao Crimson default, System Accent, Dynamic Follow Wallpaper, and all 7 elements) with live hot-swap without restart and WCAG AA contrast verified (including worst-case compositing over pure white and black wallpapers).
-          - **Balanced Custom Backgrounds**: Preserves **Bing Daily Wallpaper**, **Official Launcher Background**, and **Custom Single Image / Folder**; removes double-opaque `ContentFrame` stacking, adds `WallpaperScrim` + subtle `CardBorder` hairline + **Visibility Balance slider (`55%–95%`, default `74%`)** so both wallpaper and UI remain crisp and legible.
-          - **Complete LiquidGlass Removal**: Removed `WinUI.LiquidGlass` and `WinUI.Composition.Hlsl` dependencies, deleted 20 legacy material/preview files, unwrapped all 22 `MaterialSwap` hosts, and migrated 70+ XAML views to pure native WinUI 3 controls.
-          - **MD3 Shape, Typography & Controls**: 5-level `SurfaceContainer` hierarchy replacing 1px borders, M3 shape scale (`16px` cards, `12px` inputs/nested cards, `20px` pill buttons/nav selection, `28px` dialogs), preserved `MiSans` + `Cascadia Mono`, and global implicit MD3 styles including a 48x28 MD3 `ToggleSwitch`.
-          - **Shell Polish**: 48px `TitleBar` with pill status chips, `SurfaceContainerLow` navigation pane, rounded `16px` `Surface` content canvas, and MD3 theme controls in Settings.
+          - **Adaptive Navigation Rail ↔ Drawer Shell**: Opens in a 76px compact Navigation Rail (expandable to a 268px Navigation Drawer via the menu button), paired with a 56px Top App Bar, larger pill status chips, a `1240×780` default landscape window, and a 24px floating workspace canvas (`ContentFrame`) over your wallpaper.
+          - **Tablet M3 Design Tokens & Controls**: Upgraded shape scale (`24px` primary panes & search bars, `20px` home cards, `16px` nested cards, `14px` inputs, `28px` dialogs), `40px` pill action buttons, `6px` linear progress bars, `56px` floating tab headers (`CardPivotStyle`), `60px` Settings rows, expanded List-Detail panes (`260 / 312 / 360px`), and pure tonal solid-color 20px `InfoBar` banners.
+          - **Full Page Layout Redesign**: Refreshed Home greeting hero bar, spacious Activity Calendar, all 7 dashboard cards (`20px` radius, `16px/8px` spacing), Two-Pane Settings enabled at **≥ 920px**, responsive centered Launch Game onboarding + 44px CTA, and unified `20px/16px` outer layout rhythm across all 15 tracker and wiki pages.
+          - **Retained MD3 Core Features**: 10 live dynamic color presets (`M3HctColorEngine`, including Hutao Crimson, System Accent, Follow Wallpaper, and all 7 elements) + **Bing Daily Wallpaper**, **Official Launcher Background**, and **Custom Single Image / Folder** with adaptive `WallpaperScrim` and **55%–95% card opacity balance slider**.
 
           ### Package Downloads & Offline Assets
 
@@ -466,22 +464,20 @@ jobs:
 
           ---
 
-          基于 **`QGhappycc/Snap.Hutao.AGY`** 的 **`release/1.0.0.261230` 分支**构建，运行时版本号 **`1.0.0.261230`**（Windows x64 Native AOT 免安装便携版 — **Material Design 3 重制版**，当前**未设为 `Latest`**）。
+          基于 **`QGhappycc/Snap.Hutao.AGY`** 的 **`release/1.0.100.261231` 分支**构建，运行时版本号 **`1.0.100.261231`**（Windows x64 Native AOT 免安装便携版 — **按安卓平板 Material Design 3 规范全面重构排版**，当前**未设为 `Latest`**）。
 
-          ### 原版 WinUI 备份说明
+          ### 历史版本与主线保留说明
 
-          重构前的原版 WinUI 3 + LiquidGlass 源码（`0.1.6.261229` @ `79719bc5d`）已永久备份在本仓库：
-          - 备份分支：**`winui-backup-0.1.6.261229`**
-          - 备份标签：**`backup-winui-0.1.6.261229`**
-          - 原 Release `v0.1.6.261229` 保持不变并继续作为 **`Latest`**。
+          - MD3 首个版本 **`v1.0.0.261230`**（`release/1.0.0.261230`）在 GitHub Releases 完整保留，未被删除或覆盖。
+          - AGY 原版主线 **`v0.1.7.261230`**（`release/0.1.7.261230`）保持作为 **`Latest`**。
+          - 永久 WinUI 备份引用（`winui-backup-0.1.6.261229`、`backup-winui-0.1.6.261229`）未做任何改动。
 
-          ### 本版核心更新（`1.0.0.261230`）
+          ### 本版核心更新（`1.0.100.261231`）
 
-          - **纯 C# MD3 动态取色引擎（`M3HctColorEngine`）**：内置 10 套主题种子色预设（胡桃绯红默认、跟随系统主题色、跟随当前壁纸取色及七元素色），无重启热刷新，浅色/深色及极端纯白/纯黑壁纸叠加对比度全部通过 WCAG AA 测试。
-          - **自定义背景与可见度平衡**：完整保留 **Bing 每日壁纸**、**官方背景** 与 **自定义单张图片 / 文件夹**；移除 `ContentFrame` 双层不透明遮挡，新增柔和 `WallpaperScrim` 遮罩、细微 `CardBorder` 边框与 **壁纸与卡片可见度平衡滑块（55%–95%，默认 74%）**，更换任意明暗图片时背景与 UI 双方均可保持清晰可见。
-          - **彻底移除 LiquidGlass 包袱**：移除 `WinUI.LiquidGlass` 与 `WinUI.Composition.Hlsl` 依赖，删除 20 个旧材质/预览文件，解包全部 22 处 `MaterialSwap`，70+ XAML 视图全面迁移为原生 WinUI 3 控件。
-          - **MD3 形状、排版与全局控件体系**：五级 `SurfaceContainer` 色调层级取代 1px 描边，`16/12/20/28px` 圆角体系，保留 `MiSans` + `Cascadia Mono`，重写全局隐式 MD3 控件模板（含 48x28 MD3 `ToggleSwitch`、Filled/Tonal/Outlined/Text/Icon 胶囊按钮、`ContentDialog` 等）。
-          - **壳层视觉升级**：48px `TitleBar` + 胶囊状态 Chip、`SurfaceContainerLow` 导航栏、圆角 `16px` `Surface` 主内容画布，以及设置页外观区新增 MD3 主题色与壁纸融合开关。
+          - **平板自适应导航壳层（Navigation Rail ↔ Drawer）**：默认以 76px 紧凑侧边导航轨道启动（可通过菜单按钮展开为 268px 抽屉），配合 56px 顶部栏与更大的胶囊状态 Chip、`1240×780` 默认横屏比例、以及 `24px` 悬浮圆角主画布。
+          - **全局平板 M3 令牌与组件规范**：升级圆角层级（主面板与搜索栏 `24px`、首页卡片 `20px`、次级卡片 `16px`、输入框 `14px`、对话框 `28px`）、`40px` 胶囊按钮、`6px` 线性进度条、`56px` 悬浮顶部标签栏、`60px` 设置行高、加宽列表-详情窗格（`260 / 312 / 360px`），并将 `InfoBar` 升级为纯 MD3 语义色调 `20px` 圆角横幅。
+          - **全部核心页面全面排版重构**：首页大标题欢迎语栏与宽松活动日历、7 张仪表盘卡片（`20px` 圆角 / `16px` 内边距）、双栏设置页阈值降至 **`920px`**、启动游戏页自适应引导卡片与 `44px` 启动按钮，以及其余 15 个数据/百科/工具页统一 `20px/16px` 空间节奏。
+          - **完整保留动态取色与自定义背景**：保留 10 套动态主题色预设（免重启热刷新），保留 **Bing 每日壁纸**、**官方背景** 与 **自定义单图 / 文件夹**，配合 `WallpaperScrim` 与 **55%–95% 可见度平衡滑块**。
 
           ### 下载文件与离线资源
 
@@ -514,7 +510,7 @@ jobs:
             if ($LASTEXITCODE -eq 0) { $exists = $true }
           } catch {}
 
-          $releaseTitle = "Hutao Material Disign 3 重制版"
+          $releaseTitle = "Hutao Material Design 3 平板重构版 (1.0.100.261231)"
           if ($exists) {
             Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes (non-latest)..."
             gh release upload $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
@@ -524,16 +520,25 @@ jobs:
           } else {
             gh release create $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath `
               -R $env:GITHUB_REPOSITORY `
-              --target 'release/1.0.0.261230' `
+              --target 'release/1.0.100.261231' `
               --title $releaseTitle `
               --notes-file $notesPath `
               --latest=false
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-          # Verify non-latest requirement and that v0.1.6.261229 stays Latest
-          $latestTag = gh release list -R $env:GITHUB_REPOSITORY --limit 20 --json tagName,isLatest --jq '.[] | select(.isLatest == true) | .tagName'
-          Write-Host "Verify: Current Latest release tag = $latestTag"
-          if ($latestTag -eq $env:RELEASE_TAG) {
-            throw "$env:RELEASE_TAG was unexpectedly marked as Latest!"
+          # Verify non-latest requirement, preserved v1.0.0.261230, and primary Latest v0.1.7.261230
+          $releases = gh release list -R $env:GITHUB_REPOSITORY --limit 20 --json tagName,isLatest | ConvertFrom-Json
+          $newRel = $releases | Where-Object { $_.tagName -eq $env:RELEASE_TAG }
+          if (-not $newRel -or $newRel.isLatest) {
+            throw "$env:RELEASE_TAG missing or unexpectedly marked as Latest!"
           }
+          $firstMd3 = $releases | Where-Object { $_.tagName -eq 'v1.0.0.261230' }
+          if (-not $firstMd3 -or $firstMd3.isLatest) {
+            throw 'Expected v1.0.0.261230 to remain present and non-Latest!'
+          }
+          $primary = $releases | Where-Object { $_.tagName -eq 'v0.1.7.261230' }
+          if (-not $primary -or -not $primary.isLatest) {
+            throw 'Expected v0.1.7.261230 to remain Latest!'
+          }
+          Write-Host "Verified: v0.1.7.261230=Latest, v1.0.0.261230=non-Latest (preserved), $env:RELEASE_TAG=non-Latest."

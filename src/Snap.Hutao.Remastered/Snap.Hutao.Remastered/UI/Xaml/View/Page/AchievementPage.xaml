@@ -283,7 +283,7 @@
                 <RowDefinition/>
             </Grid.RowDefinitions>
 
-            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                 <Grid Style="{ThemeResource AcrylicSecondaryGridCardStyle}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="{StaticResource CompatGridLength}"/>
@@ -400,7 +400,7 @@
 
             <Border
                 Grid.Row="1"
-                Margin="16,0,16,16"
+                Margin="20,0,20,20"
                 cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                 <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                     <cwc:SwitchPresenter ContentTransitions="{StaticResource EntranceThemeTransitions}" Value="{x:Bind ItemsPanelSelector.Current, Mode=OneWay}">

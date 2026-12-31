@@ -73,7 +73,7 @@ public sealed partial class MainWindow : Microsoft.UI.Xaml.Window,
         Control.Theme.Material3.M3ThemeManager.Initialize(appOptions);
     }
 
-    public SizeInt32 InitSize { get => ScaledSizeInt32.CreateForWindow(1200, 741, this); }
+    public SizeInt32 InitSize { get => ScaledSizeInt32.CreateForWindow(1240, 780, this); }
 
     public FrameworkElement TitleBarCaptionAccess { get => MainView.TitleBar; }
 

@@ -39,7 +39,7 @@
         <Grid Visibility="{x:Bind DataContext.IsInitialized, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
             <Grid Visibility="{x:Bind DataContext.Ledger, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}">
                 <Grid
-                    Margin="12"
+                    Margin="16"
                     DataContext="{x:Bind DataContext.Ledger, Mode=OneWay}"
                     RowSpacing="8">
                     <Grid.RowDefinitions>

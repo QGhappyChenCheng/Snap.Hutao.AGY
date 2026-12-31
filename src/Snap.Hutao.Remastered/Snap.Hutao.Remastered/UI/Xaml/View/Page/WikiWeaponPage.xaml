@@ -194,7 +194,7 @@
                 <RowDefinition Height="auto"/>
                 <RowDefinition/>
             </Grid.RowDefinitions>
-            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                 <Border Style="{ThemeResource AcrylicSecondaryBorderCardStyle}">
                     <CommandBar
                         BorderBrush="{x:Null}"
@@ -240,7 +240,7 @@
                 ContentTransitions="{ThemeResource EntranceThemeTransitions}"
                 Value="{x:Bind ItemsPanelSelector.Current, Mode=OneWay}">
                 <cwc:Case Value="List">
-                    <Border Margin="16,0,16,16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20,0,20,20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                             <SplitView
                                 DisplayMode="Inline"
@@ -303,7 +303,7 @@
                                                             </Grid>
                                                             <ScrollViewer
                                                                 Grid.Column="0"
-                                                                Margin="16"
+                                                                Margin="20"
                                                                 VerticalScrollBarVisibility="Hidden">
                                                                 <StackPanel Spacing="16">
                                                                     <shuxcc:VerticalCard>
@@ -334,7 +334,7 @@
                                                             </ScrollViewer>
                                                             <TextBlock
                                                                 Grid.Column="1"
-                                                                Margin="16"
+                                                                Margin="20"
                                                                 HorizontalAlignment="Right"
                                                                 VerticalAlignment="Bottom"
                                                                 Style="{StaticResource SubtitleTextBlockStyle}"
@@ -418,7 +418,7 @@
                     </Border>
                 </cwc:Case>
                 <cwc:Case Value="Grid">
-                    <Border Margin="16,0,16,16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20,0,20,20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                             <Grid Padding="16,16,4,-6">
                                 <StackPanel VerticalAlignment="Center" Visibility="{x:Bind DataContext.Weapons.Count, Converter={StaticResource Int32ToVisibilityRevertConverter}, Mode=OneWay}">

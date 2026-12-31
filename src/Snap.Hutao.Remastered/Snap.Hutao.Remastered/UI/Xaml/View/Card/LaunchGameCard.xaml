@@ -28,10 +28,10 @@
     <mxi:Interaction.Behaviors>
         <shuxb:InvokeCommandOnLoadedBehavior Command="{x:Bind DataContext.LoadCommand, Mode=OneWay}"/>
     </mxi:Interaction.Behaviors>
-    <Grid CornerRadius="{ThemeResource ControlCornerRadius}">
+    <Grid CornerRadius="20">
         <Grid
-            Margin="12"
-            RowSpacing="6"
+            Margin="16"
+            RowSpacing="8"
             Visibility="{x:Bind DataContext.IsInitialized, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
 
             <Grid.RowDefinitions>

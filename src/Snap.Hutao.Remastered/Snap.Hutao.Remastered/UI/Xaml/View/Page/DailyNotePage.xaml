@@ -465,7 +465,7 @@
             <RowDefinition/>
         </Grid.RowDefinitions>
 
-        <Border Margin="16,16,16,0" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+        <Border Margin="20,16,20,0" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
             <Border Style="{ThemeResource AcrylicSecondaryBorderCardStyle}">
                 <CommandBar DefaultLabelPosition="Right">
                     <AppBarButton
@@ -690,15 +690,15 @@
 
         <ScrollView Grid.Row="1">
             <ItemsControl
-                Margin="16"
+                Margin="20"
                 ItemTemplate="{StaticResource DailyNoteEntryTemplate}"
                 ItemsSource="{x:Bind ViewModel.DailyNoteEntries, Mode=OneWay}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <shuxcp:UniformStaggeredPanel
-                            ColumnSpacing="12"
-                            MinItemWidth="300"
-                            RowSpacing="12"/>
+                            ColumnSpacing="16"
+                            MinItemWidth="316"
+                            RowSpacing="16"/>
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
             </ItemsControl>

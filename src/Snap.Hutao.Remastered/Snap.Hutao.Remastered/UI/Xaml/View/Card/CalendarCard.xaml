@@ -65,8 +65,8 @@
     </mxi:Interaction.Behaviors>
 
     <Grid
-        Padding="12"
-        RowSpacing="6"
+        Padding="16"
+        RowSpacing="8"
         Visibility="{x:Bind DataContext.IsInitialized, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
         <Grid.RowDefinitions>
             <RowDefinition Height="auto"/>

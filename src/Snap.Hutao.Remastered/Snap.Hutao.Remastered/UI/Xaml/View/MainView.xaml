@@ -27,8 +27,10 @@
     <UserControl.Resources>
         <!--  ReSharper disable Xaml.RedundantResource  -->
         <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
-        <CornerRadius x:Key="NavigationViewContentGridCornerRadius">16,0,0,0</CornerRadius>
+        <CornerRadius x:Key="NavigationViewContentGridCornerRadius">24</CornerRadius>
         <x:Double x:Key="NavigationViewItemOnLeftIconBoxHeight">24</x:Double>
+        <x:Double x:Key="NavigationViewItemOnLeftMinHeight">48</x:Double>
+        <x:Double x:Key="NavigationViewItemHeaderMinHeight">36</x:Double>
         <!--  ReSharper restore Xaml.RedundantResource  -->
         <shuxdcs:BackdropTypeToOpacityConverter x:Key="BackdropTypeToOpacityConverter"/>
     </UserControl.Resources>
@@ -83,8 +85,8 @@
                 IsBackButtonVisible="{x:Bind ContentFrame.CanGoBack, Mode=OneWay}"
                 IsPaneToggleButtonVisible="True">
                 <TitleBar.Resources>
-                    <x:Double x:Key="TitleBarCompactHeight">48</x:Double>
-                    <x:Double x:Key="TitleBarExpandedHeight">48</x:Double>
+                    <x:Double x:Key="TitleBarCompactHeight">56</x:Double>
+                    <x:Double x:Key="TitleBarExpandedHeight">56</x:Double>
                     <x:Double x:Key="TitleBarMinDragRegionWidth">0</x:Double>
                 </TitleBar.Resources>
                 <mxi:Interaction.Behaviors>
@@ -93,12 +95,12 @@
                 <TitleBar.RightHeader>
                     <StackPanel
                         Grid.Column="1"
-                        Margin="0,0,6,0"
+                        Margin="0,0,12,0"
                         Orientation="Horizontal"
-                        Spacing="6">
+                        Spacing="8">
 
                         <Button
-                            Padding="6"
+                            Padding="10,6"
                             Command="{x:Bind DataContext.InvertAppThemeCommand, Mode=OneWay}"
                             Content="[Dev] Invert Theme"
                             Style="{ThemeResource SettingButtonStyle}"
@@ -106,7 +108,8 @@
 
                         <Button
                             x:Name="OfflineConnectionPresenter"
-                            Padding="12,6"
+                            MinHeight="36"
+                            Padding="14,6"
                             AutomationProperties.Name="{shuxm:ResourceString Name=RepositoryServerReconnect}"
                             Background="{ThemeResource M3ErrorContainerBrush}"
                             BorderThickness="0"
@@ -116,12 +119,13 @@
                             IsEnabled="{x:Bind DataContext.RepositoryCatalog.CanReconnect, Mode=OneWay}"
                             ToolTipService.ToolTip="{shuxm:ResourceString Name=RepositoryServerReconnect}"
                             Visibility="{x:Bind DataContext.RepositoryCatalog.IsOffline, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon FontSize="14" Glyph="&#xE72C;"/>
                                 <TextBlock Text="{x:Bind DataContext.RepositoryCatalog.ConnectionStatus, Mode=OneWay}"/>
                             </StackPanel>
                         </Button>
                         <Button
+                            MinHeight="36"
                             Padding="0"
                             HorizontalContentAlignment="Stretch"
                             VerticalContentAlignment="Stretch"
@@ -158,7 +162,7 @@
                                 </Storyboard>
                             </Button.Resources>
                             <Button.Content>
-                                <Border Padding="16,6">
+                                <Border Padding="16,8">
                                     <Border.Background>
                                         <SolidColorBrush Color="{ThemeResource ControlFillColorTransparent}"/>
                                     </Border.Background>
@@ -166,7 +170,7 @@
                                         <shuxb:FocusAnimationBehavior Storyboard="{StaticResource FocusStoryBoard}" Watch="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.NotifyToken, Mode=OneWay}"/>
                                         <shuxb:FocusAnimationBehavior Storyboard="{StaticResource FocusStoryBoard}" Watch="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.NotifyToken, Mode=OneWay}"/>
                                     </mxi:Interaction.Behaviors>
-                                    <Grid ColumnSpacing="4">
+                                    <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
@@ -285,12 +289,14 @@
                 Grid.Row="1"
                 Margin="0,0,0,0"
                 shuxc:NavigationViewHelper.PaneCornerRadius="0"
-                CompactPaneLength="56"
+                CompactModeThresholdWidth="640"
+                CompactPaneLength="76"
+                ExpandedModeThresholdWidth="1280"
                 IsBackButtonVisible="Collapsed"
                 IsEnabled="{Binding ElementName=ContentFrame, Path=Content.DataContext.IsInitialized, Mode=OneWay}"
-                IsPaneOpen="True"
+                IsPaneOpen="False"
                 IsPaneToggleButtonVisible="False"
-                OpenPaneLength="232"
+                OpenPaneLength="268"
                 PaneDisplayMode="Auto"
                 UseLayoutRounding="False">
                 <mxi:Interaction.Behaviors>
@@ -391,13 +397,14 @@
 
                 <Frame
                     x:Name="ContentFrame"
+                    Margin="0,4,12,12"
                     x:FieldModifier="Public"
                     Background="Transparent"
                     ContentTransitions="{StaticResource NavigationThemeTransitions}"
-                    CornerRadius="16,0,0,0"/>
+                    CornerRadius="24"/>
             </NavigationView>
         </Grid>
 
-        <shuxv:InfoBarView Margin="0,48,0,0" VerticalAlignment="Stretch"/>
+        <shuxv:InfoBarView Margin="0,56,0,0" VerticalAlignment="Stretch"/>
     </Grid>
 </UserControl>

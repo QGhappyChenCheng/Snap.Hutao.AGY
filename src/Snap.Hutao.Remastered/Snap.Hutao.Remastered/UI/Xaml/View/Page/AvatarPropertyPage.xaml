@@ -675,7 +675,7 @@
                 <RowDefinition/>
             </Grid.RowDefinitions>
 
-            <Border Margin="16,16,16,0" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+            <Border Margin="20,16,20,0" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                 <Border Style="{ThemeResource AcrylicSecondaryBorderCardStyle}">
                     <CommandBar Grid.Row="0" DefaultLabelPosition="Right">
                         <CommandBar.Content>
@@ -836,7 +836,7 @@
                                         <ScrollViewer shuxc:ScrollViewerHelper.ScrollToTopAssociatedObject="{x:Bind DataContext.Summary.Avatars.CurrentItem, Mode=OneWay}" Visibility="{x:Bind DataContext.Summary.Avatars.CurrentItem, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}">
                                             <StackPanel
                                                 MaxWidth="800"
-                                                Margin="16"
+                                                Margin="20"
                                                 HorizontalAlignment="Left"
                                                 Spacing="16">
                                                 <StackPanel.ChildrenTransitions>
@@ -882,7 +882,7 @@
                                                         <StackPanel
                                                             Grid.Row="0"
                                                             Grid.Column="0"
-                                                            Margin="16"
+                                                            Margin="20"
                                                             HorizontalAlignment="Left"
                                                             VerticalAlignment="Top">
                                                             <Grid HorizontalAlignment="Left">
@@ -1018,7 +1018,7 @@
                                                             Grid.Row="0"
                                                             Grid.RowSpan="2"
                                                             Grid.Column="1"
-                                                            Margin="16"
+                                                            Margin="20"
                                                             VerticalAlignment="Bottom"
                                                             ItemTemplate="{StaticResource AvatarSkillTemplate}"
                                                             ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Summary.Avatars.CurrentItem.Skills, DataContext.Summary.Avatars.CurrentItem.Skills.IsDefaultOrEmpty), Mode=OneWay}"/>
@@ -1026,7 +1026,7 @@
                                                         <ItemsControl
                                                             Grid.Row="1"
                                                             Grid.Column="0"
-                                                            Margin="16"
+                                                            Margin="20"
                                                             ItemTemplate="{StaticResource AvatarConstellationTemplate}"
                                                             ItemsPanel="{StaticResource HorizontalStackPanelSpacing0Template}"
                                                             ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Summary.Avatars.CurrentItem.Constellations, DataContext.Summary.Avatars.CurrentItem.Constellations.IsDefaultOrEmpty), Mode=OneWay}"/>

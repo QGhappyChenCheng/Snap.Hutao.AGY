@@ -209,7 +209,7 @@
                 <clw:Shimmer IsActive="{x:Bind DataContext.IsInitialized, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"/>
             </shuxc:StandardView.EmptyContent>
 
-            <Grid Margin="16">
+            <Grid Margin="20">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
