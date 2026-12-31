@@ -1,0 +1,16 @@
+{
+  "primary": {
+    "id": 2026123102,
+    "unixTime": 1798691400,
+    "title": "Snap.Hutao.AGY 下游分支说明",
+    "content": "本版本为下游分支版本，采用 AGY Gemini 维护更新，原神 7.3 版本期间可常规使用，后续版本将持续维护帧率解锁并探索兼容方案。如需体验 Material Design 3 重制版，可点击下方链接前往 GitHub Releases 页面下载体验。",
+    "link": "https://github.com/QGhappycc/Snap.Hutao.AGY/releases"
+  },
+  "md3": {
+    "id": 2026123102,
+    "unixTime": 1798691400,
+    "title": "Hutao Material Design 3 重制版说明",
+    "content": "本版本为 Material Design 3 重制版，采用 AGY Gemini 维护更新，原神 7.3 版本期间可常规使用，后续版本将持续维护帧率解锁并探索兼容方案。如需使用经典原版或查看历史版本，可点击下方链接前往 GitHub Releases 页面下载。",
+    "link": "https://github.com/QGhappycc/Snap.Hutao.AGY/releases"
+  }
+}
