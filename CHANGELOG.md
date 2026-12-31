@@ -10,17 +10,39 @@
 
 ---
 
+## v0.1.8.261231 (Primary WinUI 3 / `Latest`)
+
+### English
+
+- **Startup Update Prompt Fix & Track Isolation**:
+  - Fixed `Snap.Hutao.Portable.exe` reading a hardcoded legacy version that caused false update prompts even after upgrading to the latest release.
+  - Isolated update checks across the launcher, `Update-Portable.cmd`, and in-app **Check Update** so Original and MD3 editions only update within their own tracks.
+- **Hot-Updatable Home Notice**:
+  - Home-page banner announcement now fetches live updates from `res/notices.json` on `main` with instant offline fallback and cleaner user-facing copy (no internal versioning rules).
+
+### 中文
+
+- **启动更新弹窗修复与双轨更新隔离**：
+  - 修复 `Snap.Hutao.Portable.exe` 读取硬编码旧版本号导致更新到最新后仍反复弹窗提示更新的问题。
+  - 统一启动器、`Update-Portable.cmd` 与设置页**检查更新**的双轨过滤逻辑，原版与 MD3 重制版互不干扰。
+- **首页长条公告热更新**：
+  - 首页顶部公告支持通过仓库 `res/notices.json` 在线热更新（离线自动回退至内置文案），并精简文案移除内部版本规则。
+
+---
+
 ## v1.0.100.261231 — Hutao Material Design 3 重制版 v1.0.100.261231 (Non-`Latest`)
 
 ### English
 
 - Updated Material Design 3 interface layout and styling while retaining dynamic color presets and custom wallpaper settings (`Bing`, `Official`, and local single image / folder with visibility balance slider).
-- Both `v1.0.0.261230` and primary `Latest` `v0.1.7.261230` remain preserved on Releases.
+- Fixed startup launcher version detection, isolated MD3 updates to the MD3 track (never prompting to switch to `0.1.x`), and enabled hot-updatable home announcements via `res/notices.json`.
+- Both `v1.0.0.261230` and primary `Latest` releases remain preserved on Releases.
 
 ### 中文
 
 - 更新 Material Design 3 界面布局与视觉样式，完整保留动态主题色预设与自定义壁纸功能（Bing 每日壁纸、官方背景、自定义单张图片 / 文件夹及可见度平衡滑块）。
-- 前一版本 `v1.0.0.261230` 与原版主线 `Latest`（`v0.1.7.261230`）均完整保留。
+- 修复启动器版本检测，将 MD3 更新严格隔离在 MD3 轨道内（不再误提示更新到原版主线），并接入 `res/notices.json` 首页公告热更新。
+- 前一版本 `v1.0.0.261230` 与原版主线 `Latest` 均完整保留。
 
 ---
 
