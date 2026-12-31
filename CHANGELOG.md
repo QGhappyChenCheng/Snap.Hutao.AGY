@@ -10,6 +10,32 @@
 
 ---
 
+## v1.0.100.261231 (MD3 Tablet Redesign / Non-`Latest`)
+
+### English
+
+- **Android Tablet Material Design 3 Shell & Navigation**:
+  - Redesigned the shell around an adaptive **76px Navigation Rail ↔ 268px Navigation Drawer** (`IsNavPaneOpen` defaults to `false`), **56px Top App Bar** with larger pill status chips, `1240×780` default landscape window size, and a **24px floating workspace viewport** (`ContentFrame`) over your custom wallpaper.
+  - Updated the footer account button (`UserView`) to fit both rail and drawer ergonomics (`20px` radius, `48px` min height).
+- **Tablet M3 Design Tokens & Global Controls**:
+  - Upgraded shape scale (`24px` primary panes & search bars, `20px` home cards, `16px` nested cards, `14px` inputs, `28px` dialogs), `40px` pill buttons, `6px` linear progress bars, `56px` floating tab bars (`CardPivotStyle`), `60px` Settings rows, expanded List-Detail panes (`260 / 312 / 360px`), and solid tonal `20px` `InfoBar` banners across all four theme dictionaries.
+- **Full Page Layout Redesign & Preserved Releases**:
+  - Refreshed Home greeting hero bar, Activity Calendar, all 7 dashboard cards (`20px` radius, `16px/8px` spacing), Two-Pane Settings enabled at `≥ 920px`, responsive centered Launch Game onboarding + `44px` launch CTA, and unified `20px/16px` outer layout rhythm across all 15 tracker, wiki, and tool pages.
+  - Retained all `v1.0.0.261230` dynamic color presets and balanced custom wallpaper controls. Both `v1.0.0.261230` and primary `Latest` `v0.1.7.261230` remain preserved on Releases.
+
+### 中文
+
+- **安卓平板 Material Design 3 自适应导航壳层**：
+  - 默认以 **76px 紧凑侧边导航轨道（Navigation Rail）** 启动，可通过顶部菜单按钮展开为 **268px 导航抽屉（Navigation Drawer）**；升级 **56px 顶部栏**与胶囊状态 Chip，默认窗口优化为 `1240×780` 横屏比例，主画布采用 `24px` 悬浮圆角设计并穿透自定义壁纸。
+  - 底部账号按钮（`UserView`）适配轨道与抽屉尺寸（`20px` 圆角、`48px` 最小高度）。
+- **全局平板 M3 令牌与控件升级**：
+  - 升级圆角体系（主面板/搜索栏 `24px`、首页卡片 `20px`、次级卡片 `16px`、输入框 `14px`、对话框 `28px`）、`40px` 胶囊按钮、`6px` 线性进度条、`56px` 悬浮顶部标签栏、`60px` 设置行高、加宽列表-详情窗格（`260 / 312 / 360px`），并将 `InfoBar` 升级为纯 MD3 语义色调 `20px` 圆角横幅（含四套主题字典）。
+- **全页面排版重构与版本保留**：
+  - 重构首页大标题欢迎语栏、活动日历、全部 7 张仪表盘卡片（`20px` 圆角、`16px/8px` 间距）、双栏设置页阈值降至 `920px`、启动游戏页自适应居中引导与 `44px` 主启动按钮，并统一其余 15 个数据/百科/工具页的 `20px/16px` 布局节奏。
+  - 完整保留动态主题色预设与自定义壁纸可见度平衡功能；MD3 首个版本 `v1.0.0.261230` 与主线 `Latest` `v0.1.7.261230` 均完整保留。
+
+---
+
 ## v0.1.7.261230 (Primary WinUI 3 / `Latest`)
 
 ### English
