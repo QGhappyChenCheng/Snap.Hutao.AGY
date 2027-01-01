@@ -16,6 +16,20 @@
   },
   "notices": [
     {
+      "id": 2027010101,
+      "enabled": true,
+      "scope": "all",
+      "severity": "success",
+      "unixTime": 1798799400,
+      "title": "2027 新年好！",
+      "content": "2027 新年好！祝各位旅行者新年快乐、万事顺意，十连双金不歪！",
+      "link": "https://github.com/QGhappycc/Snap.Hutao.AGY/releases",
+      "minVersion": null,
+      "maxVersion": null,
+      "startTime": null,
+      "endTime": null
+    },
+    {
       "id": 2026123102,
       "enabled": true,
       "scope": "primary",
