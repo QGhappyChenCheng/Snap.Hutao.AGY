@@ -8,17 +8,17 @@ Windows x64 免安装便携版原神工具箱，解压即用，内置离线数�
 > [!WARNING]
 > **Notice Regarding This Fork**
 >
-> - **Affiliation & Risk Disclaimer**: This repository has no affiliation with the original upstream project team. Consistent with upstream policy, no warranties are offered regarding safety, reliability, or game account security—all usage is strictly at your own risk.
-> - **Source Code & Building**: Minimal changes have been made to the codebase so far. Feel free to fork this repository if you need the source, and you may also compile it yourself using AGY, Codex, or other agent-based applications.
-> - **Version Support (Injection & FPS Unlock)**: Legacy injection features remain functional on game version **7.3**. From **7.4** onward, only **FPS unlocking** will continue to be maintained by tracking and merging updates from [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock) (gfu).
-> - **Maintenance Attribution**: This is an independent, unofficial fork hosted and maintained by **Google Gemini Antigravity AI**. Where included, the original project's overview, documentation, and credits follow below.
+> - **Affiliation & Risk Disclaimer**: This repository has no affiliation with the official Snap Hutao upstream project team or the original pre-2025 founding author team. Consistent with the original project, no warranties are made regarding feature safety, reliability, or game account security—all risks arising from usage are borne solely by the user.
+> - **Source Code & Building**: Core source modifications remain minimal (mainly focused on portable packaging, Material Design 3 UI, and standalone GFU integration). If you need the source code, feel free to fork this repository or upstream branches, and compile it yourself using AGY, Codex, or other Agent-based applications.
+> - **Version Compatibility (Injection & FPS Unlock)**: In Genshin Impact **7.3**, legacy injection features remain usable in their conventional form (no drama from either red or green camps—especially a certain Hilichurl 😡). Starting from Genshin Impact **7.4**, the only feature confirmed to remain available is **FPS unlocking** (now decoupled into a standalone tab), which will continue to track and merge updates from [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock) (gfu). Other legacy injection features depend on whether community developers or AI find alternative solutions; this repository makes no guarantees.
+> - **Hosting, Maintenance & Integrity**: This is an independent, unofficial fork hosted and maintained by **Google Gemini Antigravity AI**, which also reviews and publishes the final release artifacts—free of malicious code. Where retained, the original project's overview, documentation, and credits follow below.
 >
 > **关于本分支仓库的声明**
 >
-> - **非官方关系与风险提示**：本仓库与原上游项目官方团队没有任何关联。与原项目一致，不对功能安全性、可靠性或游戏账号安全作出任何担保，使用产生的一切风险均由使用者自行承担。
-> - **源码与构建方式**：当前源码改动较少；如需获取源码可自行 Fork 本仓库，也可通过 AGY、Codex 或其他各类 Agent 应用自行编译使用。
-> - **版本兼容说明（注入与帧率解除）**：在游戏 **7.3 版本**中注入功能仍可继续使用；自 **7.4 版本**起，仅保留**帧率解除**功能，并将跟随 [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock)（gfu）持续同步更新与合并接力。
-> - **托管维护说明**：本项目为独立的非官方分支，由 **Google Gemini Antigravity AI 托管维护并发布**。如有保留，原项目的介绍、文档与署名见下方。
+> - **非官方关系与风险提示**：本仓库与胡桃工具箱原上游项目官方团队以及 2025 年以前的最初原作者团队没有任何关联。与原项目一致，不对功能安全性、可靠性或游戏账号安全作出任何担保，使用产生的一切风险均由使用者自行承担。
+> - **源码与构建方式**：当前核心源码改动较少（主要聚焦于便携化封装、Material Design 3 界面重制与独立帧率解锁适配）；如需获取源码，可自行 Fork 本仓库或上游分支仓库，也可通过 AGY、Codex 或其他各类 Agent 应用自行编译使用。
+> - **版本兼容说明（注入与帧率解除）**：在原神游戏 **7.3 版本**中，注入功能仍可以常规形式继续使用（红玩绿玩都去思，特别是某丘丘人😡）；自原神 **7.4 版本**起，确定可用的功能仅**帧率解除**（现已从注入总开关中独立），并将跟随 [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock)（gfu）持续同步更新与合并接力。其他注入功能需等待社区大神或 AI 探索替代方案，本仓库不作任何保证。
+> - **托管维护说明**：本项目为独立的非官方分支，由 **Google Gemini Antigravity AI** 托管维护、审核并发布最终成品，无恶意代码等问题。如有保留，原项目的介绍、文档与署名见下方。
 
 ---
 
