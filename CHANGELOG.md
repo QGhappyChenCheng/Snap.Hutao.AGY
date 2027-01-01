@@ -10,6 +10,50 @@
 
 ---
 
+## v0.1.10.270101 (Primary WinUI 3 / `Latest`)
+
+### English
+
+- **Standalone GFU FPS Unlocker Tab**:
+  - Completely decoupled `34736384/genshin-fps-unlock` (v3.6.1, MIT) frame-rate unlocking from the high-risk `Injection` (`IsIslandEnabled`) master switch into its own dedicated **`FPS Unlocker` (`帧率解锁`)** tab in Launch Game.
+  - Added paired Target FPS slider and number box (10–240 FPS, default 120), Background FPS limit / Power Save toggle (default off, 10 FPS when enabled), Game Process Priority selector (default Normal; OS scheduling API only, no inline code hooks), and an independent live connection indicator (`IsFpsUnlockerConnected`).
+  - Overlay FPS toggle now operates independently even when Injection is turned off.
+  - Changed fresh profile/preset default for `IsSetTargetFrameRateEnabled` to `false` (safe opt-in default).
+- **Inherited Features**:
+  - Retains GitHub Pages cloud multi-notice center, track-isolated updates, public statistics, home feeds, Wiki collocations, and dead-server replacements.
+
+### 中文
+
+- **独立「帧率解锁」页面（GFU 规范）**：
+  - 将开源 `34736384/genshin-fps-unlock`（v3.6.1, MIT）帧率解锁功能从高风险的「注入选项」总开关中完全独立，在「启动游戏」新增独立的**「帧率解锁」**标签页。
+  - 新增目标帧率滑块+输入框联动（10–240 FPS，默认 120）、后台限帧开关（默认关闭，对应 GFU 省电模式）、游戏进程优先级选择（默认正常，仅调用系统调度 API，不启用代码钩子）及独立实时连接状态提示（`IsFpsUnlockerConnected`）。
+  - 游戏内悬浮窗 FPS 开关现已独立于注入总开关运行。
+  - 新配置/新预设默认关闭帧率解锁开关（`false`），避免意外触发。
+- **保留特性**：
+  - 完整保留 GitHub Pages 云端多公告中心、双轨更新隔离、公开高样本统计、首页时效内容、百科搭配与停服换源修复。
+
+---
+
+## v1.0.102.270101 — Hutao Material Design 3 重制版 v1.0.102.270101 (Non-`Latest`)
+
+### English
+
+- **Standalone GFU FPS Unlocker Tab**:
+  - Brought the same decoupled **`FPS Unlocker` (`帧率解锁`)** tab (paired Target FPS slider/number box, Background FPS limit, Game Process Priority selector, independent live connection status, Overlay independence, and safe `false` opt-in default) to the Material Design 3 edition using native WinUI 3 controls.
+  - Retains GitHub Pages cloud multi-notice center, dynamic color presets, custom wallpapers (`Bing`, `Official`, and local single image / folder with visibility balance slider), and MD3-isolated updates.
+- **Release Title & Status**:
+  - Published as `Hutao Material Design 3 重制版 v1.0.102.270101` (non-`Latest`).
+
+### 中文
+
+- **独立「帧率解锁」页面（GFU 规范）**：
+  - 与原版主线同步采用原生 WinUI 3 控件实现独立**「帧率解锁」**标签页（目标帧率滑块+输入框联动、后台限帧、进程优先级、独立实时连接状态、悬浮窗独立控制与默认 `false` 安全开关）。
+  - 完整保留 GitHub Pages 云端多公告中心、动态主题色预设、自定义壁纸功能（Bing 每日壁纸、官方背景、自定义单张图片 / 文件夹及可见度平衡滑块）与 MD3 独立更新轨道。
+- **发布状态**：
+  - 以非 `Latest` 标题 `Hutao Material Design 3 重制版 v1.0.102.270101` 并行发布。
+
+---
+
 ## v0.1.9.270101 (Primary WinUI 3 / `Latest`)
 
 ### English
