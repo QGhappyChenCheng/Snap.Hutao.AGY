@@ -10,6 +10,48 @@
 
 ---
 
+## v0.1.9.270101 (Primary WinUI 3 / `Latest`)
+
+### English
+
+- **GitHub Pages Multi-Notice Cloud Center (v2)**:
+  - Upgraded home-page announcements to pull from `https://qghappycc.github.io/Snap.Hutao.AGY/notices.json` (with `raw.githubusercontent.com` and `cdn.jsdelivr.net` fallbacks) and refresh in the background every 2 hours with local disk caching (`notices-cache.json`).
+  - Supports multiple concurrent notices, global broadcast (`scope: "all"`), track targeting (`primary` / `md3`), severity levels (`info`, `success`, `warning`, `error`; `warning`/`error` pinned non-dismissible), version ranges (`minVersion`/`maxVersion`), and scheduled activation/expiration (`startTime`/`endTime`).
+  - Preserves backward compatibility with existing `v0.1.8.261231` / `v1.0.100.261231` top-level `primary` and `md3` notice keys and existing active copy (`id: 2026123102`).
+- **2027 New Year Notice**:
+  - Pushed live `"2027 新年好！"` global broadcast notice (`id: 2027010101`, `scope: "all"`, `severity: "success"`) via GitHub Pages without requiring a client rebuild.
+
+### 中文
+
+- **GitHub Pages 云端多公告中心（v2）**：
+  - 首页顶部公告升级为优先读取 `https://qghappycc.github.io/Snap.Hutao.AGY/notices.json`（保留 `raw.githubusercontent.com` 与 `cdn.jsdelivr.net` 备源），支持本地缓存（`notices-cache.json`）与每 2 小时后台静默刷新。
+  - 支持多条并发公告、全版本广播（`scope: "all"`）、双轨定向推送（`primary` / `md3`）、分级样式（`info` / `success` / `warning` / `error`，其中警告与错误不可关闭）、版本区间筛选（`minVersion`/`maxVersion`）与定时上下线（`startTime`/`endTime`）。
+  - 完整保留顶层 `primary`/`md3` 旧版兼容字段及原有 `2026123102` 公告文案不变。
+- **2027 新年公告**：
+  - 已通过 GitHub Pages 在线推送“2027 新年好！”全局广播公告（`id: 2027010101`，`scope: "all"`，`severity: "success"`），无需重新发版即可生效。
+
+---
+
+## v1.0.101.270101 — Hutao Material Design 3 重制版 v1.0.101.270101 (Non-`Latest`)
+
+### English
+
+- **GitHub Pages Multi-Notice Cloud Center (v2)**:
+  - Brought the same v2 multi-notice engine (GitHub Pages primary source, `raw` / `jsDelivr` fallbacks, local disk cache, 2-hour background refresh, global broadcast, severity levels, version/time targeting) to the Material Design 3 edition.
+  - Preserves all MD3 features, dynamic colors, custom wallpaper settings, and track-isolated updates.
+- **Release Title & Status**:
+  - Published as `Hutao Material Design 3 重制版 v1.0.101.270101` (non-`Latest`).
+
+### 中文
+
+- **GitHub Pages 云端多公告中心（v2）**：
+  - 与原版主线同步接入 v2 多公告引擎（GitHub Pages 主源、`raw` / `jsDelivr` 备源、本地磁盘缓存、2 小时后台静默刷新、全版本广播、分级样式与版本/时间精准投放）。
+  - 完整保留全部 MD3 特性、动态主题色、自定义壁纸设置及双轨独立更新机制。
+- **发布状态**：
+  - 以非 `Latest` 标题 `Hutao Material Design 3 重制版 v1.0.101.270101` 并行发布。
+
+---
+
 ## v0.1.8.261231 (Primary WinUI 3 / `Latest`)
 
 ### English
