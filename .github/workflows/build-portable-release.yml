@@ -1,8 +1,8 @@
-name: Build Portable Release 0.1.9.270101
+name: Build Portable Release 0.1.10.270101
 
 on:
   push:
-    branches: [release/0.1.9.270101]
+    branches: [release/0.1.10.270101]
   workflow_dispatch:
 
 permissions:
@@ -14,10 +14,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 120
     env:
-      PORTABLE_VERSION: '0.1.9.270101'
-      RELEASE_TAG: 'v0.1.9.270101'
-      FULL_ZIP_NAME: 'Snap.Hutao.AGY-0.1.9.270101-Portable-Full-win-x64.zip'
-      UPDATE_ZIP_NAME: 'Snap.Hutao.AGY-0.1.9.270101-Portable-Update-win-x64.zip'
+      PORTABLE_VERSION: '0.1.10.270101'
+      RELEASE_TAG: 'v0.1.10.270101'
+      FULL_ZIP_NAME: 'Snap.Hutao.AGY-0.1.10.270101-Portable-Full-win-x64.zip'
+      UPDATE_ZIP_NAME: 'Snap.Hutao.AGY-0.1.10.270101-Portable-Update-win-x64.zip'
     steps:
       - name: Checkout release branch
         uses: actions/checkout@v7
@@ -154,7 +154,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem -LiteralPath $stageRoot -Depth 0 -Filter '*.pdb' -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
           Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $stageRoot 'LICENSE.txt') -Force
-          Copy-Item -LiteralPath 'docs/portable-0.1.9.270101.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
+          Copy-Item -LiteralPath 'docs/portable-0.1.10.270101.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
           Copy-Item -LiteralPath 'scripts/Prepare-OfflineContentDelivery.py' -Destination (Join-Path $stageRoot 'Prepare-OfflineContentDelivery.py') -Force
           Copy-Item -LiteralPath 'scripts/Update-Portable.cmd' -Destination (Join-Path $stageRoot 'Update-Portable.cmd') -Force
           [IO.File]::WriteAllText((Join-Path $stageRoot 'portable-version.txt'), $env:PORTABLE_VERSION, (New-Object System.Text.UTF8Encoding($false)))
@@ -415,20 +415,20 @@ jobs:
 
           $skippedNote = if ($env:IMG_SKIPPED) { $env:IMG_SKIPPED } else { '无' }
           $notes = @'
-          Built from branch **`release/0.1.9.270101`** of **`QGhappycc/Snap.Hutao.AGY`**, runtime version **`0.1.9.270101`** (Windows x64 Native AOT unpackaged portable build — Primary **`Latest`** edition).
+          Built from branch **`release/0.1.10.270101`** of **`QGhappycc/Snap.Hutao.AGY`**, runtime version **`0.1.10.270101`** (Windows x64 Native AOT unpackaged portable build — Primary **`Latest`** edition).
 
-          ### Release Highlights (`0.1.9.270101`)
+          ### Release Highlights (`0.1.10.270101`)
 
           | Feature | Status | Summary |
           | :--- | :--- | :--- |
-          | **Cloud Multi-Notice Center** | ✅ Added | Supports multiple concurrent notices, global broadcast (`scope: "all"`), severity levels (`info` / `success` / `warning` / `error`), version targeting, scheduled start/expiration, one-click toggle, local caching, and 2-hour background refresh. |
-          | **GitHub Pages Notice Feed** | ✅ Added | Prioritizes `https://qghappycc.github.io/Snap.Hutao.AGY/notices.json` with `raw.githubusercontent.com` and `cdn.jsdelivr.net` automatic fallbacks. Active notice copy remains unchanged. |
-          | **All Core Features** | ✅ Retained | Retains track-isolated updates, public statistics, home time-sensitive feeds, Wiki collocations, FPS unlock, and dead-server replacements. |
+          | **Standalone FPS Unlocker Tab** | ✅ Added | Decoupled `genshin-fps-unlock` (v3.6.1, MIT) from the `Injection` master switch into its own **`FPS Unlocker`** tab in Launch Game with paired slider/number input, background FPS limit, game process priority, and independent live connection status. |
+          | **Overlay Independence** | ✅ Improved | In-game overlay FPS toggle now works independently even when Injection is turned off. |
+          | **All Core Features** | ✅ Retained | Retains GitHub Pages cloud multi-notice center, track-isolated updates, public statistics, home feeds, Wiki collocations, and dead-server replacements. |
 
           ### Setup & Upgrade Instructions
 
           1. **Fresh install**: Extract the Full archive completely into a writable standalone folder and run **`Snap.Hutao.Portable.exe`**.
-          2. **Upgrade from `v0.1.0`–`v0.1.8`**: Run **`Update-Portable.cmd`** in your portable root (or accept the launch update prompt / Settings → **Check Update**) to download the incremental package while retaining `Snap.Hutao.Data` and `App\OfflineContentDelivery`.
+          2. **Upgrade from `v0.1.0`–`v0.1.9`**: Run **`Update-Portable.cmd`** in your portable root (or accept the launch update prompt / Settings → **Check Update**) to download the incremental package while retaining `Snap.Hutao.Data` and `App\OfflineContentDelivery`.
 
           ### Package Downloads & Offline Assets
 
@@ -445,20 +445,20 @@ jobs:
 
           ---
 
-          基于 **`QGhappycc/Snap.Hutao.AGY`** 的 **`release/0.1.9.270101` 分支**构建，运行时版本号 **`0.1.9.270101`**（Windows x64 Native AOT 免安装便携版 — 原版主线 / **`Latest`**）。
+          基于 **`QGhappycc/Snap.Hutao.AGY`** 的 **`release/0.1.10.270101` 分支**构建，运行时版本号 **`0.1.10.270101`**（Windows x64 Native AOT 免安装便携版 — 原版主线 / **`Latest`**）。
 
-          ### 本版核心更新（`0.1.9.270101`）
+          ### 本版核心更新（`0.1.10.270101`）
 
           | 功能模块 | 状态 | 更新说明 |
           | :--- | :--- | :--- |
-          | **云端多公告中心** | ✅ 新增 | 支持同时推送多条公告、全版本广播（`scope: "all"`）、级别区分（`info` / `success` / `warning` / `error`）、版本定向投放、定时上下线、本地缓存与每 2 小时自动刷新。 |
-          | **GitHub Pages 托管源** | ✅ 新增 | 首选拉取 `https://qghappycc.github.io/Snap.Hutao.AGY/notices.json`，并保留 `raw.githubusercontent.com` 与 `cdn.jsdelivr.net` 自动回退；原有公告文案未作改动。 |
-          | **全部核心功能** | ✅ 完整保留 | 保留双轨更新隔离、公开高样本统计、首页时效内容、百科搭配、帧率解锁及停服换源修复。 |
+          | **独立帧率解锁页面** | ✅ 新增 | 将 `genshin-fps-unlock`（v3.6.1, MIT）从「注入选项」总开关完全独立至「启动游戏」→**「帧率解锁」**标签页，遵循 GFU 规范提供目标帧率滑块/输入框联动、后台限帧、进程优先级及独立连接状态提示。 |
+          | **悬浮窗独立可用** | ✅ 优化 | 游戏内悬浮窗 FPS 控制开关不再依赖注入总开关，关闭注入时仍可独立调整。 |
+          | **全部核心功能** | ✅ 完整保留 | 保留 GitHub Pages 云端多公告中心、双轨更新隔离、公开高样本统计、首页时效内容、百科搭配及停服换源修复。 |
 
           ### 安装与升级步骤
 
           1. **首次使用**：将完整包**完整解压**到有写入权限的独立目录，双击 **`Snap.Hutao.Portable.exe`**。
-          2. **从 `v0.1.0`–`v0.1.8` 升级**：运行根目录 **`Update-Portable.cmd`**（或接受启动更新提醒 / 在设置页点击**检查更新**），自动下载增量更新包并保留 `Snap.Hutao.Data` 与 `App\OfflineContentDelivery`。
+          2. **从 `v0.1.0`–`v0.1.9` 升级**：运行根目录 **`Update-Portable.cmd`**（或接受启动更新提醒 / 在设置页点击**检查更新**），自动下载增量更新包并保留 `Snap.Hutao.Data` 与 `App\OfflineContentDelivery`。
 
           ### 下载文件与离线资源
 
@@ -491,7 +491,7 @@ jobs:
             if ($LASTEXITCODE -eq 0) { $exists = $true }
           } catch {}
 
-          $releaseTitle = "Snap Hutao AGY 0.1.9.270101 · Windows x64 Portable (Cloud Multi-Notice & GitHub Pages) | Windows x64 便携版（云端多公告推送与 GitHub Pages 托管源）"
+          $releaseTitle = "Snap Hutao AGY 0.1.10.270101 · Windows x64 Portable (Standalone GFU FPS Unlocker) | Windows x64 便携版（独立 GFU 帧率解锁页面）"
           if ($exists) {
             Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes..."
             gh release upload $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
@@ -501,7 +501,7 @@ jobs:
           } else {
             gh release create $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath `
               -R $env:GITHUB_REPOSITORY `
-              --target 'release/0.1.9.270101' `
+              --target 'release/0.1.10.270101' `
               --title $releaseTitle `
               --notes-file $notesPath `
               --latest
@@ -513,7 +513,7 @@ jobs:
           if (-not $primary -or -not $primary.isLatest) {
             throw "Expected $env:RELEASE_TAG to be marked Latest!"
           }
-          foreach ($md3Tag in @('v1.0.0.261230', 'v1.0.100.261231', 'v1.0.101.270101')) {
+          foreach ($md3Tag in @('v1.0.0.261230', 'v1.0.100.261231', 'v1.0.101.270101', 'v1.0.102.270101')) {
             $md3 = $releases | Where-Object { $_.tagName -eq $md3Tag }
             if ($md3 -and $md3.isLatest) {
               throw "Expected $md3Tag to remain non-Latest!"
