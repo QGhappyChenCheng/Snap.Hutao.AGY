@@ -1,0 +1,65 @@
+name: Deploy Cloud Notices (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'res/notices.json'
+      - '.github/workflows/pages-notices.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'QGhappycc/Snap.Hutao.AGY'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Validate res/notices.json
+        run: python3 -m json.tool res/notices.json > /dev/null
+
+      - name: Stage static site
+        run: |
+          mkdir -p _site
+          cp res/notices.json _site/notices.json
+          touch _site/.nojekyll
+          cat <<'EOF' > _site/index.html
+          <!doctype html>
+          <html lang="zh-CN">
+          <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <title>Snap.Hutao.AGY Cloud Notices</title>
+          </head>
+          <body>
+            <h1>Snap.Hutao.AGY Cloud Notices</h1>
+            <p>JSON feed: <a href="./notices.json">notices.json</a></p>
+            <p>Repository: <a href="https://github.com/QGhappycc/Snap.Hutao.AGY">QGhappycc/Snap.Hutao.AGY</a></p>
+          </body>
+          </html>
+          EOF
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
