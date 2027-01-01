@@ -1,8 +1,8 @@
-name: Build Portable Release 1.0.100.261231
+name: Build Portable Release 1.0.101.270101
 
 on:
   push:
-    branches: [release/1.0.100.261231]
+    branches: [release/1.0.101.270101]
   workflow_dispatch:
 
 permissions:
@@ -14,10 +14,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 120
     env:
-      PORTABLE_VERSION: '1.0.100.261231'
-      RELEASE_TAG: 'v1.0.100.261231'
-      FULL_ZIP_NAME: 'Snap.Hutao.AGY-1.0.100.261231-Portable-Full-win-x64.zip'
-      UPDATE_ZIP_NAME: 'Snap.Hutao.AGY-1.0.100.261231-Portable-Update-win-x64.zip'
+      PORTABLE_VERSION: '1.0.101.270101'
+      RELEASE_TAG: 'v1.0.101.270101'
+      FULL_ZIP_NAME: 'Snap.Hutao.AGY-1.0.101.270101-Portable-Full-win-x64.zip'
+      UPDATE_ZIP_NAME: 'Snap.Hutao.AGY-1.0.101.270101-Portable-Update-win-x64.zip'
     steps:
       - name: Checkout release branch
         uses: actions/checkout@v7
@@ -154,7 +154,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem -LiteralPath $stageRoot -Depth 0 -Filter '*.pdb' -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
           Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $stageRoot 'LICENSE.txt') -Force
-          Copy-Item -LiteralPath 'docs/portable-1.0.100.261231.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
+          Copy-Item -LiteralPath 'docs/portable-1.0.101.270101.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
           Copy-Item -LiteralPath 'scripts/Prepare-OfflineContentDelivery.py' -Destination (Join-Path $stageRoot 'Prepare-OfflineContentDelivery.py') -Force
           Copy-Item -LiteralPath 'scripts/Update-Portable.cmd' -Destination (Join-Path $stageRoot 'Update-Portable.cmd') -Force
           [IO.File]::WriteAllText((Join-Path $stageRoot 'portable-version.txt'), $env:PORTABLE_VERSION, (New-Object System.Text.UTF8Encoding($false)))
@@ -434,14 +434,13 @@ jobs:
 
           $skippedNote = if ($env:IMG_SKIPPED) { $env:IMG_SKIPPED } else { '无' }
           $notes = @'
-          Windows x64 Native AOT unpackaged portable build — **Hutao Material Design 3 重制版 v1.0.100.261231** (intentionally **NOT** marked as `Latest`).
+          Windows x64 Native AOT unpackaged portable build — **Hutao Material Design 3 重制版 v1.0.101.270101** (intentionally **NOT** marked as `Latest`).
 
           ### Release Notes
 
-          - Updated Material Design 3 interface layout and styling while retaining dynamic color presets and custom wallpaper settings (`Bing`, `Official`, and local single image / folder with visibility balance slider).
-          - Fixed startup launcher version detection and isolated updates to the MD3 release track so MD3 builds never prompt to downgrade/switch to the primary `0.1.x` track.
-          - Added hot-updatable home-page announcement loading with offline fallback.
-          - Previous release **`v1.0.0.261230`** and primary **`Latest`** release remain preserved on GitHub Releases.
+          - Upgraded home announcements to a cloud multi-notice center hosted on GitHub Pages (`https://qghappycc.github.io/Snap.Hutao.AGY/notices.json`) with `raw.githubusercontent.com`, `cdn.jsdelivr.net`, and local cache fallbacks, supporting multiple concurrent notices, global broadcast (`scope: "all"`), severity levels, version targeting, scheduled start/expiration, and 2-hour background refresh.
+          - Active announcement copy remains unchanged. Retains dynamic color presets, custom wallpapers (`Bing`, `Official`, and local single image / folder with visibility balance slider), and MD3-isolated updates.
+          - Previous releases **`v1.0.100.261231`**, **`v1.0.0.261230`**, and primary **`Latest`** remain preserved on GitHub Releases.
 
           ### Package Downloads & Offline Assets
 
@@ -458,14 +457,13 @@ jobs:
 
           ---
 
-          Windows x64 Native AOT 免安装便携版 — **Hutao Material Design 3 重制版 v1.0.100.261231**（当前**未设为 `Latest`**）。
+          Windows x64 Native AOT 免安装便携版 — **Hutao Material Design 3 重制版 v1.0.101.270101**（当前**未设为 `Latest`**）。
 
           ### 版本说明
 
-          - 更新 Material Design 3 界面布局与视觉样式，完整保留动态主题色预设与自定义壁纸功能（Bing 每日壁纸、官方背景、自定义单张图片 / 文件夹及可见度平衡滑块）。
-          - 修复启动器版本检测并隔离更新轨道，MD3 版本仅检测和更新 MD3 版本，不再误提示更新到原版主线。
-          - 首页长条公告支持在线热更新（离线自动回退至内置文案）。
-          - 前一版本 **`v1.0.0.261230`** 与原版主线 **`Latest`** 均在 GitHub Releases 完整保留。
+          - 首页公告升级为云端多公告中心，首选拉取 GitHub Pages（`https://qghappycc.github.io/Snap.Hutao.AGY/notices.json`），自动回退至 `raw.githubusercontent.com`、`cdn.jsdelivr.net` 与本地缓存；支持多条并发公告、全版本广播（`scope: "all"`）、提醒级别、版本定向投放、定时上下线及每 2 小时静默刷新。
+          - 原有公告文案保持不变；完整保留动态主题色预设、自定义壁纸功能（Bing 每日壁纸、官方背景、自定义单张图片 / 文件夹及可见度平衡滑块）以及 MD3 独立更新轨道。
+          - 历史版本 **`v1.0.100.261231`**、**`v1.0.0.261230`** 与原版主线 **`Latest`** 均在 GitHub Releases 完整保留。
 
           ### 下载文件与离线资源
 
@@ -498,7 +496,7 @@ jobs:
             if ($LASTEXITCODE -eq 0) { $exists = $true }
           } catch {}
 
-          $releaseTitle = "Hutao Material Design 3 重制版 v1.0.100.261231"
+          $releaseTitle = "Hutao Material Design 3 重制版 v1.0.101.270101"
           if ($exists) {
             Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes (non-latest)..."
             gh release upload $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
@@ -508,25 +506,23 @@ jobs:
           } else {
             gh release create $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath `
               -R $env:GITHUB_REPOSITORY `
-              --target 'release/1.0.100.261231' `
+              --target 'release/1.0.101.270101' `
               --title $releaseTitle `
               --notes-file $notesPath `
               --latest=false
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-          # Verify non-latest requirement, preserved v1.0.0.261230, and primary Latest (v0.1.*)
+          # Verify non-latest requirement, preserved MD3 releases, and primary Latest (v0.1.*)
           $releases = gh release list -R $env:GITHUB_REPOSITORY --limit 20 --json tagName,isLatest | ConvertFrom-Json
-          $newRel = $releases | Where-Object { $_.tagName -eq $env:RELEASE_TAG }
-          if (-not $newRel -or $newRel.isLatest) {
-            throw "$env:RELEASE_TAG missing or unexpectedly marked as Latest!"
-          }
-          $firstMd3 = $releases | Where-Object { $_.tagName -eq 'v1.0.0.261230' }
-          if (-not $firstMd3 -or $firstMd3.isLatest) {
-            throw 'Expected v1.0.0.261230 to remain present and non-Latest!'
+          foreach ($md3Tag in @('v1.0.0.261230', 'v1.0.100.261231', $env:RELEASE_TAG)) {
+            $md3Rel = $releases | Where-Object { $_.tagName -eq $md3Tag }
+            if (-not $md3Rel -or $md3Rel.isLatest) {
+              throw "$md3Tag missing or unexpectedly marked as Latest!"
+            }
           }
           $primary = $releases | Where-Object { $_.isLatest -eq $true }
           if (-not $primary -or $primary.tagName -notmatch '^v0\.1\.') {
             throw "Expected primary v0.1.* release to remain Latest, got: $($primary.tagName)"
           }
-          Write-Host "Verified: $($primary.tagName)=Latest, v1.0.0.261230=non-Latest (preserved), $env:RELEASE_TAG=non-Latest."
+          Write-Host "Verified: $($primary.tagName)=Latest, all MD3 releases=non-Latest."
